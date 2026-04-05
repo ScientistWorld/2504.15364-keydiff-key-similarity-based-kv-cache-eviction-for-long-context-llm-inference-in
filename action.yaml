@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Quick smoke test: KEYDIFF with Qwen2.5-1.5B on 2 LongBench examples to verify pipeline end-to-end. MAX_EXAMPLES=2."
+notes: "GPU smoke test: KEYDIFF on 2 examples per task. Model: Qwen2.5-1.5B-Instruct. Budget: 8K. Block size: 128."
