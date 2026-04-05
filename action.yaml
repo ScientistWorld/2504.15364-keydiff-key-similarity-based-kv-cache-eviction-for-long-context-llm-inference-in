@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "GPU smoke test: KEYDIFF on 2 examples per task. Model: Qwen2.5-1.5B-Instruct. Budget: 8K. Block size: 128."
+notes: "GPU smoke test (retry): KEYDIFF on 2 examples per task. Model: Qwen2.5-1.5B-Instruct. Budget: 8K. Block size: 128."
