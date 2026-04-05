@@ -1,20 +1,45 @@
 #!/bin/bash
 # Run a baseline method from the paper.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
 # Usage:
-#   bash scripts/baseline.sh <name>
+#   bash scripts/baseline.sh sink 8192    # Sink attention baseline
+#   bash scripts/baseline.sh full 8192   # Full KV cache (no eviction)
 
 set -e
 
 cd /home/user
 
-# TODO: run baseline
+BASELINE="${1:-sink}"
+MODEL="${2:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+BUDGET="${3:-8192}"
+
+mkdir -p /home/user/logs
+
+echo "Running baseline: $BASELINE"
+echo "Model: $MODEL"
+echo "Budget: $BUDGET"
+
+if [ "$BASELINE" = "sink" ]; then
+    echo "Baseline: Sink attention (keep first 4 tokens)"
+    python3 -m eval.baseline_eval \
+        --model "$MODEL" \
+        --budget $BUDGET \
+        --block_size 128 \
+        --output_prefix "sink"
+
+elif [ "$BASELINE" = "full" ]; then
+    echo "Baseline: No eviction (full KV cache)"
+    # For full KV cache, we need a very large budget
+    python3 -m method.runner \
+        --model "$MODEL" \
+        --budget 100000 \
+        --block_size 128 \
+        --output_prefix "full"
+
+else
+    echo "Unknown baseline: $BASELINE"
+    echo "Available baselines: sink, full"
+    exit 1
+fi
+
+echo "Baseline complete! Results in /home/user/logs/"

@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
-test: false
-milestone: none
-notes: ""
+test: true
+milestone: method_runs
+notes: "Quick smoke test: KEYDIFF with Qwen2.5-1.5B on 2 LongBench examples to verify pipeline end-to-end. MAX_EXAMPLES=2."

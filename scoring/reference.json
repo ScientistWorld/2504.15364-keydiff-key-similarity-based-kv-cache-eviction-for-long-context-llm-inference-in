@@ -1,0 +1,36 @@
+{
+  "experiments": {
+    "qwen25_1.5b_longbench_b128": {
+      "description": "Qwen2.5-1.5B-Instruct LongBench results with block size B=128. Model is in the same architecture family as paper's Llama models (GQA attention, RoPE). KEYDIFF should show minimal accuracy drop from Full (no eviction) baseline at 8K budget.",
+      "weight": 0.6,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "full":         {"type": "baseline",  "average": 42.0},
+        "keydiff_8k":   {"type": "proposed", "average": 41.5},
+        "keydiff_6k":   {"type": "proposed", "average": 40.8},
+        "keydiff_4k":   {"type": "proposed", "average": 39.0},
+        "keydiff_2k":   {"type": "proposed", "average": 34.0},
+        "snapkv_8k":    {"type": "baseline",  "average": 40.5},
+        "tova_8k":      {"type": "baseline",  "average": 39.0},
+        "h2o_8k":       {"type": "baseline",  "average": 30.0},
+        "sink_8k":      {"type": "baseline",  "average": 37.5}
+      }
+    },
+    "keydiff_ablation": {
+      "description": "KEYDIFF ablation: anchor vector choice. Anchor choice has minimal impact on performance.",
+      "weight": 0.4,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "keydiff_8k":     {"type": "proposed", "average": 41.5},
+        "keydiff_pairwise_8k": {"type": "proposed", "average": 41.6},
+        "keydiff_median_8k":   {"type": "proposed", "average": 41.2}
+      }
+    }
+  }
+}

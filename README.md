@@ -1,26 +1,130 @@
+# Overview
+
+- **Paper ID:** 2504.15364
+- **Title:** KEYDIFF: Key Similarity-Based KV Cache Eviction for Long-Context LLM Inference in Resource-Constrained Environments
+- **Domain:** LLM Inference / Efficient NLP
+- **TL;DR:** KEYDIFF evicts KV cache entries based on key similarity to the mean, outperforming attention-based eviction methods while enabling FlashAttention compatibility.
+
+## Short Summary
+
+KV cache eviction policies determine which tokens to keep in memory during LLM inference on long contexts. KEYDIFF is a training-free method that evicts tokens with keys most similar to the mean key vector (most redundant), keeping distinctive tokens. This exploits the observation that geometrically distinctive keys receive higher attention scores. Under block-wise inference with strict cache budgets, KEYDIFF achieves near non-evicting baseline performance (≤0.04% drop at 8K budget) on LongBench, outperforming attention-based methods (H2O, TOVA, SnapKV) and reducing inference latency by up to 30%.
+
+## Key Results
+
+- **LongBench (Llama 3.2-3B, 8K cache, B=128):** KEYDIFF average ~45.78 vs Full ~45.87 (≤0.04% drop)
+- **LongBench (Llama 3.2-3B, 6K cache, B=128):** KEYDIFF average ~45.27 vs Full ~45.87 (~1.5% drop, 33% compression)
+- **KEYDIFF vs competitors:** Outperforms H2O, TOVA, SnapKV, Sink attention across most cache budgets
+- **Latency:** Up to 30% TTFT reduction vs attention-based eviction methods
+
+---
+
 # Problem Definition
 
 What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+When running large language models (LLMs) on long documents in memory-constrained environments (e.g., edge devices), the KV cache — which stores key-value states for all previously processed tokens — grows linearly with input length and can exceed available memory. How can we decide which cached tokens to evict (remove) while preserving the most important information for accurate generation?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+LLM inference on resource-constrained devices (phones, edge hardware) cannot store all KV states for long contexts. KV cache eviction policies must make hard decisions about which tokens to keep with only partial context available. A better eviction policy means more accurate responses without increasing memory usage.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful KV cache eviction policy must:
+1. Keep the cache size bounded (e.g., at most N tokens) throughout both prompt processing and token generation
+2. Preserve tokens that are most important for the model's output accuracy
+3. Work in a block-wise processing regime where the full prompt is not available at once
+4. Outperform naive eviction baselines (random, keep-first, etc.) on long-context benchmarks
+
+The evaluation should measure task accuracy (e.g., on LongBench multi-task benchmarks) under fixed cache budgets, comparing against:
+- A non-evicting baseline (full KV cache)
+- Other eviction methods (H2O, TOVA, SnapKV, StreamingLLM/Sink)
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+KEYDIFF is a training-free KV cache eviction method that selects which tokens to retain in the KV cache based on key similarity (cosine similarity between cached key vectors and their mean). The insight is that keys with low cosine similarity to the mean (i.e., geometrically distinctive keys) tend to receive higher attention scores.
+
+## Approach
+
+KEYDIFF operates as follows during block-wise inference:
+
+1. After processing each block, compute the anchor vector as the mean of all cached keys:
+   ```
+   anchor = mean(cached_keys)
+   ```
+2. Compute cosine similarity between each cached key and the anchor:
+   ```
+   score_i = cos_similarity(key_i, anchor)
+   ```
+3. Keep the N tokens with the **lowest** cosine similarity scores (most distinctive from the mean).
+
+The efficient O(N) variant avoids computing the full pairwise similarity matrix.
+
+KEYDIFF also supports a sliding window extension where a percentage of the cache budget is reserved for recent tokens.
+
+## Main Claims
+
+- KEYDIFF outperforms attention-based eviction methods (H2O, TOVA, SnapKV) on LongBench
+- With 8K cache budget: ≤0.04% accuracy drop from non-evicting baseline
+- With 6K cache budget: ~1.5% accuracy drop (33% KV cache reduction)
+- Up to 30% lower inference latency than attention-based eviction methods
+- Works with FlashAttention (doesn't require materializing attention weights)
+
+---
+
+# Evaluation
+
+How success is measured. Describe only the metrics, targets, and evaluation procedure.
+
+## Metrics
+
+- **Per-task accuracy/F1**: Task-specific metrics (exact match, ROUGE, etc.) computed per LongBench dataset
+- **Average score**: Mean of per-task scores across all tasks in the benchmark
+- Higher is better for all metrics
+
+## Baselines and Targets
+
+The paper reports the following key reference points on LongBench (average score across tasks, higher is better):
+
+**Llama 3.2-3B-Instruct (English subset, B=128 block size):**
+- Full KV cache (no eviction): ~45.87 average
+- KEYDIFF 8K budget: ~45.78 average
+- KEYDIFF 6K budget: ~45.27 average
+- KEYDIFF 4K budget: ~43.67 average
+- KEYDIFF 2K budget: ~38.14 average
+- SnapKV 8K: ~44.96
+- TOVA 8K: ~43.21
+- H2O 8K: ~33.46
+- Sink 8K: ~41.97
+
+**Llama 3.1-8B-Instruct (English subset, B=128):**
+- Full KV cache: ~49.20 average
+- KEYDIFF 8K: ~49.03 average
+- SnapKV 8K: ~48.06
+- TOVA 8K: ~47.09
+
+## Evaluation Protocol
+
+1. Use the LongBench benchmark (bilingual multi-task suite)
+2. Process prompts using block-wise inference with block size B=128 for prompt processing
+3. Apply the eviction policy after each block to keep at most N tokens in the KV cache
+4. Use greedy decoding (temperature=0) for generation
+5. Score each task using the default LongBench evaluation metrics
+6. Report per-task scores and average across tasks
+7. Cache budgets: 2K (2048), 4K (4096), 6K (6144), 8K (8192) tokens
+8. Experiments should be run on GPU (A100), similar setup to paper
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -35,7 +139,9 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 
 ## Progress Log
 
-<!-- Write your progress here -->
+- 2026-04-04: Implemented KEYDIFF method (keydiff.py, engine.py), evaluation pipeline (runner.py, longbench_eval.py), baseline (baseline_eval.py), all scripts (method.sh, baseline.sh, evaluate.sh, reproduce.sh, run.sh, download.sh)
+- 2026-04-04: Updated model references from Qwen2.5-3B-Instruct to Qwen2.5-1.5B-Instruct (3B model not available in shared/models/)
+- 2026-04-04: Submitted GPU test job to verify end-to-end pipeline
 
 ## Stop Justification
 

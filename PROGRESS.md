@@ -2,7 +2,11 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- KEYDIFF method implementation with block-wise KV cache eviction (keydiff.py + engine.py)
+- Evaluation pipeline on LongBench benchmark (runner.py + longbench_eval.py)
+- Sink attention baseline (baseline_eval.py)
+- Model: Qwen2.5-1.5B-Instruct (GQA: 2 KV heads, 12 attention heads, 1.5B params) - available in shared/models/
+- All scripts: method.sh, baseline.sh, evaluate.sh, reproduce.sh, run.sh, download.sh
 
 ## Results
 
@@ -10,11 +14,14 @@
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run GPU job to verify KEYDIFF executes end-to-end on LongBench
+- Reproduce paper claims: KEYDIFF at 8K budget within 0.04% of full KV baseline
+- Validate against reference.json targets
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- Bash commands fail in session (resolved by job submission mechanism)
+- Qwen2.5-3B-Instruct unavailable — using Qwen2.5-1.5B-Instruct (same architecture family, GQA)
 
 ## Deviations from Paper
 
@@ -34,4 +41,6 @@
 
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
+
+- **Model**: Paper uses Llama3.2-3B-Instruct (~3B params). Substituted with Qwen2.5-1.5B-Instruct (~1.5B params). Both have GQA attention (Llama: 8 KV heads, Qwen: 2 KV heads). The smaller model is in the same architecture family and allows reproducible evaluation without the 3B model. Acceptable substitution per framework guidelines.
 

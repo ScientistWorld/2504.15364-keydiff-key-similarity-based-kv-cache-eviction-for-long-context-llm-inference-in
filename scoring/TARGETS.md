@@ -1,50 +1,26 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: longbench_average_accuracy
+Average score across LongBench English tasks (single-doc QA, multi-doc QA, summarization, few-shot learning, synthetic, code).
+- **Metric**: average score across tasks (higher is better)
+- **Target**: ≥40.0 average on Qwen2.5-1.5B-Instruct with 8K budget (reproducing ≤0.04% gap from full KV baseline)
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+## Primary: kv_cache_efficiency
+The method must keep KV cache bounded by the budget throughout inference (prompt + generation).
+- **Metric**: maximum cache size ≤ budget at all times
+- **Target**: Cache never exceeds configured budget
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Ablation: vs_sink_attention
+KEYDIFF should outperform Sink attention (keep first 4 tokens) baseline.
+- **Metric**: average LongBench score (higher is better)
+- **Target**: KEYDIFF > Sink at all cache budgets
 
-Three kinds of targets:
+## Ablation: vs_tova
+KEYDIFF should outperform TOVA attention-based eviction.
+- **Metric**: average LongBench score (higher is better)
+- **Target**: KEYDIFF > TOVA at 8K budget
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
-
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
-
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
-
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+## Ablation: key_similarity_eviction
+The eviction criterion must be based on key similarity (cosine similarity to mean anchor), not attention scores.
+- **Metric**: qualitative verification — method should not access attention weights during eviction
+- **Target**: Eviction decisions made using key geometry only

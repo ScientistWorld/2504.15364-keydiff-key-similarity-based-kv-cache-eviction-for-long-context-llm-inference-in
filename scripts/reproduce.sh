@@ -1,24 +1,39 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
+# End-to-end reproduction of KEYDIFF paper results.
 #
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# This script reproduces the KEYDIFF method on LongBench from scratch.
+# Run this once inside the container after data is downloaded.
 
 set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+echo "=========================================="
+echo "KEYDIFF Reproduction - End to End"
+echo "=========================================="
+
+MODEL=/home/user/shared/models/Qwen2.5-1.5B-Instruct
+
+mkdir -p /home/user/logs
+
+# Run KEYDIFF evaluation at 8K budget
+echo ""
+echo "Running KEYDIFF at 8K budget..."
+python3 -m method.runner \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size 128 \
+    --max_new_tokens 128
+
+echo ""
+echo "Running KEYDIFF at 6K budget..."
+python3 -m method.runner \
+    --model "$MODEL" \
+    --budget 6144 \
+    --block_size 128 \
+    --max_new_tokens 128
+
+echo ""
+echo "=========================================="
+echo "Reproduction complete!"
+echo "=========================================="

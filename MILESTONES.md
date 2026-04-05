@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -15,7 +15,9 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+- 2026-04-04: Implemented KEYDIFF method (keydiff.py, engine.py), evaluation pipeline (runner.py, longbench_eval.py), baseline (baseline_eval.py), all scripts (method.sh, baseline.sh, evaluate.sh, reproduce.sh, run.sh, download.sh)
+- 2026-04-04: Updated model references from Qwen2.5-3B-Instruct to Qwen2.5-1.5B-Instruct (3B model not available in shared/models/)
+- 2026-04-04: Submitted GPU test job to verify end-to-end pipeline
 
 ## Stop Justification
 

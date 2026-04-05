@@ -2,16 +2,22 @@
 
 What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+When running large language models (LLMs) on long documents in memory-constrained environments (e.g., edge devices), the KV cache — which stores key-value states for all previously processed tokens — grows linearly with input length and can exceed available memory. How can we decide which cached tokens to evict (remove) while preserving the most important information for accurate generation?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+LLM inference on resource-constrained devices (phones, edge hardware) cannot store all KV states for long contexts. KV cache eviction policies must make hard decisions about which tokens to keep with only partial context available. A better eviction policy means more accurate responses without increasing memory usage.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful KV cache eviction policy must:
+1. Keep the cache size bounded (e.g., at most N tokens) throughout both prompt processing and token generation
+2. Preserve tokens that are most important for the model's output accuracy
+3. Work in a block-wise processing regime where the full prompt is not available at once
+4. Outperform naive eviction baselines (random, keep-first, etc.) on long-context benchmarks
+
+The evaluation should measure task accuracy (e.g., on LongBench multi-task benchmarks) under fixed cache budgets, comparing against:
+- A non-evicting baseline (full KV cache)
+- Other eviction methods (H2O, TOVA, SnapKV, StreamingLLM/Sink)
