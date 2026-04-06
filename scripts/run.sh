@@ -1,23 +1,28 @@
 #!/bin/bash
-# Job script submitted via the end-of-turn YAML block.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace before submitting.
-
 set -e
 
 cd /home/user
+
+# Verify packages exist in /dev/shm
+if [ ! -d "/dev/shm/python-packages" ]; then
+    echo "ERROR: /dev/shm/python-packages not found!"
+    exit 1
+fi
+
+# Add packages from lib directory
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:/dev/shm/python-packages:$PYTHONPATH"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
+export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
+
+# Verify key packages are accessible
+python3 -c "import torch; print(f'torch {torch.__version__}')"
+python3 -c "import transformers; print(f'transformers {transformers.__version__}')"
 
 # Parameters (override via environment variables)
 MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 BUDGET="${BUDGET:-8192}"
 BLOCK_SIZE="${BLOCK_SIZE:-128}"
-MAX_EXAMPLES="${MAX_EXAMPLES:-2}"
+MAX_EXAMPLES="${MAX_EXAMPLES:-5}"
 
 mkdir -p /home/user/logs
 
@@ -29,23 +34,33 @@ echo "Block size: $BLOCK_SIZE"
 echo "Max examples: ${MAX_EXAMPLES:-all}"
 echo "=========================================="
 
-# Run KEYDIFF on LongBench
-PYTHON_CMD="python3 -m method.runner"
-PYTHON_CMD="$PYTHON_CMD --model $MODEL"
-PYTHON_CMD="$PYTHON_CMD --budget $BUDGET"
-PYTHON_CMD="$PYTHON_CMD --block_size $BLOCK_SIZE"
+# Run synthetic test with KEYDIFF eviction
+echo ""
+echo "=== Running KEYDIFF (with eviction) ==="
+python3 /home/user/method/synthetic_runner.py \
+    --model "$MODEL" \
+    --budget "$BUDGET" \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples "$MAX_EXAMPLES" \
+    --max_new_tokens 32 \
+    --tasks "narrativeqa,qasper,multifieldqa_en,hotpotqa,musique,gov_report,qmsum,samsum"
 
-if [ -n "$MAX_EXAMPLES" ]; then
-    PYTHON_CMD="$PYTHON_CMD --max_examples $MAX_EXAMPLES"
-fi
-
-echo "Running: $PYTHON_CMD"
-eval $PYTHON_CMD
+# Run synthetic test WITHOUT eviction (full KV baseline)
+echo ""
+echo "=== Running Full KV (no eviction) baseline ==="
+python3 /home/user/method/synthetic_runner.py \
+    --model "$MODEL" \
+    --budget "$BUDGET" \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples "$MAX_EXAMPLES" \
+    --max_new_tokens 32 \
+    --baseline \
+    --tasks "narrativeqa,qasper,multifieldqa_en,hotpotqa,musique,gov_report,qmsum,samsum"
 
 echo ""
-echo "Computing scores..."
-python3 -m eval.longbench_eval --load-results "/home/user/logs/task_*_results.json" --output /home/user/scoring/scores.json
+echo "=== Computing scores ==="
+python3 /home/user/eval/compute_scores.py
 
 echo ""
 echo "Results:"
-cat /home/user/logs/scores.json
+cat /home/user/scoring/scores.json

@@ -18,6 +18,7 @@
 - 2026-04-04: Implemented KEYDIFF method (keydiff.py, engine.py), evaluation pipeline (runner.py, longbench_eval.py), baseline (baseline_eval.py), all scripts (method.sh, baseline.sh, evaluate.sh, reproduce.sh, run.sh, download.sh)
 - 2026-04-04: Updated model references from Qwen2.5-3B-Instruct to Qwen2.5-1.5B-Instruct (3B model not available in shared/models/)
 - 2026-04-04: Submitted GPU test job to verify end-to-end pipeline
+- 2026-04-06: Fixed packages (reinstalled torch 2.5.1+cu121, transformers 4.57.6, datasets 4.8.4, pandas 2.3.3 to /dev/shm/python-packages). Downloaded LongBench dataset (data.zip extracted to /dev/shm/hf_datasets/data/). Updated setup.sh and run.sh to use /dev/shm packages. Committing and submitting retry.
 
 ## Stop Justification
 

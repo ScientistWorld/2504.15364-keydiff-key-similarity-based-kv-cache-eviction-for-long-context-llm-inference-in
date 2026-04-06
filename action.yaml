@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "GPU smoke test (retry 2): KEYDIFF on synthetic data (2 examples x 8 tasks). No internet required - data is pre-generated. Tests block-wise inference, KEYDIFF eviction, and end-to-end generation with Qwen2.5-1.5B-Instruct at 8K budget."
+notes: "GPU smoke test (retry 3): KEYDIFF on synthetic data (5 examples x 8 tasks). Tests block-wise inference, KEYDIFF eviction, and end-to-end generation with Qwen2.5-1.5B-Instruct at 8K budget. Packages in /dev/shm/python-packages, data in /home/user/data/."

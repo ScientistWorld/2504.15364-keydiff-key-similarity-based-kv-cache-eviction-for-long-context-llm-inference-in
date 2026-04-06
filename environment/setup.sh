@@ -1,6 +1,5 @@
 #!/bin/bash
-# Packages are pre-installed in /dev/shm (primary) with fallback to /home/user/lib/.
-# No downloads needed at container build time.
+# All Python packages are pre-installed in /dev/shm/python-packages (on host's /dev/shm tmpfs).
+# The container mounts host's /dev/shm automatically, making packages accessible.
 set -e
-
-export PYTHONPATH="/dev/shm/python-packages:/home/user/lib/python3.12/site-packages:$PYTHONPATH"
+export PYTHONPATH="/dev/shm/python-packages:$PYTHONPATH"
