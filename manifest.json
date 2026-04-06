@@ -1,0 +1,109 @@
+{
+  "paper": {
+    "arxiv_id": "2504.15364",
+    "title": "KeyDiff: Key Similarity-Based KV Cache Eviction for Long-Context LLM Inference in Resource-Constrained Environments",
+    "date": "",
+    "topics": [
+      "paper-type-metric-method",
+      "domain-ai-ml",
+      "area-llm-inference",
+      "category-efficiency",
+      "method-kv-cache-eviction",
+      "secondary-domain-nlp",
+      "secondary-area-llm",
+      "secondary-category-architecture",
+      "secondary-method-attention-mechanism",
+      "selection-category-efficiency"
+    ]
+  },
+  "reproduction": {
+    "milestone": "method_runs",
+    "status": "error",
+    "error": "CLI failed: [Errno 122] Disk quota exceeded",
+    "scaffold": "claude-code",
+    "model": "MiniMax-M2.7",
+    "profile": "minimax-medium",
+    "effort": "medium",
+    "gpu_hours_used": 0.0,
+    "current_iteration_gpu_budget": 80,
+    "current_iteration_gpu_hours_used": 0.0,
+    "total_gpu_hours_used": 0.0,
+    "gpu_budget": 80,
+    "duration_sec": 1886.0,
+    "cost_usd": 5.086,
+    "input_tokens": 127,
+    "output_tokens": 83,
+    "cached_input_tokens": 21758,
+    "cache_creation_tokens": 21974,
+    "reasoning_tokens": null,
+    "total_input_tokens": 43859,
+    "num_turns": 1,
+    "duration_api_ms": 1500407,
+    "num_runs": 1,
+    "iteration_count": 0,
+    "workflow": "standard",
+    "workflow_step": 0,
+    "total_gpu_jobs": 0,
+    "time_breakdown": {
+      "working": 36.07216691970825,
+      "error": 36.04924416542053,
+      "building": 1742.1008293628693,
+      "waiting": 10.962979078292847
+    }
+  },
+  "agents": [
+    {
+      "scaffold": "claude-code",
+      "model": "MiniMax-M2.7",
+      "profile": "minimax-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 1,
+      "workflow": "standard",
+      "workflow_step": 0,
+      "started_at": 1775466157.91112,
+      "finished_at": 1775468043.9080753,
+      "status": "error",
+      "error": "CLI failed: [Errno 122] Disk quota exceeded",
+      "milestone": "method_runs",
+      "gpu_budget": 80,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 36.07216691970825,
+        "error": 36.04924416542053,
+        "building": 1742.1008293628693,
+        "waiting": 10.962979078292847
+      },
+      "cost_usd": 5.0855175,
+      "input_tokens": 127,
+      "output_tokens": 83,
+      "cached_input_tokens": 21758,
+      "cache_creation_tokens": 21974,
+      "reasoning_tokens": null,
+      "total_input_tokens": 43859,
+      "num_turns": 1,
+      "duration_api_ms": 1500407,
+      "tool_uses": {
+        "Read": 8,
+        "Bash": 33,
+        "TaskOutput": 2,
+        "Edit": 2
+      },
+      "gpu_jobs": [],
+      "progress_log": "- 2026-04-04: Implemented KEYDIFF method (keydiff.py, engine.py), evaluation pipeline (runner.py, longbench_eval.py), baseline (baseline_eval.py), all scripts (method.sh, baseline.sh, evaluate.sh, reproduce.sh, run.sh, download.sh)\n- 2026-04-04: Updated model references from Qwen2.5-3B-Instruct to Qwen2.5-1.5B-Instruct (3B model not available in shared/models/)\n- 2026-04-04: Submitted GPU test job to verify end-to-end pipeline"
+    }
+  ],
+  "components": {
+    "has_container": true,
+    "has_method_code": true,
+    "has_evaluation": true,
+    "has_download_script": true,
+    "has_reproduce_script": true,
+    "has_method_script": true,
+    "has_baseline": true,
+    "has_reference": true,
+    "has_data": true
+  }
+}
