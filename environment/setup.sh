@@ -1,15 +1,6 @@
 #!/bin/bash
-# Install Python packages into the container overlay.
+# Packages are pre-installed in /dev/shm (primary) with fallback to /home/user/lib/.
+# No downloads needed at container build time.
 set -e
 
-uv pip install --system \
-    torch \
-    transformers \
-    accelerate \
-    huggingface_hub \
-    datasets \
-    scipy \
-    scikit-learn \
-    pandas \
-    numpy \
-    tqdm
+export PYTHONPATH="/dev/shm/python-packages:/home/user/lib/python3.12/site-packages:$PYTHONPATH"
