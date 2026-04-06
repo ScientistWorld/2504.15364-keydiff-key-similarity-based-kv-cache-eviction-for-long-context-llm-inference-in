@@ -8,11 +8,9 @@ This module provides an inference engine that:
 """
 
 import torch
-import torch.nn as nn
-from transformers import AutoModelForCausalLM, AutoTokenizer, AutoConfig
-from typing import Optional, List, Dict, Any, Tuple
-import math
-from keydiff import efficient_keydiff_evict_per_head
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from typing import Tuple, List
+from keydiff import keydiff_evict
 
 
 class KEYDIFFEngine:
@@ -77,30 +75,28 @@ class KEYDIFFEngine:
         Apply KEYDIFF eviction to the KV cache across all layers.
 
         Args:
-            past_key_values: tuple of (k_layer, v_layer) tuples, each of shape [B, num_kv_heads, seq_len, head_dim]
+            past_key_values: tuple of (k_layer, v_layer) tuples,
+                each of shape [B, num_kv_heads, seq_len, head_dim]
 
         Returns:
-            Evicted KV cache with at most self.budget tokens per layer
+            Evicted KV cache with at most self.budget tokens per layer.
         """
-        # Reshape from [B=1, num_kv_heads, seq_len, head_dim] to [num_kv_heads, seq_len, head_dim]
         evicted_kv = []
-        for layer_idx, (k, v) in enumerate(past_key_values):
+        for (k, v) in past_key_values:
             # k, v: [1, num_kv_heads, seq_len, head_dim]
-            k_squeezed = k.squeeze(0)  # [num_kv_heads, seq_len, head_dim]
-            v_squeezed = v.squeeze(0)  # [num_kv_heads, seq_len, head_dim]
-
-            # Check if eviction is needed
-            seq_len = k_squeezed.shape[1]
+            seq_len = k.shape[2]
             if seq_len <= self.budget:
                 evicted_kv.append((k, v))
                 continue
 
-            # Apply KEYDIFF
-            ev_k, ev_v = efficient_keydiff_evict_per_head(
-                k_squeezed, v_squeezed, self.budget, self.recent_window
+            # Apply KEYDIFF: expects [num_kv_heads, seq_len, head_dim]
+            ev_k, ev_v = keydiff_evict(
+                k.squeeze(0),   # [num_kv_heads, seq_len, head_dim]
+                v.squeeze(0),   # [num_kv_heads, seq_len, head_dim]
+                self.budget,
+                self.recent_window,
             )
 
-            # Reshape back: [1, num_kv_heads, budget, head_dim]
             evicted_kv.append((ev_k.unsqueeze(0), ev_v.unsqueeze(0)))
 
         return tuple(evicted_kv)

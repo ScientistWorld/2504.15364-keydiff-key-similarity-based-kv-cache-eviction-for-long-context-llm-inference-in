@@ -152,10 +152,17 @@ def run_task(
     """Run KEYDIFF on a single task and return per-example results."""
     print(f"Running task: {task_name}")
 
-    # Load dataset
-    ds = load_dataset("THUDM/LongBench", config["subset"], trust_remote_code=True)
-    split = "test" if "test" in ds else list(ds.keys())[0]
-    data = ds[split]
+    # Try synthetic data first (from /home/user/data), then fall back to HuggingFace
+    synthetic_path = f"/home/user/data/synthetic_{task_name}.json"
+    if os.path.exists(synthetic_path):
+        with open(synthetic_path) as f:
+            data = json.load(f)
+        print(f"  Using synthetic data: {len(data)} examples")
+    else:
+        # Fall back to HuggingFace LongBench
+        ds = load_dataset("THUDM/LongBench", config["subset"], trust_remote_code=True)
+        split = "test" if "test" in ds else list(ds.keys())[0]
+        data = ds[split]
 
     examples_to_eval = min(max_examples or len(data), len(data))
     results = []
@@ -192,8 +199,10 @@ def run_task(
         else:
             prediction = postprocess_summarization(prediction)
 
-        # Get answer
+        # Get answer (works for both synthetic and LongBench data)
         answer = example.get("answer") or example.get("labels") or ""
+        if isinstance(answer, list):
+            answer = answer[0] if answer else ""
 
         # Compute metric
         score = compute_metric(prediction, answer, config["metric"])

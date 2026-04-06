@@ -15,8 +15,8 @@ export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
 # Verify key packages are accessible
-python3 -c "import torch; print(f'torch {torch.__version__}')"
-python3 -c "import transformers; print(f'transformers {transformers.__version__}')"
+python3 -c "import torch; print(f'torch {torch.__version__}')" || { echo "ERROR: torch not found"; exit 1; }
+python3 -c "import transformers; print(f'transformers {transformers.__version__}')" || { echo "ERROR: transformers not found"; exit 1; }
 
 # Parameters (override via environment variables)
 MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"

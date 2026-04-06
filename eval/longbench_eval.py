@@ -273,11 +273,12 @@ def evaluate_results_file(results_file: str, output_file: str):
     for fpath in result_files:
         fname = os.path.basename(fpath)
         # Extract task name from filename
-        task_name = fname.replace("_results.json", "").replace("task_", "")
+        task_name = fname.replace("_results.json", "").replace("task_", "").replace("keydiff_", "").replace("baseline_", "")
         with open(fpath) as f:
             results = json.load(f)
 
-        scores = [r.get("score", 0.0) for r in results]
+        # Support both LongBench format (score) and synthetic format (correct)
+        scores = [r.get("score", r.get("correct", 0.0)) for r in results]
         avg = sum(scores) / len(scores) if scores else 0.0
         all_task_scores[task_name] = avg
 
@@ -311,11 +312,12 @@ def main():
     for fpath in result_files:
         fname = os.path.basename(fpath)
         # Extract task name from filename
-        task_name = fname.replace("_results.json", "").replace("task_", "")
+        task_name = fname.replace("_results.json", "").replace("task_", "").replace("keydiff_", "").replace("baseline_", "")
         with open(fpath) as f:
             results = json.load(f)
 
-        scores = [r.get("score", 0.0) for r in results]
+        # Support both LongBench format (score) and synthetic format (correct)
+        scores = [r.get("score", r.get("correct", 0.0)) for r in results]
         avg = sum(scores) / len(scores) if scores else 0.0
         all_task_scores[task_name] = avg
 
