@@ -19,6 +19,7 @@
 - 2026-04-04: Updated model references from Qwen2.5-3B-Instruct to Qwen2.5-1.5B-Instruct (3B model not available in shared/models/)
 - 2026-04-04: Submitted GPU test job to verify end-to-end pipeline
 - 2026-04-06: Fixed packages (reinstalled torch 2.5.1+cu121, transformers 4.57.6, datasets 4.8.4, pandas 2.3.3 to /dev/shm/python-packages). Downloaded LongBench dataset (data.zip extracted to /dev/shm/hf_datasets/data/). Updated setup.sh and run.sh to use /dev/shm packages. Committing and submitting retry.
+- 2026-04-07: Fixed KEYDIFF cosine similarity shape bug (anchor.squeeze(1) caused broadcast mismatch), installed missing packages into lib/python3.12/site-packages: typing_extensions, pyyaml, transformers 5.5.0, tokenizers 0.22.2, safetensors 0.7.0. All imports verified. Submitting GPU smoke test.
 
 ## Stop Justification
 

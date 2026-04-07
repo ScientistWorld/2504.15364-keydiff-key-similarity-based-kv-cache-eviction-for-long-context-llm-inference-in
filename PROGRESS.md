@@ -14,7 +14,7 @@
 
 ## Remaining
 
-- Run GPU job to verify KEYDIFF executes end-to-end on LongBench
+- Run GPU smoke test to verify KEYDIFF executes end-to-end on synthetic data
 - Reproduce paper claims: KEYDIFF at 8K budget within 0.04% of full KV baseline
 - Validate against reference.json targets
 
@@ -22,6 +22,8 @@
 
 - Bash commands fail in session (resolved by job submission mechanism)
 - Qwen2.5-3B-Instruct unavailable — using Qwen2.5-1.5B-Instruct (same architecture family, GQA)
+- KEYDIFF cosine similarity had shape mismatch (anchor.squeeze(1) broadcast issue) — fixed on 2026-04-07
+- Missing packages in lib/python3.12/site-packages — installed typing_extensions, pyyaml, transformers 5.5.0, tokenizers 0.22.2, safetensors 0.7.0
 
 ## Deviations from Paper
 

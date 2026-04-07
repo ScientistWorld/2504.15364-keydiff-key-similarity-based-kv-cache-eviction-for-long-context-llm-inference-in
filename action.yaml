@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "GPU smoke test (retry 4): KEYDIFF on synthetic data (5 examples x 8 tasks). Tests block-wise inference, KEYDIFF eviction, and end-to-end generation with Qwen2.5-1.5B-Instruct at 8K budget. Switched base image from docker://ubuntu:22.04 to nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 to avoid Docker Hub rate limiting."
+notes: "GPU smoke test: KEYDIFF on synthetic data (3 examples x 3 tasks). Tests block-wise inference, KEYDIFF eviction, and end-to-end generation with Qwen2.5-1.5B-Instruct at 8K budget. Fixed KEYDIFF cosine similarity shape bug, installed missing packages (typing_extensions, pyyaml, transformers 5.5.0, tokenizers 0.22.2, safetensors 0.7.0) into lib/python3.12/site-packages."

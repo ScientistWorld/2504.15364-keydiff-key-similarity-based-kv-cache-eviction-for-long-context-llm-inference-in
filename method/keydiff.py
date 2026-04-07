@@ -55,11 +55,15 @@ def keydiff_evict(
     anchor_norm = torch.norm(anchor, dim=2, keepdim=True).clamp(min=1e-8)
 
     # Cosine similarity: [num_kv_heads, num_cached]
+    # anchor: [num_kv_heads, 1, head_dim] -> squeeze to [num_kv_heads, head_dim]
+    # keys: [num_kv_heads, num_cached, head_dim]
+    # Dot product via broadcasting: [num_kv_heads, num_cached, head_dim] * [num_kv_heads, 1, head_dim]
     # key_norms: [num_kv_heads, num_cached, 1] -> squeeze -> [num_kv_heads, num_cached]
-    # anchor_norm: [num_kv_heads, 1, 1] -> squeeze -1 twice -> [num_kv_heads]
-    cos_sim = torch.sum(keys * anchor.squeeze(1), dim=2) / (
-        key_norms.squeeze(-1) * anchor_norm.squeeze(-1).squeeze(-1) + 1e-8
-    )
+    # anchor_norm: scalar per head -> broadcast to [num_kv_heads, 1] then to [num_kv_heads, num_cached]
+    dot = torch.sum(keys * anchor.squeeze(1).unsqueeze(1), dim=2)  # [num_kv_heads, num_cached]
+    kn = key_norms.squeeze(-1)  # [num_kv_heads, num_cached]
+    an = anchor_norm.squeeze(-1).squeeze(-1)  # [num_kv_heads]
+    cos_sim = dot / (kn * an.unsqueeze(-1) + 1e-8)
 
     # KEYDIFF keeps tokens with LOWEST cosine similarity (most distinctive)
     # Lower similarity to anchor = more distinctive = higher priority to keep
