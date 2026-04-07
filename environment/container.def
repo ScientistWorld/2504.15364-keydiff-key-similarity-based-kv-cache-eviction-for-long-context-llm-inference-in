@@ -6,13 +6,14 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 
-Bootstrap: localimage
-From: /home/user/environment/container.sif
+Bootstrap: docker
+From: mcr.microsoft.com/azurelinux/base/core:3.0
 
 %post
-    # Packages already installed in pre-built SIF (CUDA 12.1 + Python)
-    # Re-create data dir and ensure HOME is set
-    mkdir -p /home/user/data
+    # Azure Linux uses tdnf (not apt-get)
+    tdnf install -y python3 python3-pip python3-devel && \
+    tdnf install -y curl wget git tmux nano vi && \
+    mkdir -p /home/user/data && \
     chmod 755 /home/user
 
 %environment
