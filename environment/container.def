@@ -6,22 +6,19 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 
-Bootstrap: docker
-From: ubuntu:22.04
+Bootstrap: localimage
+From: /home/user/environment/container.sif
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        tmux nano vim-tiny less curl wget git python3 python3-pip python3-dev && \
-    ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
-    rm -rf /var/lib/apt/lists/*
-
+    # Packages already installed in pre-built SIF (CUDA 12.1 + Python)
+    # Re-create data dir and ensure HOME is set
     mkdir -p /home/user/data
     chmod 755 /home/user
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export PYTHONPATH="/dev/shm/python-packages:/home/user/lib/python3.12/site-packages:$PYTHONPATH"
+    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/dev/shm/python-packages:$PYTHONPATH"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda
