@@ -5,9 +5,12 @@
 # The container packages everything a scientist agent needs to work on
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
+#
+# NOTE: We use Bootstrap: localimage to avoid registry pulls since
+# the existing container.sif was pre-built from the CUDA base image.
 
-Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+Bootstrap: localimage
+From: /home/user/environment/container.sif
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
