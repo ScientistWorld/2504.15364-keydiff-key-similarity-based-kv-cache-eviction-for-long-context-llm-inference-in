@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "GPU smoke test: KEYDIFF on synthetic data (3 examples x 3 tasks). Tests block-wise inference, KEYDIFF eviction, and end-to-end generation with Qwen2.5-1.5B-Instruct at 8K budget. Retry after transient registry error."
+notes: "GPU smoke test: KEYDIFF on synthetic data (3 examples x 3 tasks). Tests block-wise inference, KEYDIFF eviction, and end-to-end generation with Qwen2.5-1.5B-Instruct at 8K budget. 2nd retry after transient registry error."
