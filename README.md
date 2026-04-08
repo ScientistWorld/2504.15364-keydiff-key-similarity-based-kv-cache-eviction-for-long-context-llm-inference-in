@@ -157,6 +157,10 @@ The paper reports the following key reference points on LongBench (average score
 - **Milestone**: `none` | **Status**: error
 - **Working time**: 9m | **GPU**: 0.0h
 
+### Iteration 2: glm-5.1
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 9m | **GPU**: 0.0h
+
 
 ---
 

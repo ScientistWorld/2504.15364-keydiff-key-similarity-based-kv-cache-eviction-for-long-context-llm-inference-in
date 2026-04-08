@@ -19,7 +19,7 @@
   "reproduction": {
     "milestone": "none",
     "status": "error",
-    "error": "rc=1: API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"2026040818173008e349ca9d58442f\"}; API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"2026040818173008e349ca9d58442f\"}",
+    "error": "rc=1: API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"20260408181804256ced6143cd48b8\"}; API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"20260408181804256ced6143cd48b8\"}",
     "scaffold": "claude-code",
     "model": "glm-5.1",
     "profile": "glm-5-medium",
@@ -29,7 +29,7 @@
     "current_iteration_gpu_hours_used": 0.0,
     "total_gpu_hours_used": 0.0,
     "gpu_budget": 30,
-    "duration_sec": 177293.6,
+    "duration_sec": 177327.3,
     "cost_usd": 38.924,
     "input_tokens": 5202767,
     "output_tokens": 50168,
@@ -37,15 +37,15 @@
     "cache_creation_tokens": 436228,
     "reasoning_tokens": null,
     "total_input_tokens": 12045715,
-    "num_turns": 151,
+    "num_turns": 152,
     "duration_api_ms": 3687351,
-    "num_runs": 3,
+    "num_runs": 4,
     "iteration_count": 0,
     "workflow": "standard",
     "workflow_step": 1,
     "total_gpu_jobs": 0,
     "time_breakdown": {
-      "working": 528.8946914672852
+      "working": 560.3453736305237
     }
   },
   "agents": [
@@ -153,6 +153,40 @@
       "total_gpu_hours_used": 0.0,
       "time_breakdown": {
         "working": 528.8946914672852
+      },
+      "cost_usd": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_input_tokens": 0,
+      "cache_creation_tokens": 0,
+      "reasoning_tokens": null,
+      "total_input_tokens": 0,
+      "num_turns": 1,
+      "duration_api_ms": 0,
+      "tool_uses": {},
+      "gpu_jobs": [],
+      "progress_log": ""
+    },
+    {
+      "scaffold": "claude-code",
+      "model": "glm-5.1",
+      "profile": "glm-5-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 2,
+      "workflow": "standard",
+      "workflow_step": 1,
+      "started_at": 1775642922.586374,
+      "finished_at": 1775643485.2058194,
+      "status": "error",
+      "error": "rc=1: API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"20260408181804256ced6143cd48b8\"}; API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"20260408181804256ced6143cd48b8\"}",
+      "milestone": "none",
+      "gpu_budget": 30,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 560.3453736305237
       },
       "cost_usd": 0,
       "input_tokens": 0,
