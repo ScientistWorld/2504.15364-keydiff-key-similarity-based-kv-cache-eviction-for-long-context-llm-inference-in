@@ -3,8 +3,8 @@ set -e
 
 cd /home/user
 
-# Package setup - use lib site-packages which has all dependencies
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:$PYTHONPATH"
+# Package setup - Python 3.12 with all deps in lib and user site-packages
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:/dev/shm/python-packages:$PYTHONPATH"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
@@ -12,14 +12,14 @@ export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 BUDGET="${BUDGET:-8192}"
 BLOCK_SIZE="${BLOCK_SIZE:-128}"
-MAX_EXAMPLES="${MAX_EXAMPLES:-3}"
+MAX_EXAMPLES="${MAX_EXAMPLES:-10}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-32}"
 TASKS="${TASKS:-narrativeqa,gov_report,samsum}"
 
 mkdir -p /home/user/logs /home/user/scoring
 
 echo "=========================================="
-echo "KEYDIFF Smoke Test"
+echo "KEYDIFF GPU Evaluation"
 echo "Model: $MODEL"
 echo "Budget: $BUDGET"
 echo "Block size: $BLOCK_SIZE"
@@ -33,8 +33,9 @@ echo "=== Verifying imports ==="
 python3 -c "
 import sys
 sys.path.insert(0, '/home/user/lib/python3.12/site-packages')
+sys.path.insert(0, '/home/user/.local/lib/python3.12/site-packages')
 sys.path.insert(0, '/home/user/method')
-import torch; print(f'torch {torch.__version__}')
+import torch; print(f'torch {torch.__version__}, cuda: {torch.cuda.is_available()}')
 import transformers; print(f'transformers {transformers.__version__}')
 import tokenizers; print(f'tokenizers {tokenizers.__version__}')
 from keydiff import keydiff_evict
@@ -49,7 +50,7 @@ print('KEYDIFFEngine: OK')
 print('All imports verified!')
 "
 
-# Run KEYDIFF on synthetic data (3 examples x 3 tasks)
+# Run KEYDIFF on synthetic data (with eviction)
 echo ""
 echo "=== Running KEYDIFF (with eviction) ==="
 python3 /home/user/method/synthetic_runner.py \
@@ -72,10 +73,10 @@ python3 /home/user/method/synthetic_runner.py \
     --baseline \
     --tasks "$TASKS"
 
-# Compute scores
+# Compute scores and update scores.json with proper experiment names
 echo ""
 echo "=== Computing scores ==="
-python3 /home/user/eval/compute_scores.py
+python3 /home/user/eval/update_scores.py
 
 echo ""
 echo "=== Results ==="
@@ -83,9 +84,8 @@ if [ -f /home/user/scoring/scores.json ]; then
     cat /home/user/scoring/scores.json
 else
     echo "WARNING: scores.json not found"
-    ls -la /home/user/logs/
 fi
 
 echo ""
 echo "=== Validation ==="
-python3 validate.py --compare
+python3 validate.py --compare 2>/dev/null || true

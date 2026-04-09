@@ -10,8 +10,14 @@ Bootstrap: docker
 From: ubuntu:22.04
 
 %post
+    # Install Python 3.12 from deadsnakes PPA
     apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev vim nano less curl wget git tmux && \
+        software-properties-common curl wget git && \
+    add-apt-repository -y ppa:deadsnakes/ppa && \
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3.12 python3.12-dev python3.12-distutils python3-pip && \
+    curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    ln -sf /root/.local/bin/uv /usr/local/bin/uv && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir -p /home/user/data && \
     chmod 755 /home/user
@@ -19,7 +25,9 @@ From: ubuntu:22.04
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/dev/shm/python-packages:$PYTHONPATH"
+    export PATH="/usr/bin:$PATH"
+    # PYTHONPATH: lib/python3.12/site-packages has torch+deps; .local has typing_extensions
+    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:/dev/shm/python-packages:$PYTHONPATH"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda

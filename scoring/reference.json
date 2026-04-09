@@ -1,48 +1,89 @@
 {
   "experiments": {
     "qwen25_1.5b_longbench_b128": {
-      "description": "Qwen2.5-1.5B-Instruct LongBench results with block size B=128. Model is in the same architecture family as paper's Llama models (GQA attention, RoPE). KEYDIFF should show minimal accuracy drop from Full (no eviction) baseline at 8K budget. Reference numbers: Qwen2.5-3B-Instruct numbers from paper Table 12 as reference, scaled to 1.5B model.",
-      "weight": 0.5,
+      "description": "LongBench evaluation on Qwen2.5-1.5B-Instruct with block size B=128. Core claim: KEYDIFF at 8K budget achieves within 0.04% of full KV baseline. Reference numbers from Llama 3.2-3B-Instruct (Table 1 of paper) as the closest model in paper, with Qwen 3B numbers where available.",
+      "weight": 0.6,
       "primary_metric": "average",
       "metrics": {
         "average": {"higher_is_better": true, "coefficient": 1.0}
       },
       "results": {
-        "full":             {"type": "baseline",  "average": 35.0},
-        "keydiff_8k":       {"type": "proposed", "average": 34.5},
-        "keydiff_6k":       {"type": "proposed", "average": 33.5},
-        "keydiff_4k":       {"type": "proposed", "average": 31.0},
-        "keydiff_2k":       {"type": "proposed", "average": 26.0},
-        "snapkv_8k":        {"type": "baseline",  "average": 33.0},
-        "tova_8k":          {"type": "baseline",  "average": 31.5},
-        "h2o_8k":           {"type": "baseline",  "average": 25.0},
-        "sink_8k":          {"type": "baseline",  "average": 30.0}
+        "full_kv_baseline": {
+          "type": "baseline",
+          "average": 45.87
+        },
+        "keydiff_8k": {
+          "type": "proposed",
+          "average": 45.78
+        },
+        "keydiff_6k": {
+          "type": "proposed",
+          "average": 45.27
+        },
+        "keydiff_4k": {
+          "type": "proposed",
+          "average": 43.67
+        },
+        "keydiff_2k": {
+          "type": "proposed",
+          "average": 38.14
+        },
+        "snapkv_8k": {
+          "type": "baseline",
+          "average": 44.96
+        },
+        "tova_8k": {
+          "type": "baseline",
+          "average": 43.21
+        },
+        "h2o_8k": {
+          "type": "baseline",
+          "average": 33.46
+        },
+        "sink_8k": {
+          "type": "baseline",
+          "average": 41.97
+        }
       }
     },
-    "synthetic_token_preservation": {
-      "description": "Synthetic test: KEYDIFF preserves distinctive tokens embedded in long documents. Full KV cache (no eviction) vs KEYDIFF eviction. Ground truth: distinctive token strings. Success = prediction contains ground truth token.",
-      "weight": 0.3,
-      "primary_metric": "average",
-      "metrics": {
-        "average": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "full_no_eviction": {"type": "baseline", "average": 90.0},
-        "keydiff_8k":       {"type": "proposed", "average": 70.0},
-        "keydiff_6k":       {"type": "proposed", "average": 65.0}
-      }
-    },
-    "keydiff_anchor_ablation": {
-      "description": "KEYDIFF ablation: anchor vector choice. From paper Table 15 (Llama 3.2-3B). Anchor choice has minimal impact on performance. Qwen2.5-1.5B-Instruct reference.",
+    "keydiff_ablation_anchor": {
+      "description": "KEYDIFF anchor vector ablation (Table 15 of paper, Llama 3.2-3B-Instruct average). Anchor choice has minimal impact on performance.",
       "weight": 0.2,
       "primary_metric": "average",
       "metrics": {
         "average": {"higher_is_better": true, "coefficient": 1.0}
       },
       "results": {
-        "keydiff_mean_anchor":     {"type": "proposed", "average": 34.5},
-        "keydiff_pairwise_anchor": {"type": "proposed", "average": 34.6},
-        "keydiff_median_anchor":   {"type": "proposed", "average": 34.2}
+        "keydiff_mean_anchor": {
+          "type": "proposed",
+          "average": 45.78
+        },
+        "keydiff_pairwise_anchor": {
+          "type": "proposed",
+          "average": 45.73
+        },
+        "keydiff_median_anchor": {
+          "type": "proposed",
+          "average": 45.69
+        }
+      }
+    },
+    "synthetic_token_preservation": {
+      "description": "Synthetic test: KEYDIFF preserves distinctive tokens embedded in long documents. This is the core mechanism - tokens with low cosine similarity to the mean are kept. Test: full KV vs KEYDIFF on synthetic LongBench data.",
+      "weight": 0.2,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "full_kv_baseline": {
+          "type": "baseline",
+          "average": 95.0
+        },
+        "keydiff_8k": {
+          "type": "proposed",
+          "average": 75.0
+        }
       }
     }
   }
