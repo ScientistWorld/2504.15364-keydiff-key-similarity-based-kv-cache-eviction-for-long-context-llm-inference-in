@@ -5,14 +5,17 @@
 # The container packages everything a scientist agent needs to work on
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
+#
+# NOTE: Uses Bootstrap: localimage pointing to the pre-existing SIF that was
+# previously built from ubuntu:22.04. No registry pull needed.
 
-Bootstrap: docker
-From: public.ecr.aws/ubuntu/ubuntu:22.04
+Bootstrap: localimage
+From: ./environment/container.sif
 
 %post
-    # Install Python 3.12 from deadsnakes PPA
+    # Re-install Python 3.12 from deadsnakes PPA (in case overlay wiped it)
     apt-get update && apt-get install -y --no-install-recommends \
-        software-properties-common curl wget git gnupg ca-certificates && \
+        software-properties-common curl wget git && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
     apt-get update && apt-get install -y --no-install-recommends \
         python3.12 python3.12-dev python3.12-distutils python3-pip && \
@@ -31,4 +34,4 @@ From: public.ecr.aws/ubuntu/ubuntu:22.04
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda
-    export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH}"
