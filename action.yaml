@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "GPU job to run KEYDIFF end-to-end on synthetic data. Tests eviction mechanism and full KV baseline."
+milestone: method_runs
+notes: "Configure apt for unauthenticated repos via apt.conf.d before add-apt-repository. The --allow-unauthenticated flag is not valid for add-apt-repository itself. Attempt 5."
