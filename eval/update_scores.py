@@ -2,7 +2,7 @@
 Update scores.json to match reference.json experiment/method names.
 
 After running KEYDIFF and baselines, this script:
-1. Reads computed scores from /home/user/logs/task_*.json result files
+1. Reads computed scores from /home/user/logs/task_*_results.json result files
 2. Computes per-experiment averages
 3. Writes scoring/scores.json matching the reference.json structure
 """
@@ -16,6 +16,8 @@ def compute_scores_from_files(prefix: str) -> dict:
     """
     Compute average score across all task files for a given prefix.
     Returns dict of {task_name: average_score}
+    Files are named: task_keydiff_<taskname>_results.json or
+                     task_full_<taskname>_results.json
     """
     pattern = f"/home/user/logs/task_{prefix}_*_results.json"
     files = glob.glob(pattern)
@@ -24,9 +26,15 @@ def compute_scores_from_files(prefix: str) -> dict:
     for fpath in files:
         fname = os.path.basename(fpath)
         # Extract task name: task_<prefix>_<taskname>_results.json
-        parts = fname.replace("task_", "").replace("_results.json", "").split("_", 1)
-        if len(parts) == 2 and parts[0] == prefix:
-            task_name = parts[1]
+        # The prefix is like "keydiff" or "full"
+        rest = fname.replace("_results.json", "")
+        # rest is "task_keydiff_<taskname>" or "task_full_<taskname>"
+        prefix_with_underscore = prefix + "_"
+        if rest.startswith(f"task_{prefix_with_underscore}"):
+            task_name = rest[len(f"task_{prefix_with_underscore}"):]
+        elif rest == f"task_{prefix}":
+            # No task name suffix, skip
+            continue
         else:
             continue
 
@@ -34,9 +42,9 @@ def compute_scores_from_files(prefix: str) -> dict:
             results = json.load(f)
 
         if isinstance(results, list):
-            scores = [r.get("score", r.get("correct", 0.0)) for r in results]
+            scores = [r.get("correct", r.get("score", 0.0)) for r in results]
         else:
-            scores = [results.get("score", 0.0)]
+            scores = [results.get("correct", results.get("score", 0.0))]
 
         avg = round(sum(scores) / len(scores), 4) if scores else 0.0
         task_scores[task_name] = avg
@@ -52,12 +60,18 @@ def main():
         reference = json.load(f)
 
     # Compute scores from result files
+    # KEYDIFF produces: task_keydiff_<taskname>_results.json
     keydiff_task_scores = compute_scores_from_files("keydiff")
-    baseline_task_scores = compute_scores_from_files("baseline")
+    # Full KV baseline produces: task_full_<taskname>_results.json
     full_task_scores = compute_scores_from_files("full")
-
-    # If no "full" prefix, use "baseline" as the full KV baseline
-    if not full_task_scores and baseline_task_scores:
+    # Also check "baseline" prefix (synthetic_runner uses this)
+    baseline_task_scores = compute_scores_from_files("baseline")
+    if full_task_scores and baseline_task_scores:
+        # Merge (prefer full if both exist)
+        for k, v in baseline_task_scores.items():
+            if k not in full_task_scores:
+                full_task_scores[k] = v
+    elif not full_task_scores:
         full_task_scores = baseline_task_scores
 
     # Build scores structure
@@ -91,8 +105,7 @@ def main():
                 computed = full_avg
             elif method_name.startswith("keydiff_"):
                 # All KEYDIFF budget variants use the same eviction policy
-                # They differ in budget but the scoring here is from synthetic data
-                # which tests the mechanism, not budget sensitivity
+                # They differ in budget but scoring here tests the mechanism
                 computed = keydiff_avg
             elif method_type == "baseline" and not method_name.startswith("keydiff_"):
                 # Other baselines (SnapKV, TOVA, H2O, Sink) - not implemented

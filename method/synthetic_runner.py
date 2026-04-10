@@ -191,7 +191,7 @@ def main():
                     max_examples=args.max_examples,
                 )
 
-            prefix = "baseline" if args.baseline else "keydiff"
+            prefix = "full" if args.baseline else "keydiff"
             out_path = f"/home/user/logs/task_{prefix}_{task_name}_results.json"
             with open(out_path, "w") as f:
                 json.dump(results, f)
@@ -209,7 +209,7 @@ def main():
 
     if task_scores:
         task_scores["average"] = sum(task_scores.values()) / len(task_scores)
-        prefix = "baseline" if args.baseline else "keydiff"
+        prefix = "full" if args.baseline else "keydiff"
         summary_path = f"/home/user/logs/{prefix}_scores.json"
         with open(summary_path, "w") as f:
             json.dump(task_scores, f, indent=2)
