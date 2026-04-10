@@ -6,20 +6,23 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 #
-# Uses nvidia/cuda from NGC registry (no auth needed, not subject to
-# Docker Hub rate limits). The CUDA image already has Python+CUDA.
+# Uses nvidia/cuda from NGC registry. CUDA runtime image has Python 3.10
+# pre-installed, and we add Python 3.12 from deadsnakes PPA.
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
-    apt-get update -o Acquire::AllowInsecureRepositories=true && \
-    apt-get install -y --allow-unauthenticated --no-install-recommends \
+    # Configure apt to allow unauthenticated packages (needed in fakeroot build env)
+    printf 'Acquire::AllowInsecureRepositories "true";\nAPT::Get::AllowUnauthenticated "true";\n' > /etc/apt/apt.conf.d/99allow-unauth
+    # Allow unauthenticated for PPAs too
+    printf 'unauthenticated [all]\n' > /etc/apt/sources.list.d/deadsnakes-allow.conf
+
+    apt-get update && apt-get install -y --no-install-recommends \
         software-properties-common curl wget git && \
-    add-apt-repository -y --allow-unauthenticated ppa:deadsnakes/ppa && \
-    apt-get update -o Acquire::AllowInsecureRepositories=true && \
-    apt-get install -y --allow-unauthenticated --no-install-recommends \
-        python3.12 python3.12-dev python3.12-venv python3-pip && \
+    add-apt-repository -y ppa:deadsnakes/ppa && \
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3.12 python3.12-dev python3-pip && \
     curl -LsSf https://astral.sh/uv/install.sh | sh && \
     ln -sf /root/.local/bin/uv /usr/local/bin/uv && \
     rm -rf /var/lib/apt/lists/*
