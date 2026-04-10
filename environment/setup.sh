@@ -6,10 +6,13 @@ set -e
 
 export PATH="/root/.local/bin:$PATH"
 
-# Install torch (CUDA 12.1) - CPU fallback for build, GPU wheels downloaded separately
-# torch is already available in /home/user/lib/python3.12/site-packages/
+# Check if packages are already installed (fast path)
+if [ -d "/home/user/lib/python3.12/site-packages/transformers" ]; then
+    echo "Packages already installed, skipping."
+    exit 0
+fi
 
-# Install remaining packages using uv for Python 3.12
+# Install packages using uv for Python 3.12
 uv pip install --python python3.12 --target /home/user/lib/python3.12/site-packages/ \
     transformers \
     tokenizers \

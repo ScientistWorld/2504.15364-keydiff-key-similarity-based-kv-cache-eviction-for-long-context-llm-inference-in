@@ -13,11 +13,85 @@ from typing import Tuple, List
 from keydiff import keydiff_evict
 
 
+def sink_evict(
+    keys: torch.Tensor,
+    values: torch.Tensor,
+    budget: int,
+    sink_tokens: int = 4,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """
+    Apply Sink eviction: keep first sink_tokens + recent tokens up to budget.
+    Mimics StreamingLLM/Sink attention eviction policy.
+
+    Args:
+        keys: [num_kv_heads, num_cached, head_dim]
+        values: [num_kv_heads, num_cached, head_dim]
+        budget: maximum tokens to retain
+        sink_tokens: number of first tokens to always keep
+
+    Returns:
+        evicted_keys, evicted_values: [num_kv_heads, budget, head_dim]
+    """
+    num_kv_heads, num_cached, head_dim = keys.shape
+
+    if num_cached <= budget:
+        return keys, values
+
+    # How many sink tokens to keep (at most budget)
+    sink_len = min(sink_tokens, budget)
+    # How many recent tokens we can afford after reserving sink tokens
+    available_for_recent = budget - sink_len
+    # Recent tokens available
+    recent_available = num_cached - sink_len
+    recent_len = min(available_for_recent, recent_available)
+
+    # Build kept indices: first sink_len tokens + last recent_len tokens
+    all_indices_list = []
+
+    # Sink tokens: [0, 1, ..., sink_len-1]
+    if sink_len > 0:
+        sink_indices = torch.arange(0, sink_len, device=keys.device, dtype=torch.long)
+        all_indices_list.append(sink_indices)
+
+    # Recent tokens: last recent_len tokens
+    if recent_len > 0:
+        recent_start = num_cached - recent_len
+        recent_indices = torch.arange(recent_start, num_cached, device=keys.device, dtype=torch.long)
+        all_indices_list.append(recent_indices)
+
+    kept_indices = torch.cat(all_indices_list) if all_indices_list else torch.tensor([], device=keys.device, dtype=torch.long)
+    kept_indices = torch.unique(kept_indices, sorted=True)
+
+    # Ensure we have exactly budget tokens (pad from original if needed - shouldn't happen)
+    if kept_indices.shape[0] < budget and kept_indices.shape[0] < num_cached:
+        # Try to add more tokens from the middle
+        middle_start = sink_len
+        middle_end = num_cached - recent_len
+        middle_count = middle_end - middle_start
+        can_add = min(budget - kept_indices.shape[0], middle_count)
+        if can_add > 0:
+            middle_indices = torch.arange(middle_start, middle_start + can_add, device=keys.device, dtype=torch.long)
+            kept_indices = torch.cat([kept_indices, middle_indices])
+            kept_indices = torch.unique(kept_indices, sorted=True)
+
+    kept_indices = kept_indices[:budget]
+
+    kept_keys = torch.gather(
+        keys, 1,
+        kept_indices.unsqueeze(0).unsqueeze(-1).expand(num_kv_heads, -1, head_dim)
+    )
+    kept_values = torch.gather(
+        values, 1,
+        kept_indices.unsqueeze(0).unsqueeze(-1).expand(num_kv_heads, -1, head_dim)
+    )
+    return kept_keys, kept_values
+
+
 class KEYDIFFEngine:
     """
     Inference engine that implements KEYDIFF eviction policy.
 
-    Processes input in blocks and applies KEYDIFF eviction after each block
+    Processes input in blocks and applies eviction after each block
     to keep only `budget` tokens in the KV cache.
     """
 
@@ -29,6 +103,8 @@ class KEYDIFFEngine:
         device: str = "cuda",
         torch_dtype: torch.dtype = torch.float16,
         recent_window_pct: float = 0.0,
+        eviction: str = "keydiff",
+        sink_tokens: int = 4,
     ):
         """
         Args:
@@ -38,6 +114,8 @@ class KEYDIFFEngine:
             device: device to run on
             torch_dtype: data type for model weights
             recent_window_pct: percentage of budget to reserve for recent tokens (0.0 = no sliding window)
+            eviction: 'keydiff' or 'sink' eviction policy
+            sink_tokens: number of first tokens to keep for sink eviction
         """
         self.model_name = model_name
         self.budget = budget
@@ -46,6 +124,8 @@ class KEYDIFFEngine:
         self.torch_dtype = torch_dtype
         self.recent_window_pct = recent_window_pct
         self.recent_window = int(budget * recent_window_pct) if recent_window_pct > 0 else 0
+        self.eviction = eviction
+        self.sink_tokens = sink_tokens
 
         print(f"Loading model {model_name}...")
         self.model = AutoModelForCausalLM.from_pretrained(
@@ -67,12 +147,12 @@ class KEYDIFFEngine:
 
         print(f"Model loaded. num_heads={self.num_heads}, num_kv_heads={self.num_kv_heads}, head_dim={self.head_dim}")
 
-    def _apply_keydiff_eviction(
+    def _apply_eviction(
         self,
         past_key_values: Tuple[Tuple[torch.Tensor, torch.Tensor], ...],
     ) -> Tuple[Tuple[torch.Tensor, torch.Tensor], ...]:
         """
-        Apply KEYDIFF eviction to the KV cache across all layers.
+        Apply eviction to the KV cache across all layers.
 
         Args:
             past_key_values: tuple of (k_layer, v_layer) tuples,
@@ -83,19 +163,26 @@ class KEYDIFFEngine:
         """
         evicted_kv = []
         for (k, v) in past_key_values:
-            # k, v: [1, num_kv_heads, seq_len, head_dim]
             seq_len = k.shape[2]
             if seq_len <= self.budget:
                 evicted_kv.append((k, v))
                 continue
 
-            # Apply KEYDIFF: expects [num_kv_heads, seq_len, head_dim]
-            ev_k, ev_v = keydiff_evict(
-                k.squeeze(0),   # [num_kv_heads, seq_len, head_dim]
-                v.squeeze(0),   # [num_kv_heads, seq_len, head_dim]
-                self.budget,
-                self.recent_window,
-            )
+            if self.eviction == "sink":
+                ev_k, ev_v = sink_evict(
+                    k.squeeze(0),
+                    v.squeeze(0),
+                    self.budget,
+                    self.sink_tokens,
+                )
+            else:
+                # KEYDIFF
+                ev_k, ev_v = keydiff_evict(
+                    k.squeeze(0),
+                    v.squeeze(0),
+                    self.budget,
+                    self.recent_window,
+                )
 
             evicted_kv.append((ev_k.unsqueeze(0), ev_v.unsqueeze(0)))
 
@@ -151,7 +238,7 @@ class KEYDIFFEngine:
                 block_end == prompt_len and current_seq_len > self.budget
             ):
                 if current_seq_len > self.budget:
-                    past_key_values = self._apply_keydiff_eviction(past_key_values)
+                    past_key_values = self._apply_eviction(past_key_values)
 
         # Token generation
         generated_ids = []
@@ -165,9 +252,9 @@ class KEYDIFFEngine:
             past_key_values = outputs.past_key_values
             logits = outputs.logits[:, -1, :]
 
-            # Apply KEYDIFF eviction after each generated token
+            # Apply eviction after each generated token
             if past_key_values[0][0].shape[2] > self.budget:
-                past_key_values = self._apply_keydiff_eviction(past_key_values)
+                past_key_values = self._apply_eviction(past_key_values)
 
             # Sampling
             if temperature == 0:
@@ -230,6 +317,8 @@ def create_engine(
     block_size: int = 128,
     device: str = "cuda",
     recent_window_pct: float = 0.0,
+    eviction: str = "keydiff",
+    sink_tokens: int = 4,
 ) -> KEYDIFFEngine:
     """Factory function to create a KEYDIFF engine."""
     return KEYDIFFEngine(
@@ -238,4 +327,6 @@ def create_engine(
         block_size=block_size,
         device=device,
         recent_window_pct=recent_window_pct,
+        eviction=eviction,
+        sink_tokens=sink_tokens,
     )

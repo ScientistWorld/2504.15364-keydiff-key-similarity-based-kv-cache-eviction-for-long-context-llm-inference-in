@@ -182,16 +182,24 @@ def main():
     parser.add_argument("--data_dir", type=str, default="/home/user/data/longbench_raw/data")
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--output_prefix", type=str, default="keydiff")
+    parser.add_argument("--eviction", type=str, default="keydiff",
+        choices=["keydiff", "sink"],
+        help="Eviction policy: 'keydiff' (KEYDIFF) or 'sink' (StreamingLLM/Sink)")
+    parser.add_argument("--sink_tokens", type=int, default=4,
+        help="Number of first tokens to keep for sink eviction")
     args = parser.parse_args()
 
     tasks = [t.strip() for t in args.tasks.split(",")]
 
-    print(f"KEYDIFF Runner")
+    print(f"Runner (eviction={args.eviction})")
     print(f"  Model: {args.model}")
     print(f"  Budget: {args.budget}")
     print(f"  Block size: {args.block_size}")
     print(f"  Max examples: {args.max_examples or 'all'}")
     print(f"  Recent window: {args.recent_window_pct}")
+    print(f"  Eviction: {args.eviction}")
+    if args.eviction == "sink":
+        print(f"  Sink tokens: {args.sink_tokens}")
     print(f"  Data dir: {args.data_dir}")
     print(f"  Output prefix: {args.output_prefix}")
 
@@ -202,6 +210,8 @@ def main():
         block_size=args.block_size,
         device=args.device,
         recent_window_pct=args.recent_window_pct,
+        eviction=args.eviction,
+        sink_tokens=args.sink_tokens,
     )
 
     os.makedirs("/home/user/logs", exist_ok=True)

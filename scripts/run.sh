@@ -137,6 +137,8 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "sink" \
+    --eviction "sink" \
+    --sink_tokens 4 \
     2>&1
 
 # Compute and save scores

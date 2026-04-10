@@ -198,7 +198,7 @@ def main():
                     "score": score,
                 })
 
-            out_path = f"/home/user/logs/{args.output_prefix}_task_{task_name}_results.json"
+            out_path = f"/home/user/logs/task_{args.output_prefix}_{task_name}_results.json"
             with open(out_path, "w") as f:
                 json.dump(results, f)
 
