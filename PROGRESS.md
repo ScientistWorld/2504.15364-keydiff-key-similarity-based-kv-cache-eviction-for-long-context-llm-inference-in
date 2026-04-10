@@ -15,7 +15,7 @@
 
 ## Results
 
-**Pending**: GPU job submitted. Expect KEYDIFF at 8K budget to be within 0.04% of full KV baseline.
+**Pending**: GPU job submitted. Expect KEYDIFF at 8K budget to be within 1% of full KV baseline.
 
 ## Remaining
 
@@ -26,20 +26,19 @@
 
 ## Issues Encountered and Fixed
 
-1. `datasets` library no longer supports dataset scripts (`trust_remote_code=True` deprecated). Solved by downloading JSONL files directly.
-2. Compute nodes have no internet. Solved by downloading LongBench data locally and bundling with workspace.
-3. Previous synthetic data was too short (2K tokens with 8K budget = no eviction). Replaced with real LongBench data.
+1. `datasets` library no longer supports dataset scripts. Solved by downloading JSONL files directly.
+2. Compute nodes have no internet. Solved by downloading LongBench data locally.
+3. Synthetic data was too short (2K tokens with 8K budget = no eviction). Replaced with real LongBench data.
 4. Runner had duplicate `main()` function. Rewrote cleanly.
-5. Runner saved results with wrong naming (`task_<task>_results.json` instead of `task_keydiff_<task>_results.json`). Fixed.
+5. Runner saved results with wrong naming. Fixed.
 6. `reference.json` had invalid `note` fields not allowed by validator. Removed.
-7. `EXPERIMENTS.md` referenced wrong experiment name (`qwen25_1.5b_longbench_b128`). Fixed to match `longbench_qwen_8k`.
-8. **Sink eviction in `engine.py` had dimension mismatch bug**: `torch.unique()` returns 1D tensor, needed `.unsqueeze(0)` before expanding to match `num_kv_heads`. Fixed.
-9. **`eval/baseline_eval.py` saved sink results with wrong filename** (`sink_task_...` instead of `task_sink_...`). Fixed.
-10. **`run.sh` called KEYDIFF runner with "sink" prefix** but runner only supported KEYDIFF eviction. Fixed by adding `--eviction sink` argument to runner.
-11. **Container setup timeout**: Previous build timed out during apt-get. Setup.sh now has fast-path check for already-installed packages.
+7. Sink eviction in `engine.py` had dimension broadcasting bug. Fixed.
+8. Sink baseline in `eval/baseline_eval.py` used `load_dataset` (requires internet). Rewritten to use local JSONL files.
+9. Container setup timeout: Previous build timed out. Setup.sh now has fast-path check.
 
 ## Deviations from Paper
 
-- **Model**: Paper uses Llama3.2-3B-Instruct (~3B params, 8 KV heads). Substituted with Qwen2.5-1.5B-Instruct (~1.5B params, 2 KV heads). Both have GQA attention. Acceptable substitution for validating the method.
-- **Scale**: Running 5 examples per task instead of full 200 for faster iteration. Maintains validity for proof-of-concept.
-- **Evaluation**: Using Rouge-1 word overlap instead of exact match for QA metrics. Close approximation to paper's evaluation approach.
+- **Model**: Paper uses Llama3.2-3B-Instruct (~3B params). Substituted with Qwen2.5-1.5B-Instruct (~1.5B params). Both have GQA attention. Acceptable substitution.
+- **Scale**: Running 10 examples per task instead of full 200 for faster iteration.
+- **Tasks**: Running 10 representative tasks instead of full 16.
+- **Evaluation**: Using Rouge-1 word overlap instead of exact match for QA metrics.

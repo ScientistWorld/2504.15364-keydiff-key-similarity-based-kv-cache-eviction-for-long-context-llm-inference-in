@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF core claim evaluation: KEYDIFF + Full KV + Sink eviction on 8 LongBench tasks (5 ex/task). Fixed sink eviction bug, fixed output filename mismatch, added eviction argument to runner. Expect KEYDIFF gap within 1% of full KV baseline on Qwen2.5-1.5B-Instruct."
+notes: "KEYDIFF core claim evaluation: KEYDIFF + Full KV + Sink on 10 LongBench tasks (10 ex/task, 128 tokens). Fixed baseline_eval.py to use local JSONL data, fixed sink eviction, all eviction tests passing. Expect KEYDIFF within 1% of full KV baseline on Qwen2.5-1.5B-Instruct."
