@@ -4,15 +4,14 @@
 
 - **KEYDIFF method**: Implemented in `method/keydiff.py` using anchor-based cosine similarity (paper's efficient variant, Equation 8). Operates on per-KV-head dimension for GQA models.
 - **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. Applies eviction after each block during prefilling and after each token during generation.
-- **Runner**: `method/runner.py` runs KEYDIFF on LongBench tasks with proper result file naming (`task_keydiff_<task>_results.json`)
-- **Full KV baseline**: `baseline/full_kv_runner.py` runs inference without eviction (large budget = 100K)
-- **Sink baseline**: `eval/baseline_eval.py` implements StreamingLLM-style sink attention (keep first 4 tokens + recent)
-- **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency)
-- **Real LongBench data**: 35 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
-- **Synthetic data**: 16 tasks, 10 examples each (fallback if LongBench unavailable)
-- **Evaluation**: `eval/update_scores.py` computes scores and writes `scoring/scores.json`
-- **Reference numbers**: `scoring/reference.json` with paper's Table 1 results
-- **Model**: Qwen2.5-1.5B-Instruct available in `/home/user/shared/models/`
+- **Sink eviction**: Implemented in `method/engine.py` as `sink_evict()`. Keeps first N sink tokens + recent tokens, mimicking StreamingLLM.
+- **Runner**: `method/runner.py` runs KEYDIFF or Sink eviction on LongBench tasks with proper result file naming (`task_<prefix>_<taskname>_results.json`). Supports `--eviction keydiff|sink` argument.
+- **Full KV baseline**: `baseline/full_kv_runner.py` runs inference without eviction (large budget = 100K).
+- **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency).
+- **Real LongBench data**: 34 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
+- **Evaluation**: `eval/update_scores.py` computes scores and writes `scoring/scores.json`.
+- **Reference numbers**: `scoring/reference.json` with paper's Table 1 results.
+- **Model**: Qwen2.5-1.5B-Instruct available in `/home/user/shared/models/`.
 
 ## Results
 
@@ -34,6 +33,10 @@
 5. Runner saved results with wrong naming (`task_<task>_results.json` instead of `task_keydiff_<task>_results.json`). Fixed.
 6. `reference.json` had invalid `note` fields not allowed by validator. Removed.
 7. `EXPERIMENTS.md` referenced wrong experiment name (`qwen25_1.5b_longbench_b128`). Fixed to match `longbench_qwen_8k`.
+8. **Sink eviction in `engine.py` had dimension mismatch bug**: `torch.unique()` returns 1D tensor, needed `.unsqueeze(0)` before expanding to match `num_kv_heads`. Fixed.
+9. **`eval/baseline_eval.py` saved sink results with wrong filename** (`sink_task_...` instead of `task_sink_...`). Fixed.
+10. **`run.sh` called KEYDIFF runner with "sink" prefix** but runner only supported KEYDIFF eviction. Fixed by adding `--eviction sink` argument to runner.
+11. **Container setup timeout**: Previous build timed out during apt-get. Setup.sh now has fast-path check for already-installed packages.
 
 ## Deviations from Paper
 
