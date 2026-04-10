@@ -6,12 +6,12 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 #
-# NOTE: Uses Bootstrap: localimage with pre-existing SIF at environment/container.sif.
-# Build context is set to the workspace root (2504.15364/), so the path is relative
-# to that context.
+# Build context root: /scratch/ResearchGym/Infrastruture/swarm/
+# Workspace: workspaces/2504.15364/
+# NOTE: Uses Bootstrap: localimage with pre-existing SIF — no registry pull.
 
 Bootstrap: localimage
-From: environment/container.sif
+From: workspaces/2504.15364/environment/container.sif
 
 %post
     # Re-install Python 3.12 from deadsnakes PPA
