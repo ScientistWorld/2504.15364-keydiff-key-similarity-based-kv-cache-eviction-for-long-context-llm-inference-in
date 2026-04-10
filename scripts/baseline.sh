@@ -21,20 +21,22 @@ echo "Budget: $BUDGET"
 
 if [ "$BASELINE" = "sink" ]; then
     echo "Baseline: Sink attention (keep first 4 tokens)"
-    python3 -m eval.baseline_eval \
+    python3 /home/user/eval/baseline_eval.py \
         --model "$MODEL" \
         --budget $BUDGET \
         --block_size 128 \
-        --output_prefix "sink"
+        --output_prefix "sink" \
+        --sink_tokens 4 \
+        --data_dir "/home/user/data/longbench_raw/data"
 
 elif [ "$BASELINE" = "full" ]; then
     echo "Baseline: No eviction (full KV cache)"
-    # For full KV cache, we need a very large budget
-    python3 -m method.runner \
+    python3 /home/user/method/runner.py \
         --model "$MODEL" \
         --budget 100000 \
         --block_size 128 \
-        --output_prefix "full"
+        --output_prefix "full" \
+        --data_dir "/home/user/data/longbench_raw/data"
 
 else
     echo "Unknown baseline: $BASELINE"
