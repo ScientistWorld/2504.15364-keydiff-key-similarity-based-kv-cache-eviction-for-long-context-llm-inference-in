@@ -2,11 +2,11 @@
 
 ## What Works
 
-- **KEYDIFF method**: Implemented in `method/keydiff.py` using anchor-based cosine similarity (paper's efficient variant, Equation 8)
-- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`
+- **KEYDIFF method**: Implemented in `method/keydiff.py` using anchor-based cosine similarity (paper's efficient variant, Equation 8). Operates on per-KV-head dimension for GQA models.
+- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. Applies eviction after each block during prefilling and after each token during generation.
 - **Runner**: `method/runner.py` runs KEYDIFF on LongBench tasks with proper result file naming (`task_keydiff_<task>_results.json`)
-- **Full KV baseline**: `baseline/full_kv_runner.py` runs inference without eviction (large budget)
-- **Sink baseline**: `eval/baseline_eval.py` implements StreamingLLM-style sink attention
+- **Full KV baseline**: `baseline/full_kv_runner.py` runs inference without eviction (large budget = 100K)
+- **Sink baseline**: `eval/baseline_eval.py` implements StreamingLLM-style sink attention (keep first 4 tokens + recent)
 - **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency)
 - **Real LongBench data**: 35 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
 - **Synthetic data**: 16 tasks, 10 examples each (fallback if LongBench unavailable)
@@ -25,13 +25,15 @@
 - If KEYDIFF underperforms: investigate and fix implementation
 - Run additional experiments (different budgets, ablation studies)
 
-## Issues Encountered
+## Issues Encountered and Fixed
 
 1. `datasets` library no longer supports dataset scripts (`trust_remote_code=True` deprecated). Solved by downloading JSONL files directly.
 2. Compute nodes have no internet. Solved by downloading LongBench data locally and bundling with workspace.
 3. Previous synthetic data was too short (2K tokens with 8K budget = no eviction). Replaced with real LongBench data.
 4. Runner had duplicate `main()` function. Rewrote cleanly.
 5. Runner saved results with wrong naming (`task_<task>_results.json` instead of `task_keydiff_<task>_results.json`). Fixed.
+6. `reference.json` had invalid `note` fields not allowed by validator. Removed.
+7. `EXPERIMENTS.md` referenced wrong experiment name (`qwen25_1.5b_longbench_b128`). Fixed to match `longbench_qwen_8k`.
 
 ## Deviations from Paper
 
