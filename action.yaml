@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: ""
+notes: "Run KEYDIFF on real LongBench data with Qwen2.5-1.5B-Instruct. Testing core claim: KEYDIFF at 8K budget achieves near-baseline accuracy. 8 tasks, 5 examples each, 3 methods (KEYDIFF, Full KV, Sink)."
