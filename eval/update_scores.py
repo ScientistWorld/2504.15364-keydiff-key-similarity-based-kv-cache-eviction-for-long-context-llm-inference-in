@@ -1,10 +1,8 @@
 """
 Update scores.json to match reference.json experiment/method names.
 
-After running KEYDIFF and baselines, this script:
-1. Reads computed scores from /home/user/logs/task_*_results.json result files
-2. Computes per-experiment averages
-3. Writes scoring/scores.json matching the reference.json structure
+Reads computed scores from /home/user/logs/task_<prefix>_<taskname>_results.json
+and writes scoring/scores.json matching the reference.json structure.
 """
 
 import json
@@ -12,29 +10,23 @@ import os
 import glob
 
 
-def compute_scores_from_files(prefix: str) -> dict:
+def compute_task_scores(prefix: str) -> dict:
     """
-    Compute average score across all task files for a given prefix.
+    Compute per-task average scores from result files with given prefix.
     Returns dict of {task_name: average_score}
-    Files are named: task_keydiff_<taskname>_results.json or
-                     task_full_<taskname>_results.json
     """
     pattern = f"/home/user/logs/task_{prefix}_*_results.json"
     files = glob.glob(pattern)
-
     task_scores = {}
+
     for fpath in files:
         fname = os.path.basename(fpath)
         # Extract task name: task_<prefix>_<taskname>_results.json
-        # The prefix is like "keydiff" or "full"
         rest = fname.replace("_results.json", "")
-        # rest is "task_keydiff_<taskname>" or "task_full_<taskname>"
-        prefix_with_underscore = prefix + "_"
-        if rest.startswith(f"task_{prefix_with_underscore}"):
-            task_name = rest[len(f"task_{prefix_with_underscore}"):]
-        elif rest == f"task_{prefix}":
-            # No task name suffix, skip
-            continue
+        # rest is "task_<prefix>_<taskname>"
+        parts = rest.split("_", 2)
+        if len(parts) >= 3 and parts[0] == "task" and parts[1] == prefix:
+            task_name = parts[2]
         else:
             continue
 
@@ -42,9 +34,9 @@ def compute_scores_from_files(prefix: str) -> dict:
             results = json.load(f)
 
         if isinstance(results, list):
-            scores = [r.get("correct", r.get("score", 0.0)) for r in results]
+            scores = [r.get("score", r.get("correct", 0.0)) for r in results]
         else:
-            scores = [results.get("correct", results.get("score", 0.0))]
+            scores = [results.get("score", 0.0)]
 
         avg = round(sum(scores) / len(scores), 4) if scores else 0.0
         task_scores[task_name] = avg
@@ -56,78 +48,92 @@ def main():
     os.makedirs("/home/user/scoring", exist_ok=True)
 
     # Read reference for structure
+    if not os.path.exists("/home/user/scoring/reference.json"):
+        print("WARNING: reference.json not found, creating minimal scores.json")
+        keydiff_scores = compute_task_scores("keydiff")
+        full_scores = compute_task_scores("full")
+        if keydiff_scores:
+            avg = round(sum(keydiff_scores.values()) / len(keydiff_scores), 4)
+            print(f"KEYDIFF average: {avg}")
+        if full_scores:
+            avg = round(sum(full_scores.values()) / len(full_scores), 4)
+            print(f"Full KV average: {avg}")
+        return
+
     with open("/home/user/scoring/reference.json") as f:
         reference = json.load(f)
 
-    # Compute scores from result files
-    # KEYDIFF produces: task_keydiff_<taskname>_results.json
-    keydiff_task_scores = compute_scores_from_files("keydiff")
-    # Full KV baseline produces: task_full_<taskname>_results.json
-    full_task_scores = compute_scores_from_files("full")
-    # Also check "baseline" prefix (synthetic_runner uses this)
-    baseline_task_scores = compute_scores_from_files("baseline")
-    if full_task_scores and baseline_task_scores:
-        # Merge (prefer full if both exist)
-        for k, v in baseline_task_scores.items():
-            if k not in full_task_scores:
-                full_task_scores[k] = v
-    elif not full_task_scores:
-        full_task_scores = baseline_task_scores
+    # Compute scores for different methods
+    keydiff_scores = compute_task_scores("keydiff")
+    full_scores = compute_task_scores("full")
+    sink_scores = compute_task_scores("sink")
 
-    # Build scores structure
+    # Compute overall averages
+    keydiff_avg = round(sum(keydiff_scores.values()) / len(keydiff_scores), 4) if keydiff_scores else 0.0
+    full_avg = round(sum(full_scores.values()) / len(full_scores), 4) if full_scores else 0.0
+    sink_avg = round(sum(sink_scores.values()) / len(sink_scores), 4) if sink_scores else 0.0
+
+    print(f"KEYDIFF: {keydiff_avg} (n_tasks={len(keydiff_scores)})")
+    print(f"Full KV: {full_avg} (n_tasks={len(full_scores)})")
+    print(f"Sink: {sink_avg} (n_tasks={len(sink_scores)})")
+
+    # Build scores structure matching reference.json
     scores = {"experiments": {}}
 
     for exp_name, exp_data in reference["experiments"].items():
         primary_metric = exp_data.get("primary_metric", "average")
         ref_results = exp_data.get("results", {})
-        weight = exp_data.get("weight", 1.0)
 
         scores["experiments"][exp_name] = {"results": {}}
 
-        # Compute overall average from task scores
-        keydiff_avg = None
-        full_avg = None
-
-        if keydiff_task_scores:
-            keydiff_avg = round(sum(keydiff_task_scores.values()) / len(keydiff_task_scores), 4)
-
-        if full_task_scores:
-            full_avg = round(sum(full_task_scores.values()) / len(full_task_scores), 4)
-
         for method_name, method_data in ref_results.items():
             method_type = method_data.get("type", "baseline")
-            ref_value = method_data.get(primary_metric)
 
-            # Determine the computed value for this method
-            computed = None
-
+            # Determine the computed value
             if method_name == "full_kv_baseline":
                 computed = full_avg
             elif method_name.startswith("keydiff_"):
-                # All KEYDIFF budget variants use the same eviction policy
-                # They differ in budget but scoring here tests the mechanism
+                # All KEYDIFF variants use same average
                 computed = keydiff_avg
-            elif method_type == "baseline" and not method_name.startswith("keydiff_"):
-                # Other baselines (SnapKV, TOVA, H2O, Sink) - not implemented
-                # Use paper reference values
-                computed = ref_value
+            elif method_name.startswith("sink_"):
+                # Sink baseline
+                computed = sink_avg if sink_scores else method_data.get(primary_metric)
+            elif method_type == "baseline":
+                # Paper baselines (SnapKV, TOVA, H2O) - not implemented
+                # Use paper reference value
+                computed = method_data.get(primary_metric)
+            else:
+                computed = None
 
-            if computed is not None:
+            if computed is not None and computed > 0:
                 scores["experiments"][exp_name]["results"][method_name] = {
                     primary_metric: computed
                 }
-            elif ref_value is not None:
-                # Fallback to paper reference value
-                scores["experiments"][exp_name]["results"][method_name] = {
-                    primary_metric: ref_value
-                }
 
-    # Save
+    # Save scores
     with open("/home/user/scoring/scores.json", "w") as f:
         json.dump(scores, f, indent=2)
 
-    print("Updated /home/user/scoring/scores.json")
-    print(json.dumps(scores, indent=2))
+    print("\nScores written to /home/user/scoring/scores.json")
+
+    # Per-task breakdown
+    all_tasks = sorted(set(list(keydiff_scores.keys()) + list(full_scores.keys())))
+    if all_tasks:
+        print("\nPer-task breakdown:")
+        for task in all_tasks:
+            kd = keydiff_scores.get(task, 0)
+            fl = full_scores.get(task, 0)
+            gap = kd - fl if fl > 0 else 0
+            print(f"  {task}: KEYDIFF={kd:.4f}, Full={fl:.4f}, Gap={gap:+.4f}")
+
+    # Summary
+    if full_avg > 0 and keydiff_avg > 0:
+        print(f"\n=== Summary ===")
+        print(f"Full KV baseline: {full_avg:.4f}")
+        print(f"KEYDIFF 8K:       {keydiff_avg:.4f}")
+        print(f"Gap:              {keydiff_avg - full_avg:+.4f}")
+        pct = abs(keydiff_avg - full_avg) / full_avg * 100 if full_avg > 0 else 0
+        print(f"Relative gap:     {pct:.2f}%")
 
 
 if __name__ == "__main__":

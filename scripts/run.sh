@@ -2,7 +2,7 @@
 # GPU evaluation: Run KEYDIFF on LongBench to verify core claim.
 #
 # Core claim: KEYDIFF at 8K budget achieves within 0.04% of full KV baseline.
-# We run 5 representative LongBench tasks with 5 examples each.
+# This tests whether KEYDIFF's key-similarity-based eviction preserves accuracy.
 #
 # Environment: Qwen2.5-1.5B-Instruct, block_size=128, max_new_tokens=64
 
@@ -19,9 +19,10 @@ BUDGET=8192
 BLOCK_SIZE=128
 MAX_EXAMPLES=5
 MAX_NEW_TOKENS=64
+DATA_DIR="/home/user/data/longbench_raw/data"
 
-# 5 representative tasks covering QA, summarization, retrieval, and synthetic
-TASKS="narrativeqa,hotpotqa,gov_report,trec,passage_count"
+# 8 representative tasks from different LongBench categories
+TASKS="narrativeqa,hotpotqa,musique,gov_report,qmsum,trec,triviaqa,samsum"
 
 mkdir -p /home/user/logs /home/user/scoring
 
@@ -34,9 +35,18 @@ echo "Block size: $BLOCK_SIZE"
 echo "Tasks: $TASKS"
 echo "Max examples per task: $MAX_EXAMPLES"
 echo "Max new tokens: $MAX_NEW_TOKENS"
+echo "Data dir: $DATA_DIR"
 echo "=========================================="
 
-# Verify KEYDIFF eviction
+# Check data is available
+if [ ! -d "$DATA_DIR" ]; then
+    echo "ERROR: LongBench data not found at $DATA_DIR"
+    echo "Please run: bash scripts/download.sh first"
+    exit 1
+fi
+echo "Data found: $(ls $DATA_DIR/*.jsonl | wc -l) task files"
+
+# Quick verification: KEYDIFF eviction
 echo ""
 echo "=== Verifying KEYDIFF eviction ==="
 python3.12 -c "
@@ -66,6 +76,24 @@ print(f'Model: OK (params={sum(p.numel() for p in model.parameters())/1e9:.2f}B)
 print(f'num_heads={model.config.num_attention_heads}, num_kv_heads={model.config.num_key_value_heads}')
 "
 
+# Check LongBench data
+echo ""
+echo "=== Verifying LongBench data ==="
+python3.12 -c "
+import json, os
+data_dir = '/home/user/data/longbench_raw/data'
+narrativeqa = os.path.join(data_dir, 'narrativeqa.jsonl')
+if os.path.exists(narrativeqa):
+    with open(narrativeqa) as f:
+        line = f.readline()
+        d = json.loads(line)
+        print(f'NarrativeQA: {d[\"length\"]} tokens, {len(d[\"context\"])} chars')
+        print(f'Question: {d[\"input\"][:80]}...')
+else:
+    print('ERROR: narrativeqa.jsonl not found')
+    exit(1)
+"
+
 # Run KEYDIFF on LongBench tasks
 echo ""
 echo "=== Running KEYDIFF (budget=$BUDGET) on LongBench ==="
@@ -76,30 +104,36 @@ python3.12 /home/user/method/runner.py \
     --max_examples "$MAX_EXAMPLES" \
     --max_new_tokens "$MAX_NEW_TOKENS" \
     --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff" \
     2>&1
 
-# Run full KV baseline (no eviction, large budget)
+# Run full KV baseline (no eviction = large budget)
 echo ""
 echo "=== Running Full KV baseline (no eviction) ==="
-python3.12 /home/user/method/runner.py \
+python3.12 /home/user/baseline/full_kv_runner.py \
     --model "$MODEL" \
     --budget 100000 \
     --block_size "$BLOCK_SIZE" \
     --max_examples "$MAX_EXAMPLES" \
     --max_new_tokens "$MAX_NEW_TOKENS" \
     --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "full" \
     2>&1
 
-# Also run a few ablation configs for depth
+# Also run Sink baseline for comparison
 echo ""
-echo "=== Running KEYDIFF (budget=4096) ==="
+echo "=== Running Sink baseline (8K budget) ==="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget 4096 \
+    --budget "$BUDGET" \
     --block_size "$BLOCK_SIZE" \
     --max_examples "$MAX_EXAMPLES" \
     --max_new_tokens "$MAX_NEW_TOKENS" \
     --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "sink" \
     2>&1
 
 # Compute and save scores

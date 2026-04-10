@@ -4,29 +4,42 @@
 # Run on a node with internet access BEFORE building the container
 # or submitting compute jobs.
 #
-# Estimated total download size: ~10 GB
-#   - Qwen2.5-1.5B-Instruct: ~3 GB
-#   - LongBench dataset: ~500 MB
+# Estimated total download size: ~500 MB
+#   - LongBench data.zip: ~114 MB
 #
-# Estimated disk usage after extraction: ~10 GB
+# The Qwen2.5-1.5B-Instruct model is already in /home/user/shared/models/
 
 set -e
 cd /home/user
 
-# Download Qwen2.5-1.5B-Instruct model from HuggingFace
-MODEL_DIR="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
-if [ ! -d "$MODEL_DIR" ]; then
-    echo "Downloading Qwen2.5-1.5B-Instruct model..."
-    huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct --local-dir "$MODEL_DIR"
+# Download LongBench dataset (data.zip)
+LONGDATA_DIR="/home/user/data/longbench_raw"
+if [ ! -f "$LONGDATA_DIR/data.zip" ]; then
+    echo "Downloading LongBench data..."
+    mkdir -p "$LONGDATA_DIR"
+    python3 -c "
+import os
+os.makedirs('/home/user/data/hf_cache', exist_ok=True)
+from huggingface_hub import hf_hub_download
+path = hf_hub_download('THUDM/LongBench', 'data.zip', repo_type='dataset', local_dir='/home/user/data/longbench_raw')
+print(f'Downloaded to: {path}')
+"
+    echo "Extracting LongBench data..."
+    cd "$LONGDATA_DIR"
+    unzip -o data.zip -d .
+    cd /home/user
 else
-    echo "Model already exists at $MODEL_DIR"
+    echo "LongBench data already exists at $LONGDATA_DIR"
 fi
 
-echo "Verifying LongBench dataset..."
-python3 -c "
-from datasets import load_dataset
-ds = load_dataset('THUDM/LongBench', trust_remote_code=True)
-print('LongBench datasets available:', list(ds.keys()))
-"
+# Verify
+echo ""
+echo "=== Verification ==="
+echo "LongBench tasks: $(ls /home/user/data/longbench_raw/data/*.jsonl 2>/dev/null | wc -l) task files"
+echo "Sample: narrativeqa has $(wc -l < /home/user/data/longbench_raw/data/narrativeqa.jsonl) examples"
 
+echo ""
 echo "Download complete!"
+echo ""
+echo "Available data:"
+ls -lh /home/user/data/longbench_raw/data/ | head -20

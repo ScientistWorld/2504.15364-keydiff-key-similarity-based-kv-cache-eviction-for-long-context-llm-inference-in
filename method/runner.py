@@ -1,42 +1,42 @@
 """
 KEYDIFF runner: runs the KEYDIFF method on LongBench and saves per-task results.
 
-This script runs KEYDIFF on LongBench tasks and saves results to /home/user/logs/task_<name>_results.json.
-Then eval/longbench_eval.py computes scores from these files.
+Loads data directly from JSONL files (no datasets library dependency).
+Saves results to /home/user/logs/task_keydiff_<taskname>_results.json.
 """
 
 import torch
 import json
 import os
 import sys
-from typing import Dict, List, Any, Optional
-from datasets import load_dataset
-from tqdm import tqdm
 import gc
+from typing import Dict, List, Any, Optional
 
-# Add method to path
+# Add data to path for longbench_loader
+sys.path.insert(0, "/home/user/data")
 sys.path.insert(0, "/home/user/method")
+from longbench_loader import load_longbench_task, get_prompt_and_answer, TASK_FILES
 from engine import KEYDIFFEngine
 
 
 # Task-specific configurations
 TASK_CONFIG = {
-    "narrativeqa": {"subset": "narrativeqa", "metric": "rouge", "max_input": 16000},
-    "qasper": {"subset": "qasper", "metric": "f1", "max_input": 16000},
-    "multifieldqa_en": {"subset": "multifieldqa_en", "metric": "f1", "max_input": 16000},
-    "hotpotqa": {"subset": "hotpotqa", "metric": "f1", "max_input": 16000},
-    "2wikimqa": {"subset": "2wikimqa", "metric": "f1", "max_input": 16000},
-    "musique": {"subset": "musique", "metric": "f1", "max_input": 16000},
-    "gov_report": {"subset": "gov_report", "metric": "rouge", "max_input": 16000},
-    "qmsum": {"subset": "qmsum", "metric": "rouge", "max_input": 16000},
-    "multi_news": {"subset": "multi_news", "metric": "rouge", "max_input": 16000},
-    "trec": {"subset": "trec", "metric": "f1", "max_input": 16000},
-    "triviaqa": {"subset": "triviaqa", "metric": "rouge", "max_input": 16000},
-    "samsum": {"subset": "samsum", "metric": "rouge", "max_input": 16000},
-    "passage_count": {"subset": "passage_count", "metric": "count", "max_input": 16000},
-    "passage_retrieval_en": {"subset": "passage_retrieval_en", "metric": "acc", "max_input": 16000},
-    "lcc": {"subset": "lcc", "metric": "rouge", "max_input": 16000},
-    "repobench_py": {"subset": "repobench_py", "metric": "rouge", "max_input": 16000},
+    "narrativeqa": {"metric": "rouge", "max_input": 16000},
+    "qasper": {"metric": "f1", "max_input": 16000},
+    "multifieldqa_en": {"metric": "f1", "max_input": 16000},
+    "hotpotqa": {"metric": "f1", "max_input": 16000},
+    "2wikimqa": {"metric": "f1", "max_input": 16000},
+    "musique": {"metric": "f1", "max_input": 16000},
+    "gov_report": {"metric": "rouge", "max_input": 16000},
+    "qmsum": {"metric": "rouge", "max_input": 16000},
+    "multi_news": {"metric": "rouge", "max_input": 16000},
+    "trec": {"metric": "f1", "max_input": 16000},
+    "triviaqa": {"metric": "rouge", "max_input": 16000},
+    "samsum": {"metric": "rouge", "max_input": 16000},
+    "passage_count": {"metric": "count", "max_input": 16000},
+    "passage_retrieval_en": {"metric": "acc", "max_input": 16000},
+    "lcc": {"metric": "rouge", "max_input": 16000},
+    "repobench_py": {"metric": "rouge", "max_input": 16000},
 }
 
 
@@ -50,28 +50,23 @@ def postprocess_qa(prediction: str) -> str:
     return prediction
 
 
-def postprocess_summarization(prediction: str) -> str:
-    return prediction.strip()
-
-
 def compute_metric(prediction: str, answer: Any, metric: str) -> float:
     if metric == "rouge":
         pred_words = set(prediction.lower().split())
         if isinstance(answer, list):
             ans_text = " ".join(answer)
         else:
-            ans_text = answer
+            ans_text = str(answer)
         ans_words = set(ans_text.lower().split())
         if not ans_words:
             return 0.0
         return len(pred_words & ans_words) / len(ans_words)
-
     elif metric == "f1":
         pred_tokens = prediction.lower().split()
         if isinstance(answer, list):
             ans_tokens = " ".join(answer).lower().split()
         else:
-            ans_tokens = answer.lower().split()
+            ans_tokens = str(answer).lower().split()
         if not ans_tokens:
             return 0.0
         common = set(pred_tokens) & set(ans_tokens)
@@ -82,14 +77,12 @@ def compute_metric(prediction: str, answer: Any, metric: str) -> float:
         if precision + recall == 0:
             return 0.0
         return 2 * precision * recall / (precision + recall)
-
     elif metric == "acc":
         pred = prediction.strip().lower()
         if isinstance(answer, list):
             answer = answer[0] if answer else ""
-        ans = answer.strip().lower()
+        ans = str(answer).strip().lower()
         return 1.0 if pred == ans else 0.0
-
     elif metric == "count":
         import re
         numbers = re.findall(r"\d+", prediction)
@@ -101,44 +94,7 @@ def compute_metric(prediction: str, answer: Any, metric: str) -> float:
                 ans_num = int(answer)
             return 1.0 if pred_num == ans_num else 0.0
         return 0.0
-
     return 0.0
-
-
-def build_prompt(example: Dict, task_name: str) -> str:
-    if task_name in ["narrativeqa", "qasper", "multifieldqa_en"]:
-        context = example.get("context", "")
-        question = example.get("question", "")
-        return f"Context: {context}\n\nQuestion: {question}\n\nAnswer:"
-
-    elif task_name in ["hotpotqa", "2wikimqa", "musique"]:
-        context = example.get("context", "")
-        question = example.get("question", "")
-        return f"Context: {context}\n\nQuestion: {question}\n\nAnswer:"
-
-    elif task_name in ["gov_report", "qmsum", "multi_news", "samsum"]:
-        context = example.get("context", "")
-        return f"Document: {context}\n\nSummarize:"
-
-    elif task_name in ["trec", "triviaqa"]:
-        context = example.get("context", "")
-        question = example.get("question", "")
-        return f"Context: {context}\n\nQuestion: {question}\n\nAnswer:"
-
-    elif task_name in ["passage_count"]:
-        context = example.get("context", "")
-        return f"Document: {context}\n\nHow many times is the target phrase mentioned? Count:"
-
-    elif task_name in ["passage_retrieval_en"]:
-        context = example.get("context", "")
-        question = example.get("question", "")
-        return f"Context: {context}\n\nQuestion: {question}\n\nWhich paragraph contains the answer? Paragraph:"
-
-    elif task_name in ["lcc", "repobench_py"]:
-        context = example.get("context", "")
-        return f"Code: {context}\n\nComplete the code. Expected output:"
-
-    return str(example.get("context", "")) + "\n" + str(example.get("question", ""))
 
 
 def run_task(
@@ -148,30 +104,25 @@ def run_task(
     max_new_tokens: int = 128,
     max_examples: Optional[int] = None,
     verbose: bool = False,
+    data_dir: str = "/home/user/data/longbench_raw/data",
 ) -> List[Dict]:
-    """Run KEYDIFF on a single task and return per-example results."""
+    """Run KEYDIFF on a single LongBench task and return per-example results."""
     print(f"Running task: {task_name}")
 
-    # Try synthetic data first (from /home/user/data), then fall back to HuggingFace
-    synthetic_path = f"/home/user/data/synthetic_{task_name}.json"
-    if os.path.exists(synthetic_path):
-        with open(synthetic_path) as f:
-            data = json.load(f)
-        print(f"  Using synthetic data: {len(data)} examples")
-    else:
-        # Fall back to HuggingFace LongBench
-        ds = load_dataset("THUDM/LongBench", config["subset"], trust_remote_code=True)
-        split = "test" if "test" in ds else list(ds.keys())[0]
-        data = ds[split]
+    examples = load_longbench_task(task_name, data_dir=data_dir)
 
-    examples_to_eval = min(max_examples or len(data), len(data))
+    # Limit examples for faster evaluation
+    if max_examples is not None:
+        examples = examples[:max_examples]
+
     results = []
 
-    for i in tqdm(range(examples_to_eval), desc=f"{task_name}"):
-        example = data[i]
-        prompt = build_prompt(example, task_name)
+    for i, example in enumerate(examples):
+        # Build prompt
+        info = get_prompt_and_answer(example, task_name)
+        prompt = info["prompt"]
 
-        # Tokenize
+        # Tokenize and truncate
         input_ids = engine.tokenizer(
             prompt,
             return_tensors="pt",
@@ -196,28 +147,22 @@ def run_task(
         # Postprocess
         if config["metric"] in ["f1", "acc"]:
             prediction = postprocess_qa(prediction)
-        else:
-            prediction = postprocess_summarization(prediction)
 
-        # Get answer (works for both synthetic and LongBench data)
-        answer = example.get("answer") or example.get("labels") or ""
-        if isinstance(answer, list):
-            answer = answer[0] if answer else ""
-
-        # Compute metric
-        score = compute_metric(prediction, answer, config["metric"])
+        # Compute score
+        score = compute_metric(prediction, info["answer"], config["metric"])
 
         results.append({
             "task": task_name,
             "example_id": i,
+            "prompt_length": input_ids.shape[1],
             "prediction": prediction,
-            "answer": answer if isinstance(answer, str) else str(answer),
+            "answer": info["answer"] if isinstance(info["answer"], str) else str(info["answer"]),
             "score": score,
         })
 
         if verbose and i < 2:
             print(f"  [{i}] Pred: {prediction[:80]}...")
-            print(f"  [{i}] Ans:  {str(answer)[:80]}...")
+            print(f"  [{i}] Ans:  {str(info['answer'])[:80]}...")
             print(f"  [{i}] Score: {score:.4f}")
 
     return results
@@ -232,11 +177,14 @@ def main():
     parser.add_argument("--max_examples", type=int, default=None)
     parser.add_argument("--max_new_tokens", type=int, default=128)
     parser.add_argument("--recent_window_pct", type=float, default=0.0)
-    parser.add_argument("--tasks", type=str, default="narrativeqa,qasper,multifieldqa_en,hotpotqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py")
+    parser.add_argument("--tasks", type=str,
+        default="narrativeqa,hotpotqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py")
+    parser.add_argument("--data_dir", type=str, default="/home/user/data/longbench_raw/data")
     parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument("--output_prefix", type=str, default="keydiff")
     args = parser.parse_args()
 
-    tasks = args.tasks.split(",")
+    tasks = [t.strip() for t in args.tasks.split(",")]
 
     print(f"KEYDIFF Runner")
     print(f"  Model: {args.model}")
@@ -244,6 +192,8 @@ def main():
     print(f"  Block size: {args.block_size}")
     print(f"  Max examples: {args.max_examples or 'all'}")
     print(f"  Recent window: {args.recent_window_pct}")
+    print(f"  Data dir: {args.data_dir}")
+    print(f"  Output prefix: {args.output_prefix}")
 
     # Create engine
     engine = KEYDIFFEngine(
@@ -269,16 +219,17 @@ def main():
                 engine, task_name, config,
                 max_new_tokens=args.max_new_tokens,
                 max_examples=args.max_examples,
+                data_dir=args.data_dir,
             )
 
-            # Save per-task results
-            out_path = f"/home/user/logs/task_{task_name}_results.json"
+            # Save per-task results with correct prefix
+            out_path = f"/home/user/logs/task_{args.output_prefix}_{task_name}_results.json"
             with open(out_path, "w") as f:
                 json.dump(results, f)
 
             avg = sum(r["score"] for r in results) / len(results)
             task_scores[task_name] = avg
-            print(f"  {task_name}: {avg:.4f}")
+            print(f"  {task_name}: {avg:.4f} (n={len(results)})")
 
         except Exception as e:
             print(f"  Error on task {task_name}: {e}")
@@ -290,7 +241,7 @@ def main():
     # Save summary
     if task_scores:
         task_scores["average"] = sum(task_scores.values()) / len(task_scores)
-        summary_path = "/home/user/logs/scores.json"
+        summary_path = f"/home/user/logs/{args.output_prefix}_scores.json"
         with open(summary_path, "w") as f:
             json.dump(task_scores, f, indent=2)
         print(f"\nOverall average: {task_scores['average']:.4f}")
