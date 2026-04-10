@@ -10,23 +10,19 @@
       "results": {
         "full_kv_baseline": {
           "type": "baseline",
-          "average": 45.87,
-          "note": "Reference: Llama 3.2-3B-Instruct full KV (paper Table 1)"
+          "average": 45.87
         },
         "keydiff_8k": {
           "type": "proposed",
-          "average": 45.78,
-          "note": "Reference: Llama 3.2-3B-Instruct KEYDIFF 8K (paper Table 1)"
+          "average": 45.78
         },
         "keydiff_6k": {
           "type": "proposed",
-          "average": 45.27,
-          "note": "Reference: Llama 3.2-3B-Instruct KEYDIFF 6K (paper Table 1)"
+          "average": 45.27
         },
         "sink_8k": {
           "type": "baseline",
-          "average": 41.97,
-          "note": "Reference: Llama 3.2-3B-Instruct Sink (paper Table 1)"
+          "average": 41.97
         }
       }
     },
@@ -40,13 +36,11 @@
       "results": {
         "full_kv_baseline": {
           "type": "baseline",
-          "average": 95.0,
-          "note": "Expected: near 100% on synthetic distinctive token task"
+          "average": 95.0
         },
         "keydiff_8k": {
           "type": "proposed",
-          "average": 75.0,
-          "note": "Expected: KEYDIFF preserves distinctive tokens better than Sink"
+          "average": 75.0
         }
       }
     }
