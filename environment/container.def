@@ -14,7 +14,10 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev python3.12-distutils python3-pip software-properties-common curl wget git && \
+        software-properties-common curl wget git && \
+    add-apt-repository -y ppa:deadsnakes/ppa && \
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3.12 python3.12-dev python3.12-distutils python3-pip && \
     curl -LsSf https://astral.sh/uv/install.sh | sh && \
     ln -sf /root/.local/bin/uv /usr/local/bin/uv && \
     rm -rf /var/lib/apt/lists/*
