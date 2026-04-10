@@ -59,13 +59,15 @@ def main():
         scores["experiments"][exp_name] = {"results": {}}
 
         # Try to find computed results
+        # Priority: baseline prefix (full KV baseline run) > full prefix
         keydiff_scores = compute_task_scores_from_files("keydiff")
-        full_scores = compute_task_scores_from_files("full")
         baseline_scores = compute_task_scores_from_files("baseline")
+        full_scores = compute_task_scores_from_files("full")
 
-        # Also check for "full_kv" or "no_eviction" prefix
-        if not full_scores:
-            full_scores = {k: v for k, v in baseline_scores.items()}
+        # Use baseline as the "full KV" reference (no eviction run)
+        # If baseline files exist, use them as the full KV baseline
+        if baseline_scores:
+            full_scores = baseline_scores
 
         for method_name, method_data in ref_results.items():
             method_type = method_data.get("type", "baseline")
@@ -75,7 +77,7 @@ def main():
             computed = None
             if method_name == "keydiff_8k" and keydiff_scores:
                 computed = round(sum(keydiff_scores.values()) / len(keydiff_scores), 4)
-            elif method_name in ("full_kv_baseline", "full_kv_no_eviction") and full_scores:
+            elif method_name in ("full_kv_baseline", "full_kv_no_eviction", "full_no_eviction") and full_scores:
                 computed = round(sum(full_scores.values()) / len(full_scores), 4)
             elif keydiff_scores and method_name.startswith("keydiff_"):
                 # Ablation methods - use keydiff_8k value as approximation
