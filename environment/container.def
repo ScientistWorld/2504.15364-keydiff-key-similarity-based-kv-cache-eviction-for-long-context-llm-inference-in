@@ -7,7 +7,7 @@
 # at runtime — it is NOT baked into the container.
 
 Bootstrap: docker
-From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: nvcr.io/nvidia/cuda:12.1.0.0-runtime-ubuntu22.04
 
 %post
     # Install Python 3.12 from deadsnakes PPA
