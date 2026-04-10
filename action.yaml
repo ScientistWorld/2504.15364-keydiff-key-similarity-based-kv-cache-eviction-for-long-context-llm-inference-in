@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Configure apt for unauthenticated repos via apt.conf.d before add-apt-repository. The --allow-unauthenticated flag is not valid for add-apt-repository itself. Attempt 5."
+milestone: core_claim
+notes: "KEYDIFF GPU evaluation on synthetic LongBench data. Verify core_claim: KEYDIFF at 8K budget preserves distinctive tokens vs full KV baseline."
