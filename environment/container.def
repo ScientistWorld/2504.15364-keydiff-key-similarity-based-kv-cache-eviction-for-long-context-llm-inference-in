@@ -6,14 +6,14 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 #
-# NOTE: Uses Bootstrap: localimage pointing to the pre-existing SIF that was
-# previously built from ubuntu:22.04. No registry pull needed.
+# NOTE: Uses Bootstrap: localimage pointing to the pre-existing SIF at the
+# absolute path on the build node. No registry pull needed.
 
 Bootstrap: localimage
-From: ./environment/container.sif
+From: /home/user/scratch/AgentWorkspaces/workspaces/2504.15364/environment/container.sif
 
 %post
-    # Re-install Python 3.12 from deadsnakes PPA (in case overlay wiped it)
+    # Re-install Python 3.12 from deadsnakes PPA
     apt-get update && apt-get install -y --no-install-recommends \
         software-properties-common curl wget git && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
