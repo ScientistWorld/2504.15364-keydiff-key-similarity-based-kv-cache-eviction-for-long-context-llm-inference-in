@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF GPU evaluation: Full KV vs KEYDIFF 8K vs KEYDIFF 6K vs Sink 8K vs Sink 6K. Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task. Core claim: KEYDIFF 8K within 0.04% of Full KV."
+notes: "Fix sympy import error. Added debug PYTHONPATH check. Run.sh now sets PYTHONPATH explicitly and tests imports before running."
