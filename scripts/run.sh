@@ -13,7 +13,40 @@ set -e
 
 cd /home/user
 
+# CRITICAL: Set PYTHONPATH for Python 3.12 packages (in overlay)
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:$PYTHONPATH"
+
+# Debug: print Python environment
+echo "=== PYTHON ENVIRONMENT ==="
+which python3.12
+python3.12 --version
+echo "PYTHONPATH=$PYTHONPATH"
+python3.12 -c "
+import sys
+sys.path.insert(0, '/home/user/lib/python3.12/site-packages')
+sys.path.insert(0, '/home/user/.local/lib/python3.12/site-packages')
+print('sys.path:')
+for p in sys.path:
+    print(' ', p)
+print()
+try:
+    import sympy
+    print('sympy OK:', sympy.__version__)
+except ImportError as e:
+    print('sympy FAILED:', e)
+try:
+    import transformers
+    print('transformers OK:', transformers.__version__)
+except ImportError as e:
+    print('transformers FAILED:', e)
+try:
+    import torch
+    print('torch OK:', torch.__version__)
+    print('CUDA:', torch.cuda.is_available())
+except ImportError as e:
+    print('torch FAILED:', e)
+"
+
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
