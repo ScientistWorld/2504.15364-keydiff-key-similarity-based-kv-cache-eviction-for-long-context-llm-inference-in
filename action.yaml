@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Resubmit after setup.sh fast-path fix. KEYDIFF core claim: 8K budget vs Full KV vs Sink on 5 LongBench tasks (10 ex/task). Setup.sh now checks if packages are already installed before running uv pip install."
+notes: "KEYDIFF GPU evaluation: Full KV vs KEYDIFF 8K vs KEYDIFF 6K vs Sink 8K vs Sink 6K. Qwen2.5-1.5B-Instruct, B=128, 20 ex/task, 13 tasks. FIXED: Switched container to Python 3.12 with pre-built packages (6GB already in workspace). setup.sh fast-path now checks correct location."
