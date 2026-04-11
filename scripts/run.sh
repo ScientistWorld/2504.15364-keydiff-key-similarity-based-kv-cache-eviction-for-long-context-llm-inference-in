@@ -22,8 +22,8 @@ MAX_EXAMPLES=10
 MAX_NEW_TOKENS=128
 DATA_DIR="/home/user/data/longbench_raw/data"
 
-# 10 representative tasks from different LongBench categories
-TASKS="narrativeqa,hotpotqa,musique,gov_report,qmsum,trec,triviaqa,samsum,passage_count,passage_retrieval_en"
+# All 16 English LongBench tasks
+TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py"
 
 mkdir -p /home/user/logs /home/user/scoring
 
@@ -66,12 +66,12 @@ python3.10 /home/user/method/runner.py \
     --eviction "keydiff" \
     2>&1
 
-# Full KV at 8K (large budget = no eviction)
+# Full KV (large budget = no eviction, 32K = model max position)
 echo ""
-echo "=== Full KV (no eviction) ==="
+echo "=== Full KV (32K budget = no eviction) ==="
 python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget 100000 \
+    --budget 32768 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
