@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix sympy import error. Added debug PYTHONPATH check. Run.sh now sets PYTHONPATH explicitly and tests imports before running."
+notes: "Fix sympy: added to uv pip install in container.def and setup.sh. Debug showed sympy dist-info present but package missing. Container rebuild required."
