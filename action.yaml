@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF core claim evaluation: 10 tasks, 10 ex/task, budgets 8K and 6K. Runs KEYDIFF, Full KV (no eviction), and Sink baseline. Measures gap from full KV at 8K (target: <0.04%) and 6K (target: <1.5%). Implementation verified: KEYDIFF correctly implements Equation 8, block-wise eviction correct, eval pipeline sound."
+notes: "KEYDIFF comprehensive evaluation: 10 LongBench tasks, 10 ex/task, budgets 8K/6K. Runs KEYDIFF, Full KV (100K budget, no eviction), and Sink (4 sink tokens) at both budgets. Core claim: KEYDIFF 8K within 0.04% of full KV. Secondary: KEYDIFF outperforms Sink by ~4 points at 8K."
