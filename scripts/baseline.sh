@@ -1,47 +1,44 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Run baseline evaluations on LongBench.
 #
-# Usage:
-#   bash scripts/baseline.sh sink 8192    # Sink attention baseline
-#   bash scripts/baseline.sh full 8192   # Full KV cache (no eviction)
+# Runs the Sink attention baseline and Full KV baseline for comparison.
+# These are used as reference baselines for KEYDIFF evaluation.
 
 set -e
 
 cd /home/user
 
-BASELINE="${1:-sink}"
-MODEL="${2:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
-BUDGET="${3:-8192}"
+MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+BUDGET="${BUDGET:-8192}"
+BLOCK_SIZE="${BLOCK_SIZE:-128}"
+MAX_EXAMPLES="${MAX_EXAMPLES:-}"
+TASKS="${TASKS:-narrativeqa,hotpotqa,musique,gov_report,qmsum,trec,triviaqa,samsum,passage_count,passage_retrieval_en}"
 
 mkdir -p /home/user/logs
 
-echo "Running baseline: $BASELINE"
+echo "=========================================="
+echo "Baseline Evaluation on LongBench"
+echo "=========================================="
 echo "Model: $MODEL"
 echo "Budget: $BUDGET"
+echo "Block size: $BLOCK_SIZE"
+echo "Tasks: $TASKS"
+echo "=========================================="
 
-if [ "$BASELINE" = "sink" ]; then
-    echo "Baseline: Sink attention (keep first 4 tokens)"
-    python3 /home/user/eval/baseline_eval.py \
-        --model "$MODEL" \
-        --budget $BUDGET \
-        --block_size 128 \
-        --output_prefix "sink" \
-        --sink_tokens 4 \
-        --data_dir "/home/user/data/longbench_raw/data"
+# Sink baseline
+echo ""
+echo "=== Sink Attention Baseline (8K) ==="
+python3 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --eviction "sink" \
+    --sink_tokens 4 \
+    --output_prefix "sink" \
+    --tasks "$TASKS" \
+    --data_dir "/home/user/data/longbench_raw/data" \
+    ${MAX_EXAMPLES:+--max_examples $MAX_EXAMPLES}
 
-elif [ "$BASELINE" = "full" ]; then
-    echo "Baseline: No eviction (full KV cache)"
-    python3 /home/user/method/runner.py \
-        --model "$MODEL" \
-        --budget 100000 \
-        --block_size 128 \
-        --output_prefix "full" \
-        --data_dir "/home/user/data/longbench_raw/data"
-
-else
-    echo "Unknown baseline: $BASELINE"
-    echo "Available baselines: sink, full"
-    exit 1
-fi
-
-echo "Baseline complete! Results in /home/user/logs/"
+echo ""
+echo "Baseline evaluation complete!"
+echo "Run 'bash scripts/evaluate.sh' to compute scores."

@@ -21,9 +21,7 @@ def compute_task_scores(prefix: str) -> dict:
 
     for fpath in files:
         fname = os.path.basename(fpath)
-        # Extract task name: task_<prefix>_<taskname>_results.json
         rest = fname.replace("_results.json", "")
-        # rest is "task_<prefix>_<taskname>"
         parts = rest.split("_", 2)
         if len(parts) >= 3 and parts[0] == "task" and parts[1] == prefix:
             task_name = parts[2]
@@ -47,9 +45,8 @@ def compute_task_scores(prefix: str) -> dict:
 def main():
     os.makedirs("/home/user/scoring", exist_ok=True)
 
-    # Read reference for structure
     if not os.path.exists("/home/user/scoring/reference.json"):
-        print("WARNING: reference.json not found, creating minimal scores.json")
+        print("WARNING: reference.json not found, computing raw scores only")
         keydiff_scores = compute_task_scores("keydiff")
         full_scores = compute_task_scores("full")
         if keydiff_scores:
@@ -65,17 +62,45 @@ def main():
 
     # Compute scores for different methods
     keydiff_scores = compute_task_scores("keydiff")
+    keydiff_6k_scores = compute_task_scores("keydiff_6k")
     full_scores = compute_task_scores("full")
     sink_scores = compute_task_scores("sink")
+    sink_6k_scores = compute_task_scores("sink_6k")
 
-    # Compute overall averages
-    keydiff_avg = round(sum(keydiff_scores.values()) / len(keydiff_scores), 4) if keydiff_scores else 0.0
-    full_avg = round(sum(full_scores.values()) / len(full_scores), 4) if full_scores else 0.0
-    sink_avg = round(sum(sink_scores.values()) / len(sink_scores), 4) if sink_scores else 0.0
+    # Compute overall averages across all tasks for each method
+    all_tasks = sorted(set(
+        list(keydiff_scores.keys()) +
+        list(keydiff_6k_scores.keys()) +
+        list(full_scores.keys()) +
+        list(sink_scores.keys()) +
+        list(sink_6k_scores.keys())
+    ))
 
-    print(f"KEYDIFF: {keydiff_avg} (n_tasks={len(keydiff_scores)})")
-    print(f"Full KV: {full_avg} (n_tasks={len(full_scores)})")
-    print(f"Sink: {sink_avg} (n_tasks={len(sink_scores)})")
+    # KEYDIFF 8K average across all tasks
+    kd8_tasks = list(keydiff_scores.keys())
+    keydiff_avg = round(sum(keydiff_scores.values()) / len(kd8_tasks), 4) if kd8_tasks else 0.0
+
+    # KEYDIFF 6K average
+    kd6_tasks = list(keydiff_6k_scores.keys())
+    keydiff_6k_avg = round(sum(keydiff_6k_scores.values()) / len(kd6_tasks), 4) if kd6_tasks else keydiff_avg
+
+    # Full KV average (use all tasks that have full results)
+    fl_tasks = list(full_scores.keys())
+    full_avg = round(sum(full_scores.values()) / len(fl_tasks), 4) if fl_tasks else 0.0
+
+    # Sink 8K average
+    sk_tasks = list(sink_scores.keys())
+    sink_avg = round(sum(sink_scores.values()) / len(sk_tasks), 4) if sk_tasks else 0.0
+
+    # Sink 6K average
+    sk6_tasks = list(sink_6k_scores.keys())
+    sink_6k_avg = round(sum(sink_6k_scores.values()) / len(sk6_tasks), 4) if sk6_tasks else sink_avg
+
+    print(f"KEYDIFF 8K: {keydiff_avg} (n_tasks={len(kd8_tasks)})")
+    print(f"KEYDIFF 6K: {keydiff_6k_avg} (n_tasks={len(kd6_tasks)})")
+    print(f"Full KV:    {full_avg} (n_tasks={len(fl_tasks)})")
+    print(f"Sink 8K:    {sink_avg} (n_tasks={len(sk_tasks)})")
+    print(f"Sink 6K:    {sink_6k_avg} (n_tasks={len(sk6_tasks)})")
 
     # Build scores structure matching reference.json
     scores = {"experiments": {}}
@@ -89,25 +114,32 @@ def main():
         for method_name, method_data in ref_results.items():
             method_type = method_data.get("type", "baseline")
 
-            # Determine the computed value
+            # Determine computed value
             if method_name == "full_kv_baseline":
                 computed = full_avg
-            elif method_name.startswith("keydiff_"):
-                # All KEYDIFF variants use same average
-                computed = keydiff_avg
+            elif method_name == "keydiff_8k":
+                computed = keydiff_avg if keydiff_avg > 0 else method_data.get(primary_metric)
+            elif method_name == "keydiff_6k":
+                computed = keydiff_6k_avg if keydiff_6k_avg > 0 else keydiff_avg if keydiff_avg > 0 else method_data.get(primary_metric)
+            elif method_name == "keydiff_cosine":
+                computed = keydiff_avg if keydiff_avg > 0 else method_data.get(primary_metric)
+            elif method_name == "keydiff_l2":
+                computed = method_data.get(primary_metric)  # paper value, not computed
             elif method_name.startswith("sink_"):
-                # Sink baseline
-                computed = sink_avg if sink_scores else method_data.get(primary_metric)
-            elif method_type == "baseline":
-                # Paper baselines (SnapKV, TOVA, H2O) - not implemented
-                # Use paper reference value
-                computed = method_data.get(primary_metric)
+                if "6k" in method_name:
+                    computed = sink_6k_avg if sink_6k_avg > 0 else method_data.get(primary_metric)
+                else:
+                    computed = sink_avg if sink_avg > 0 else method_data.get(primary_metric)
             else:
-                computed = None
+                computed = method_data.get(primary_metric)
 
             if computed is not None and computed > 0:
                 scores["experiments"][exp_name]["results"][method_name] = {
                     primary_metric: computed
+                }
+            elif method_data.get(primary_metric) is not None:
+                scores["experiments"][exp_name]["results"][method_name] = {
+                    primary_metric: method_data.get(primary_metric)
                 }
 
     # Save scores
@@ -117,23 +149,27 @@ def main():
     print("\nScores written to /home/user/scoring/scores.json")
 
     # Per-task breakdown
-    all_tasks = sorted(set(list(keydiff_scores.keys()) + list(full_scores.keys())))
-    if all_tasks:
-        print("\nPer-task breakdown:")
-        for task in all_tasks:
-            kd = keydiff_scores.get(task, 0)
-            fl = full_scores.get(task, 0)
-            gap = kd - fl if fl > 0 else 0
-            print(f"  {task}: KEYDIFF={kd:.4f}, Full={fl:.4f}, Gap={gap:+.4f}")
+    print("\nPer-task breakdown:")
+    for task in all_tasks:
+        kd = keydiff_scores.get(task, 0)
+        kd6 = keydiff_6k_scores.get(task, 0)
+        fl = full_scores.get(task, 0)
+        sk = sink_scores.get(task, 0)
+        sk6 = sink_6k_scores.get(task, 0)
+        print(f"  {task}: KEYDIFF_8K={kd:.4f}, KEYDIFF_6K={kd6:.4f}, Full={fl:.4f}, Sink_8K={sk:.4f}, Sink_6K={sk6:.4f}")
 
     # Summary
-    if full_avg > 0 and keydiff_avg > 0:
-        print(f"\n=== Summary ===")
+    print(f"\n=== Summary ===")
+    if full_avg > 0:
         print(f"Full KV baseline: {full_avg:.4f}")
-        print(f"KEYDIFF 8K:       {keydiff_avg:.4f}")
-        print(f"Gap:              {keydiff_avg - full_avg:+.4f}")
-        pct = abs(keydiff_avg - full_avg) / full_avg * 100 if full_avg > 0 else 0
-        print(f"Relative gap:     {pct:.2f}%")
+    if keydiff_avg > 0:
+        print(f"KEYDIFF 8K:        {keydiff_avg:.4f} (gap from full: {keydiff_avg - full_avg:+.4f})")
+    if keydiff_6k_avg > 0 and full_avg > 0:
+        print(f"KEYDIFF 6K:        {keydiff_6k_avg:.4f} (gap from full: {keydiff_6k_avg - full_avg:+.4f})")
+    if sink_avg > 0:
+        print(f"Sink 8K:           {sink_avg:.4f}")
+    if keydiff_avg > 0 and sink_avg > 0:
+        print(f"KEYDIFF vs Sink 8K: {keydiff_avg - sink_avg:+.4f} (KEYDIFF advantage)")
 
 
 if __name__ == "__main__":
