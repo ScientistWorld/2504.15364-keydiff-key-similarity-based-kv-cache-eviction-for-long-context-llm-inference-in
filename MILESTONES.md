@@ -32,3 +32,9 @@
 - Expanded evaluation: 20 ex/task × 13 tasks for comprehensive results
 - Updated reproduce.sh with comprehensive end-to-end script
 - GPU job submitted with KEYDIFF vs Full KV vs Sink at 8K and 6K budgets
+
+### [2026-04-11 10:26] - method_runs (re-submit iteration)
+- Previous job was aborted (container build shutdown)
+- Re-submitted GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
+- Model: Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task
+- Expecting KEYDIFF 8K to be within 5% of Full KV baseline

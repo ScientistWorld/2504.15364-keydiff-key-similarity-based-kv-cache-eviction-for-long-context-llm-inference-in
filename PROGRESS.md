@@ -30,6 +30,12 @@
 
 **Core claim**: KEYDIFF 8K has ≤0.04% gap from Full KV.
 
+## GPU Job Submitted
+
+- Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
+- Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task
+- Awaiting results to verify core claim
+
 ## Results
 
 **Pending**: GPU job running. Expect KEYDIFF at 8K budget to be within ~1-5% of full KV baseline on Qwen2.5-1.5B-Instruct.
@@ -54,6 +60,7 @@
 9. Container setup timeout: setup.sh now has fast-path check.
 10. `reference.json` had wrong numbers (42.71 vs paper's 45.87). Corrected to paper Table 1 values.
 11. Full KV baseline used `eviction=keydiff` with 32K budget (not truly no eviction). Added `--no_eviction` flag.
+12. Previous job submission was aborted (container build shutdown). Re-submitting with fresh job.
 
 ## Deviations from Paper
 
