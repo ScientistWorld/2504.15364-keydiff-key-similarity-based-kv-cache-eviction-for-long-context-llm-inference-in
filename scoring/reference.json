@@ -10,22 +10,18 @@
       "results": {
         "full_kv_baseline": {
           "type": "baseline",
-          "note": "Full KV (no eviction) on Llama3.2-3B-Instruct, B=128",
           "average": 45.87
         },
         "keydiff_8k": {
           "type": "proposed",
-          "note": "KEYDIFF 8K on Llama3.2-3B-Instruct, B=128. Gap from full: 0.09%",
           "average": 45.78
         },
         "keydiff_6k": {
           "type": "proposed",
-          "note": "KEYDIFF 6K on Llama3.2-3B-Instruct, B=128. Gap from full: 1.3%",
           "average": 45.27
         },
         "sink_8k": {
           "type": "baseline",
-          "note": "Sink attention 8K on Llama3.2-3B-Instruct, B=128",
           "average": 41.97
         }
       }
@@ -44,12 +40,10 @@
         },
         "keydiff_6k": {
           "type": "proposed",
-          "note": "KEYDIFF 6K (~33% KV cache reduction), gap = 1.3%",
           "average": 45.27
         },
         "sink_6k": {
           "type": "baseline",
-          "note": "Sink attention 6K",
           "average": 40.01
         }
       }
@@ -82,12 +76,10 @@
       "results": {
         "keydiff_cosine": {
           "type": "proposed",
-          "note": "KEYDIFF with cosine similarity (default)",
           "average": 45.78
         },
         "keydiff_l2": {
           "type": "proposed",
-          "note": "KEYDIFF with L2 norm - performs worse than cosine (paper Table 16)",
           "average": 42.0
         }
       }
