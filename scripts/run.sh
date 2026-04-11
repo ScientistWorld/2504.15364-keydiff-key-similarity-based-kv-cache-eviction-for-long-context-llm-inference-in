@@ -13,7 +13,7 @@ set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user/lib/python3.10/site-packages:/home/user/.local/lib/python3.10/site-packages:$PYTHONPATH"
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:$PYTHONPATH"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
@@ -48,7 +48,7 @@ echo "Data: $(ls $DATA_DIR/*.jsonl | wc -l) task files"
 # ======= Full KV (no eviction) =======
 echo ""
 echo "========== Full KV (no eviction) =========="
-python3.10 /home/user/method/runner.py \
+python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
     --block_size "$BLOCK_SIZE" \
@@ -66,7 +66,7 @@ echo ""
 echo "========== 8K Budget =========="
 
 echo "--- KEYDIFF 8K ---"
-python3.10 /home/user/method/runner.py \
+python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
     --block_size "$BLOCK_SIZE" \
@@ -79,7 +79,7 @@ python3.10 /home/user/method/runner.py \
     2>&1
 
 echo "--- Sink 8K (4 sink tokens) ---"
-python3.10 /home/user/method/runner.py \
+python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
     --block_size "$BLOCK_SIZE" \
@@ -97,7 +97,7 @@ echo ""
 echo "========== 6K Budget =========="
 
 echo "--- KEYDIFF 6K ---"
-python3.10 /home/user/method/runner.py \
+python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 6144 \
     --block_size "$BLOCK_SIZE" \
@@ -110,7 +110,7 @@ python3.10 /home/user/method/runner.py \
     2>&1
 
 echo "--- Sink 6K (4 sink tokens) ---"
-python3.10 /home/user/method/runner.py \
+python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 6144 \
     --block_size "$BLOCK_SIZE" \
@@ -126,7 +126,7 @@ python3.10 /home/user/method/runner.py \
 # ======= Compute Scores =======
 echo ""
 echo "========== Computing Scores =========="
-python3.10 /home/user/eval/update_scores.py
+python3.12 /home/user/eval/update_scores.py
 
 echo ""
 echo "========== Result files ======"

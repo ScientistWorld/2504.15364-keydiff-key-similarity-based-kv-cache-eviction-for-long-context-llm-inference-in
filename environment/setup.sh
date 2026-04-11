@@ -1,24 +1,31 @@
 #!/bin/bash
-# Install Python packages for Python 3.10 inside the container overlay.
+# Install Python packages for Python 3.12 inside the container.
 # Runs in a container overlay — packages persist across runs.
 # Uses fast-path to skip reinstallation if already done.
 set -e
 
 export PATH="/root/.local/bin:$PATH"
-export UV_SYSTEM_PYTHON=1
 
-PKG_DIR="/home/user/lib/python3.10/site-packages"
+PKG_DIR="/home/user/lib/python3.12/site-packages"
 
-# Fast path: skip if already installed (overlay persists)
-if [ -d "$PKG_DIR/transformers" ]; then
-    echo "Packages already installed, skipping."
+# Fast path: skip if key packages already installed
+if [ -d "$PKG_DIR/transformers" ] && [ -d "$PKG_DIR/torch" ]; then
+    echo "Packages already installed at $PKG_DIR, skipping."
     exit 0
 fi
 
-mkdir -p "$PKG_DIR"
-echo "Installing packages at $PKG_DIR..."
+# Check if uv is available (should be in container)
+if ! command -v uv &> /dev/null; then
+    echo "Installing uv..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="/root/.local/bin:$PATH"
+fi
 
-uv pip install --python python3.10 \
+mkdir -p "$PKG_DIR"
+echo "Installing packages at $PKG_DIR for Python 3.12..."
+
+# Install packages using existing workspace packages as cache
+uv pip install --python python3.12 \
     --target "$PKG_DIR" \
     --no-cache \
     transformers \

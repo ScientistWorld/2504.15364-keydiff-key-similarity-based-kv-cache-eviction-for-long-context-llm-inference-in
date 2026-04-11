@@ -28,7 +28,7 @@ echo "=========================================="
 # Sink baseline
 echo ""
 echo "=== Sink Attention Baseline (8K) ==="
-python3.10 /home/user/method/runner.py \
+python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
     --block_size "$BLOCK_SIZE" \
