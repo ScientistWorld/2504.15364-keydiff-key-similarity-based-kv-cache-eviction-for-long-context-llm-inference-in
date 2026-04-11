@@ -73,6 +73,7 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
         tqdm \
         pyyaml \
         requests \
+        sympy \
         2>&1
     
     echo "Done."

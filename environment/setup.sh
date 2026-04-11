@@ -41,6 +41,7 @@ uv pip install --python python3.12 \
     tqdm \
     pyyaml \
     requests \
+    sympy \
     2>&1
 
 echo "Done."
