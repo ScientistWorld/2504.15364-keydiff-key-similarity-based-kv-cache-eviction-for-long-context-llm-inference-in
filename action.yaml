@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF core claim: 8K budget vs Full KV vs Sink on 5 LongBench tasks (10 ex/task). KEYDIFF should be within 1% of Full KV and outperform Sink (~4pt advantage at 8K). Using Qwen2.5-1.5B-Instruct, B=128. Run.sh: keydiff_8k + full_kv + sink_8k + keydiff_6k + sink_6k, then update_scores.py."
+notes: "Resubmit after setup.sh fast-path fix. KEYDIFF core claim: 8K budget vs Full KV vs Sink on 5 LongBench tasks (10 ex/task). Setup.sh now checks if packages are already installed before running uv pip install."
