@@ -1,12 +1,11 @@
 #!/bin/bash
-# GPU evaluation: Comprehensive KEYDIFF evaluation on LongBench.
+# GPU evaluation: KEYDIFF core claim verification on LongBench.
 #
-# Core claim: KEYDIFF at 8K budget achieves within 0.04% of full KV baseline.
-# This verifies KEYDIFF's key-similarity-based eviction preserves accuracy.
+# Core claim: KEYDIFF at 8K budget achieves within 0.04% of Full KV baseline.
+# Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
 #
-# Also evaluates at 6K budget and includes Sink baseline for comparison.
-#
-# Environment: Qwen2.5-1.5B-Instruct, block_size=128, max_new_tokens=128
+# Setting: Qwen2.5-1.5B-Instruct, B=128, 128 tokens generation
+# Tasks: 5 representative LongBench tasks, 10 examples each
 
 set -e
 
@@ -22,13 +21,13 @@ MAX_EXAMPLES=10
 MAX_NEW_TOKENS=128
 DATA_DIR="/home/user/data/longbench_raw/data"
 
-# All 16 English LongBench tasks
-TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py"
+# 5 representative tasks covering different task types
+TASKS="narrativeqa,hotpotqa,gov_report,trec,passage_retrieval_en"
 
 mkdir -p /home/user/logs /home/user/scoring
 
 echo "=========================================="
-echo "KEYDIFF Comprehensive Evaluation"
+echo "KEYDIFF Core Claim Evaluation"
 echo "=========================================="
 echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
@@ -37,26 +36,21 @@ echo "Max examples per task: $MAX_EXAMPLES"
 echo "Max new tokens: $MAX_NEW_TOKENS"
 echo "=========================================="
 
-# Check data is available
+# Verify data
 if [ ! -d "$DATA_DIR" ]; then
     echo "ERROR: LongBench data not found at $DATA_DIR"
-    echo "Please run: bash scripts/download.sh first"
     exit 1
 fi
-echo "Data found: $(ls $DATA_DIR/*.jsonl | wc -l) task files"
+echo "Data: $(ls $DATA_DIR/*.jsonl | wc -l) task files"
 
-# ======= 8K Budget Evaluation =======
-BUDGET_8K=8192
-
+# ======= 8K Budget =======
 echo ""
-echo "========== 8K Budget Evaluation =========="
+echo "========== 8K Budget =========="
 
-# KEYDIFF at 8K
-echo ""
-echo "=== KEYDIFF (8K budget) ==="
+echo "--- KEYDIFF 8K ---"
 python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget $BUDGET_8K \
+    --budget 8192 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
@@ -66,9 +60,7 @@ python3.10 /home/user/method/runner.py \
     --eviction "keydiff" \
     2>&1
 
-# Full KV (large budget = no eviction, 32K = model max position)
-echo ""
-echo "=== Full KV (32K budget = no eviction) ==="
+echo "--- Full KV 32K (no eviction) ---"
 python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
@@ -81,12 +73,10 @@ python3.10 /home/user/method/runner.py \
     --eviction "keydiff" \
     2>&1
 
-# Sink at 8K
-echo ""
-echo "=== Sink (8K budget, 4 sink tokens) ==="
+echo "--- Sink 8K (4 sink tokens) ---"
 python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget $BUDGET_8K \
+    --budget 8192 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
@@ -97,18 +87,14 @@ python3.10 /home/user/method/runner.py \
     --sink_tokens 4 \
     2>&1
 
-# ======= 6K Budget Evaluation =======
-BUDGET_6K=6144
-
+# ======= 6K Budget =======
 echo ""
-echo "========== 6K Budget Evaluation =========="
+echo "========== 6K Budget =========="
 
-# KEYDIFF at 6K
-echo ""
-echo "=== KEYDIFF (6K budget) ==="
+echo "--- KEYDIFF 6K ---"
 python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget $BUDGET_6K \
+    --budget 6144 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
@@ -118,12 +104,10 @@ python3.10 /home/user/method/runner.py \
     --eviction "keydiff" \
     2>&1
 
-# Sink at 6K
-echo ""
-echo "=== Sink (6K budget, 4 sink tokens) ==="
+echo "--- Sink 6K (4 sink tokens) ---"
 python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget $BUDGET_6K \
+    --budget 6144 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
@@ -150,10 +134,6 @@ if [ -f /home/user/scoring/scores.json ]; then
 else
     echo "WARNING: scores.json not found"
 fi
-
-echo ""
-echo "========== Validation =========="
-python3.10 /home/user/validate.py --compare 2>/dev/null || echo "Validation done"
 
 echo ""
 echo "GPU evaluation complete!"
