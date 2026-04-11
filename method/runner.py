@@ -105,6 +105,7 @@ def run_task(
     max_examples: Optional[int] = None,
     verbose: bool = False,
     data_dir: str = "/home/user/data/longbench_raw/data",
+    no_eviction: bool = False,
 ) -> List[Dict]:
     """Run KEYDIFF on a single LongBench task and return per-example results."""
     print(f"Running task: {task_name}")
@@ -131,12 +132,19 @@ def run_task(
         )["input_ids"].to(engine.device)
 
         try:
-            # Generate with KEYDIFF
-            generated_ids = engine.generate_blockwise(
-                input_ids,
-                max_new_tokens=max_new_tokens,
-                temperature=0.0,
-            )
+            # Generate with KEYDIFF (or no eviction for full KV baseline)
+            if no_eviction:
+                generated_ids = engine.generate_no_eviction(
+                    input_ids,
+                    max_new_tokens=max_new_tokens,
+                    temperature=0.0,
+                )
+            else:
+                generated_ids = engine.generate_blockwise(
+                    input_ids,
+                    max_new_tokens=max_new_tokens,
+                    temperature=0.0,
+                )
             prediction = engine.tokenizer.decode(generated_ids, skip_special_tokens=True)
         except Exception as e:
             print(f"  Error on example {i}: {e}")
@@ -187,6 +195,8 @@ def main():
         help="Eviction policy: 'keydiff' (KEYDIFF) or 'sink' (StreamingLLM/Sink)")
     parser.add_argument("--sink_tokens", type=int, default=4,
         help="Number of first tokens to keep for sink eviction")
+    parser.add_argument("--no_eviction", action="store_true",
+        help="Use no-eviction generation (full KV cache, no budget constraint)")
     args = parser.parse_args()
 
     tasks = [t.strip() for t in args.tasks.split(",")]
@@ -230,6 +240,7 @@ def main():
                 max_new_tokens=args.max_new_tokens,
                 max_examples=args.max_examples,
                 data_dir=args.data_dir,
+                no_eviction=args.no_eviction,
             )
 
             # Save per-task results with correct prefix

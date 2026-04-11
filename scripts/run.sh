@@ -5,7 +5,9 @@
 # Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
 #
 # Setting: Qwen2.5-1.5B-Instruct, B=128, 128 tokens generation
-# Tasks: 5 representative LongBench tasks, 10 examples each
+# Tasks: 10 LongBench English tasks, 20 examples each
+#
+# Deviation from paper: Uses Qwen2.5-1.5B-Instruct instead of Llama3.2-3B-Instruct.
 
 set -e
 
@@ -17,12 +19,12 @@ export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
-MAX_EXAMPLES=10
+MAX_EXAMPLES=20
 MAX_NEW_TOKENS=128
 DATA_DIR="/home/user/data/longbench_raw/data"
 
-# 5 representative tasks covering different task types
-TASKS="narrativeqa,hotpotqa,gov_report,trec,passage_retrieval_en"
+# 10 English LongBench tasks covering different task types
+TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,trec,triviaqa,samsum,passage_count,passage_retrieval_en"
 
 mkdir -p /home/user/logs /home/user/scoring
 
@@ -43,6 +45,22 @@ if [ ! -d "$DATA_DIR" ]; then
 fi
 echo "Data: $(ls $DATA_DIR/*.jsonl | wc -l) task files"
 
+# ======= Full KV (no eviction) =======
+echo ""
+echo "========== Full KV (no eviction) =========="
+python3.10 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 32768 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "full" \
+    --eviction "keydiff" \
+    --no_eviction \
+    2>&1
+
 # ======= 8K Budget =======
 echo ""
 echo "========== 8K Budget =========="
@@ -57,19 +75,6 @@ python3.10 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
-    --eviction "keydiff" \
-    2>&1
-
-echo "--- Full KV 32K (no eviction) ---"
-python3.10 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 32768 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "full" \
     --eviction "keydiff" \
     2>&1
 

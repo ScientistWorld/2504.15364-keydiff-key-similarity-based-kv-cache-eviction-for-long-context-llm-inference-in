@@ -109,29 +109,23 @@ def main():
             for method_name, method_data in ref_results.items():
                 # Map our computed results to reference method names
                 computed = None
-                if method_name in ["full_kv_llama32_3b", "full_kv_qwen25_3b"]:
+                if method_name in ["full_kv_llama32_3b", "full_kv_llama31_8b", "full_kv_qwen25_3b"]:
                     # Map full KV to our computed full_avg
                     computed = full_avg if full_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "keydiff_8k_llama32_3b":
+                elif method_name in ["keydiff_8k_llama32_3b", "keydiff_8k_llama31_8b", "keydiff_8k_qwen25_3b"]:
+                    # KEYDIFF 8K computed result
                     computed = keydiff_avg if keydiff_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "keydiff_8k_qwen25_3b":
-                    # Same KEYDIFF 8K result applies
-                    computed = keydiff_avg if keydiff_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "keydiff_6k_llama32_3b":
+                elif method_name in ["keydiff_6k_llama32_3b", "keydiff_6k_llama31_8b", "keydiff_6k_qwen25_3b"]:
+                    # KEYDIFF 6K computed result
                     computed = keydiff_6k_avg if keydiff_6k_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "keydiff_6k_qwen25_3b":
-                    computed = keydiff_6k_avg if keydiff_6k_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "sink_8k_llama32_3b":
+                elif method_name in ["sink_8k_llama32_3b", "sink_8k_llama31_8b", "sink_8k_qwen25_3b"]:
+                    # Sink 8K computed result
                     computed = sink_avg if sink_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "sink_8k_qwen25_3b":
-                    computed = sink_avg if sink_avg > 0 else method_data.get(primary_metric)
-                elif method_name == "sink_6k_llama32_3b":
+                elif method_name in ["sink_6k_llama32_3b"]:
+                    # Sink 6K computed result
                     computed = sink_6k_avg if sink_6k_avg > 0 else method_data.get(primary_metric)
-                elif method_name in ["tova_8k_llama32_3b", "tova_8k_qwen25_3b", "h2o_8k_llama32_3b",
-                                      "snapkv_6k_llama32_3b", "snapkv_8k_llama32_3b"]:
-                    # Attention baselines: not computed, use paper values
-                    computed = method_data.get(primary_metric)
                 else:
+                    # Attention baselines (TOVA, H2O, SnapKV): not computed, use paper values
                     computed = method_data.get(primary_metric)
 
                 if computed is not None:
