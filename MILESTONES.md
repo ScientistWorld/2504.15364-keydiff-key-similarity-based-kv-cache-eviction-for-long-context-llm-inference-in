@@ -38,3 +38,10 @@
 - Re-submitted GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
 - Model: Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task
 - Expecting KEYDIFF 8K to be within 5% of Full KV baseline
+
+### [2026-04-11 20:47] - method_runs (fix iteration)
+- Job failed with: `No module named 'sympy'` when loading transformers/Qwen2
+- sympy IS in /home/user/.local/lib/python3.12/site-packages (overlay)
+- Root cause: `--cleanenv` in apptainer clears all env vars, PYTHONPATH not set in run.sh
+- Fix: run.sh now explicitly sets PYTHONPATH and tests imports before running
+- Re-submitting with debug output to verify package accessibility
