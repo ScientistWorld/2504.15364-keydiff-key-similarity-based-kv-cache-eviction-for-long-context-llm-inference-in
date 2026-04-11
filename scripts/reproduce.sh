@@ -19,7 +19,7 @@ mkdir -p /home/user/logs
 # Run KEYDIFF evaluation at 8K budget
 echo ""
 echo "Running KEYDIFF at 8K budget..."
-python3 -m method.runner \
+python3.10 -m method.runner \
     --model "$MODEL" \
     --budget 8192 \
     --block_size 128 \
@@ -27,7 +27,7 @@ python3 -m method.runner \
 
 echo ""
 echo "Running KEYDIFF at 6K budget..."
-python3 -m method.runner \
+python3.10 -m method.runner \
     --model "$MODEL" \
     --budget 6144 \
     --block_size 128 \

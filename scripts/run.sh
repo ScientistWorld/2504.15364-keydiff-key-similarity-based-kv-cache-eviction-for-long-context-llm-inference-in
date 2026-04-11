@@ -12,7 +12,7 @@ set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:$PYTHONPATH"
+export PYTHONPATH="/home/user/lib/python3.10/site-packages:/home/user/.local/lib/python3.10/site-packages:$PYTHONPATH"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
@@ -54,7 +54,7 @@ echo "========== 8K Budget Evaluation =========="
 # KEYDIFF at 8K
 echo ""
 echo "=== KEYDIFF (8K budget) ==="
-python3.12 /home/user/method/runner.py \
+python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget $BUDGET_8K \
     --block_size "$BLOCK_SIZE" \
@@ -69,7 +69,7 @@ python3.12 /home/user/method/runner.py \
 # Full KV at 8K (large budget = no eviction)
 echo ""
 echo "=== Full KV (no eviction) ==="
-python3.12 /home/user/method/runner.py \
+python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 100000 \
     --block_size "$BLOCK_SIZE" \
@@ -84,7 +84,7 @@ python3.12 /home/user/method/runner.py \
 # Sink at 8K
 echo ""
 echo "=== Sink (8K budget, 4 sink tokens) ==="
-python3.12 /home/user/method/runner.py \
+python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget $BUDGET_8K \
     --block_size "$BLOCK_SIZE" \
@@ -106,7 +106,7 @@ echo "========== 6K Budget Evaluation =========="
 # KEYDIFF at 6K
 echo ""
 echo "=== KEYDIFF (6K budget) ==="
-python3.12 /home/user/method/runner.py \
+python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget $BUDGET_6K \
     --block_size "$BLOCK_SIZE" \
@@ -121,7 +121,7 @@ python3.12 /home/user/method/runner.py \
 # Sink at 6K
 echo ""
 echo "=== Sink (6K budget, 4 sink tokens) ==="
-python3.12 /home/user/method/runner.py \
+python3.10 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget $BUDGET_6K \
     --block_size "$BLOCK_SIZE" \
@@ -137,7 +137,7 @@ python3.12 /home/user/method/runner.py \
 # ======= Compute Scores =======
 echo ""
 echo "========== Computing Scores =========="
-python3.12 /home/user/eval/update_scores.py
+python3.10 /home/user/eval/update_scores.py
 
 echo ""
 echo "========== Result files ======"
@@ -153,7 +153,7 @@ fi
 
 echo ""
 echo "========== Validation =========="
-python3.12 /home/user/validate.py --compare 2>/dev/null || echo "Validation done"
+python3.10 /home/user/validate.py --compare 2>/dev/null || echo "Validation done"
 
 echo ""
 echo "GPU evaluation complete!"

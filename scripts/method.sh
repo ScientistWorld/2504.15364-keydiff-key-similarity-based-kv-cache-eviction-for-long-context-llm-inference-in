@@ -30,7 +30,7 @@ echo "Recent window: ${RECENT_WINDOW_PCT}"
 echo "=========================================="
 
 # Build command
-PYTHON_CMD="python3 -m method.runner"
+PYTHON_CMD="python3.10 -m method.runner"
 PYTHON_CMD="$PYTHON_CMD --model $MODEL"
 PYTHON_CMD="$PYTHON_CMD --budget $BUDGET"
 PYTHON_CMD="$PYTHON_CMD --block_size $BLOCK_SIZE"
