@@ -45,3 +45,9 @@
 - Root cause: `--cleanenv` in apptainer clears all env vars, PYTHONPATH not set in run.sh
 - Fix: run.sh now explicitly sets PYTHONPATH and tests imports before running
 - Re-submitting with debug output to verify package accessibility
+
+### [2026-04-11 21:00] - method_runs (fix iteration 2)
+- Debug output shows: transformers OK, torch OK, CUDA OK, sympy FAILED
+- Root cause: sympy dist-info present but actual package files missing in lib/
+- Fix: Added `sympy` to uv pip install in container.def and setup.sh
+- Container will be rebuilt with sympy properly installed
