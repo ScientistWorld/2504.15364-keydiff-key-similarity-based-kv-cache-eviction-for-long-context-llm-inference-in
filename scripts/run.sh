@@ -5,7 +5,7 @@
 # Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
 #
 # Setting: Qwen2.5-1.5B-Instruct, B=128, 128 tokens generation
-# Tasks: 10 LongBench English tasks, 20 examples each
+# Tasks: 13 LongBench English tasks, 20 examples each
 #
 # Deviation from paper: Uses Qwen2.5-1.5B-Instruct instead of Llama3.2-3B-Instruct.
 
@@ -23,7 +23,7 @@ MAX_EXAMPLES=20
 MAX_NEW_TOKENS=128
 DATA_DIR="/home/user/data/longbench_raw/data"
 
-# 10 English LongBench tasks covering different task types
+# 13 English LongBench tasks covering different task types
 TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,trec,triviaqa,samsum,passage_count,passage_retrieval_en"
 
 mkdir -p /home/user/logs /home/user/scoring
