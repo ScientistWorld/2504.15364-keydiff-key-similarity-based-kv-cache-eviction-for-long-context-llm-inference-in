@@ -2,6 +2,8 @@
 
 **Current: method_runs**
 
+**Pending: Submitting comprehensive GPU evaluation job**
+
 ## Progress Log
 
 ### [2026-04-10 17:00] - method_runs
