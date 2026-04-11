@@ -25,3 +25,10 @@
 - Verified eviction logic in engine.py: eviction after each block during prefilling, after each token during generation
 - Verified all metric computations (ROUGE, F1, acc, count) match LongBench standard
 - GPU job submitted with 10 LongBench tasks (10 ex/task, 128 tokens) for comprehensive evaluation
+
+### [2026-04-11 01:28] - method_runs (submit iteration)
+- Container confirmed valid (container.sif exists, 1.4GB)
+- All dependencies verified: data, model, scripts, eval pipeline
+- Re-submitting GPU job for KEYDIFF evaluation
+- Will evaluate KEYDIFF vs Full KV vs Sink at 8K and 6K budgets
+- Core claim: KEYDIFF 8K within 0.04% of Full KV baseline
