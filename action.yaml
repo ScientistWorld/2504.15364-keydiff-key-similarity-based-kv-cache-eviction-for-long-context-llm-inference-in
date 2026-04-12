@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF GPU evaluation: PYTHONPATH fix confirmed on login node — /home/user/lib/python3.12/site-packages contains torch, transformers, sympy. Compute node overlay mount exposes same path. Full KV + KEYDIFF 8K/6K + Sink 8K/6K on Qwen2.5-1.5B-Instruct, 13 tasks, 20 ex/task."
+notes: "KEYDIFF GPU evaluation (OOM fix v2): max_input=8192 (from 16K) for all methods. 8K input = ~7GB KV cache vs 16K = ~14GB. 10 ex/task, Qwen2.5-1.5B-Instruct. Full KV + KEYDIFF 8K/6K + Sink 8K/6K on 13 LongBench tasks."
