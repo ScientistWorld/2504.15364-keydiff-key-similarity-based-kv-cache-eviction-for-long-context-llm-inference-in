@@ -7,10 +7,9 @@
 # at runtime — it is NOT baked into the container.
 #
 # Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
-# but we install Python 3.12. Python packages (torch, transformers, etc.) are
-# pre-installed in the workspace at /home/user/lib/python3.12/site-packages/
-# on GPFS and bind-mounted into the container. sympy is installed into the
-# container's default site-packages so it's always accessible.
+# but we install Python 3.12. Python packages (torch, transformers, numpy, etc.)
+# are pre-installed in the workspace at /home/user/lib/python3.12/site-packages/
+# on GPFS and bind-mounted into the container at runtime.
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
@@ -25,23 +24,17 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
         software-properties-common && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
     apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev curl wget git && \
+        python3.12 python3.12-dev python3-pip curl wget git && \
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
+    python3.12 -m pip install --break-system-packages --quiet uv && \
     rm -rf /var/lib/apt/lists/*
-
-    # Install sympy and mpmath into the container's default Python path.
-    # /usr/local/lib/python3.12/dist-packages IS in Python's default sys.path,
-    # so this makes sympy available to ALL Python processes including torch
-    # subprocesses — no PYTHONPATH manipulation needed.
-    pip install --break-system-packages uv
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    uv pip install --system sympy mpmath
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export PATH="/usr/bin:$PATH"
+    export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda
