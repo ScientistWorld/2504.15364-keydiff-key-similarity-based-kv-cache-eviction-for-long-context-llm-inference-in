@@ -68,3 +68,10 @@
 - Updated container.def to include sympy pip install in base image
 - Submitting GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
 - 13 LongBench tasks, 20 ex/task, Qwen2.5-1.5B-Instruct, B=128
+
+### [2026-04-12 06:XX] - method_runs (critical sympy fix)
+- Identified ROOT CAUSE: sympy installed at /home/user/lib/python3.12/site-packages/ but this is NOT in Python's default sys.path. PYTHONPATH cleared by `--containall --cleanenv`, so torch subprocesses couldn't find sympy.
+- Python's default site-packages: ['/usr/local/lib/python3.12/dist-packages', '/usr/lib/python3/dist-packages', '/usr/lib/python3.12/dist-packages']
+- Fix: Install sympy and mpmath into /usr/local/lib/python3.12/dist-packages during container build (container.def %post). This dir IS in Python's default path, so ALL processes including torch subprocesses can find it.
+- Also: setup.sh updated to be no-op (packages now built into container image)
+- Submitting GPU job with rebuilt container
