@@ -7,7 +7,8 @@
 # at runtime — it is NOT baked into the container.
 #
 # Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
-# but we install Python 3.12 and use pre-built packages from the host workspace.
+# but we install Python 3.12. Python packages are installed by setup.sh
+# (runs in overlay at job startup), NOT in container.def.
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
@@ -26,58 +27,6 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
-
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    pip install --break-system-packages sympy 2>/dev/null || pip install sympy 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Install Python packages for Python 3.12 inside the container.
-    # Runs in a container overlay — packages persist across runs.
-    # Uses fast-path to skip reinstallation if already done.
-    set -e
-    
-    export PATH="/root/.local/bin:$PATH"
-    
-    PKG_DIR="/home/user/lib/python3.12/site-packages"
-    
-    # Fast path: skip if key packages already installed
-    if [ -d "$PKG_DIR/transformers" ] && [ -d "$PKG_DIR/torch" ]; then
-        echo "Packages already installed at $PKG_DIR, skipping."
-        exit 0
-    fi
-    
-    # Check if uv is available (should be in container)
-    if ! command -v uv &> /dev/null; then
-        echo "Installing uv..."
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-        export PATH="/root/.local/bin:$PATH"
-    fi
-    
-    mkdir -p "$PKG_DIR"
-    echo "Installing packages at $PKG_DIR for Python 3.12..."
-    
-    # Install packages using existing workspace packages as cache
-    uv pip install --python python3.12 \
-        --target "$PKG_DIR" \
-        --no-cache \
-        transformers \
-        tokenizers \
-        safetensors \
-        accelerate \
-        huggingface_hub \
-        datasets \
-        pyarrow \
-        numpy \
-        scipy \
-        pandas \
-        tqdm \
-        pyyaml \
-        requests \
-        sympy \
-        2>&1
-    
-    echo "Done."
 
 %environment
     export HOME=/home/user
