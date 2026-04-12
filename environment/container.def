@@ -24,17 +24,10 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
         software-properties-common && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
     apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev python3-pip curl wget git && \
+        python3.12 python3.12-dev curl wget && \
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
-
-    # Bootstrap pip for Python 3.12: the apt-installed pip is broken
-    # (depends on distutils, removed in Python 3.12). Use get-pip.py.
-    curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12 --quiet
-
-    # Install uv (fast package manager)
-    python3.12 -m pip install --break-system-packages --quiet uv
 
 %environment
     export HOME=/home/user
