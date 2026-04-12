@@ -1,0 +1,83 @@
+{
+  "experiments": {
+    "longbench_keydiff_8k_vs_full": {
+      "results": {
+        "full_kv_llama32_3b": {
+          "average": 45.87
+        },
+        "keydiff_8k_llama32_3b": {
+          "average": 45.78
+        },
+        "full_kv_llama31_8b": {
+          "average": 49.2
+        },
+        "keydiff_8k_llama31_8b": {
+          "average": 49.03
+        }
+      }
+    },
+    "longbench_keydiff_6k_vs_baselines": {
+      "results": {
+        "full_kv_llama32_3b": {
+          "average": 45.87
+        },
+        "keydiff_6k_llama32_3b": {
+          "average": 45.27
+        },
+        "snapkv_6k_llama32_3b": {
+          "average": 43.55
+        },
+        "sink_6k_llama32_3b": {
+          "average": 40.01
+        },
+        "full_kv_llama31_8b": {
+          "average": 49.2
+        },
+        "keydiff_6k_llama31_8b": {
+          "average": 48.51
+        }
+      }
+    },
+    "keydiff_vs_sink": {
+      "results": {
+        "keydiff_8k_llama32_3b": {
+          "average": 45.78
+        },
+        "sink_8k_llama32_3b": {
+          "average": 41.97
+        },
+        "keydiff_8k_llama31_8b": {
+          "average": 49.03
+        },
+        "sink_8k_llama31_8b": {
+          "average": 44.68
+        }
+      }
+    },
+    "keydiff_vs_attention_methods": {
+      "results": {
+        "keydiff_8k_llama32_3b": {
+          "average": 45.78
+        },
+        "tova_8k_llama32_3b": {
+          "average": 43.21
+        },
+        "h2o_8k_llama32_3b": {
+          "average": 33.46
+        },
+        "snapkv_8k_llama32_3b": {
+          "average": 44.96
+        },
+        "keydiff_8k_llama31_8b": {
+          "average": 49.03
+        },
+        "tova_8k_llama31_8b": {
+          "average": 47.09
+        },
+        "snapkv_8k_llama31_8b": {
+          "average": 48.06
+        }
+      }
+    }
+  }
+}

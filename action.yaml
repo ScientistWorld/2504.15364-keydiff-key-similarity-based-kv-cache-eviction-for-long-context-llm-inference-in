@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Diagnostic GPU job: KEYDIFF block-wise generation at 500/2K/4K/6K input tokens. Previous run showed all outputs empty at 8K. This job tests if the issue is input-length-dependent or always broken. 10 new tokens, 2 examples per test, Qwen2.5-1.5B-Instruct."
+notes: "ROOT CAUSE FIX: generate_blockwise now passes full all_input_ids each step. Previous bug: passing single token (all_input_ids[:, -1:]) caused mismatch with evicted KV cache, producing empty outputs. 3 tasks (narrativeqa, hotpotqa, samsum), 5 ex/task, 64 new tokens. Qwen2.5-1.5B-Instruct."
