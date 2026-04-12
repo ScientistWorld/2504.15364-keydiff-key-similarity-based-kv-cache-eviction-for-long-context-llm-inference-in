@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Resubmit GPU job after fixing sympy: installed directly into overlay via uv pip. Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K on LongBench. Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task."
+notes: "GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K on LongBench. Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task. container.def cleaned (Python packages only in setup.sh)."
