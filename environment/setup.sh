@@ -1,18 +1,25 @@
 #!/bin/bash
 # Setup script — runs at job startup inside the container.
 #
-# NOTE: The overlay is mounted read-only (:ro), so packages CANNOT be
-# installed here. All Python packages (transformers, torch, sympy, etc.)
-# are installed into the container image during the container build phase.
-# This script is now a no-op for package installation.
+# All Python packages (torch, transformers, numpy, etc.) are pre-installed
+# in /home/user/lib/python3.12/site-packages/ on GPFS. This directory is
+# bind-mounted into the container at runtime via the workspace mount.
 #
-# The PYTHONPATH is set in the container's %environment section and
-# inherited by all processes (including subprocesses spawned by the model).
+# We add it to PYTHONPATH so Python can find all packages.
+# The --cleanenv flag in the job clears env vars, but this script sets
+# PYTHONPATH in a way that persists for the job duration.
+
 set -e
 
-export PATH="/root/.local/bin:$PATH"
+# CRITICAL: Add workspace site-packages to PYTHONPATH so Python finds
+# torch, transformers, numpy, sympy, etc. These packages are pre-installed
+# on GPFS at /home/user/lib/python3.12/site-packages/ and bind-mounted
+# into the container at runtime.
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}"
 
-# Verify critical packages are importable
+echo "PYTHONPATH=$PYTHONPATH"
+
+# Verify critical packages are importable with this PYTHONPATH
 echo "Verifying Python packages..."
 python3.12 -c "
 import sys

@@ -13,14 +13,18 @@ set -e
 
 cd /home/user
 
-# Verify critical imports — sympy and mpmath are now in Python's default
-# site-packages (installed via container.def), so no PYTHONPATH needed.
+# CRITICAL: Packages (torch, transformers, sympy, etc.) are pre-installed
+# in /home/user/lib/python3.12/site-packages/ on GPFS. This path is
+# bind-mounted into the container but NOT in Python's default sys.path.
+# Set PYTHONPATH so ALL Python processes (including torch subprocesses) can find packages.
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}"
+
 echo "=== PYTHON ENVIRONMENT ==="
 which python3.12
 python3.12 --version
+echo "PYTHONPATH=$PYTHONPATH"
 python3.12 -c "
 import sys
-print('sys.path[0]:', sys.path[0])
 import sympy; print('sympy OK:', sympy.__version__)
 import transformers; print('transformers OK:', transformers.__version__)
 import torch; print('torch OK:', torch.__version__, '| CUDA:', torch.cuda.is_available())

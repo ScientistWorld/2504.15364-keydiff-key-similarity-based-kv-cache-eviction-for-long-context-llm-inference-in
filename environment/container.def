@@ -7,8 +7,9 @@
 # at runtime — it is NOT baked into the container.
 #
 # Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
-# but we install Python 3.12. Python packages (sympy, mpmath) are installed
-# during build. Additional packages are installed by setup.sh (runs in overlay).
+# but we install Python 3.12. Python packages (torch, transformers, etc.) are
+# pre-installed in the workspace at /home/user/lib/python3.12/site-packages/
+# on GPFS and bind-mounted into the container.
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
@@ -28,22 +29,14 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
 
-    # Install sympy and mpmath directly into Python's default search path.
-    # /usr/local/lib/python3.12/dist-packages is in Python's sys.path by default.
-    # We use this instead of PYTHONPATH because --containall clears env vars
-    # and subprocesses (spawned by torch) won't see PYTHONPATH.
-    # This ensures sympy is available to ALL Python processes including subprocesses.
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-    export PATH="/root/.local/bin:$PATH"
-    uv pip install --python python3.12 \
-        --target /usr/local/lib/python3.12/dist-packages \
-        sympy mpmath
-
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export PATH="/usr/bin:$PATH"
-    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/dev/shm/python-packages:$PYTHONPATH"
+    # CRITICAL: All Python packages (torch, transformers, numpy, sympy, etc.)
+    # are pre-installed on GPFS at /home/user/lib/python3.12/site-packages/
+    # and bind-mounted into the container at runtime.
+    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda
