@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF GPU evaluation: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K on LongBench. Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task. CRITICAL FIX: sympy/mpmath now installed into /usr/local/lib/python3.12/dist-packages (Python default path) during container build - resolves subprocess import failure."
+notes: "KEYDIFF GPU evaluation: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K on LongBench. Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task. FIX: Packages (torch, transformers, etc.) are on GPFS at /home/user/lib/python3.12/site-packages/. Added this to PYTHONPATH in container.def %environment, setup.sh, and run.sh. Previously failed because packages weren't in Python default sys.path."
