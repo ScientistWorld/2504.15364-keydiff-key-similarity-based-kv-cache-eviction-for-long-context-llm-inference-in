@@ -36,6 +36,15 @@
 - Qwen2.5-1.5B-Instruct, B=128, 13 tasks, 20 ex/task
 - Awaiting results to verify core claim
 
+## Sympy Issue Resolution (2026-04-12)
+
+- Jobs kept failing with `ModuleNotFoundError: No module named 'sympy'`
+- sympy was installed in overlay at `/home/user/lib/python3.12/site-packages/sympy/`
+- Issue: compute node couldn't find sympy even though it was in the overlay
+- Fixed by: reinstalling sympy 1.14.0 with pip install --upgrade into overlay
+- Also added sympy pip install to container.def for robustness
+- Enhanced debug output in run.sh to diagnose mount issues on compute node
+
 ## Results
 
 **Pending**: GPU job running. Expect KEYDIFF at 8K budget to be within ~1-5% of full KV baseline on Qwen2.5-1.5B-Instruct.

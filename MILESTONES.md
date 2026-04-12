@@ -60,3 +60,11 @@
 - Full KV baseline uses model.generate() without eviction (proper no-eviction baseline)
 - Resubmitting GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
 - 13 LongBench tasks, 20 ex/task, Qwen2.5-1.5B-Instruct, B=128
+
+### [2026-04-12 02:XX] - method_runs (resubmit iteration)
+- Installed sympy 1.14.0 properly into overlay at /home/user/lib/python3.12/site-packages
+- Verified all imports work locally: sympy, transformers, torch
+- Updated run.sh with enhanced debug: checks sympy dir existence, __init__.py size, and import result
+- Updated container.def to include sympy pip install in base image
+- Submitting GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
+- 13 LongBench tasks, 20 ex/task, Qwen2.5-1.5B-Instruct, B=128
