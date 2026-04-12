@@ -200,6 +200,8 @@ def main():
         help="Number of first tokens to keep for sink eviction")
     parser.add_argument("--no_eviction", action="store_true",
         help="Use no-eviction generation (full KV cache, no budget constraint)")
+    parser.add_argument("--large_budget", action="store_true",
+        help="Use large budget (32K) for no-eviction baseline — bypasses eviction by setting huge budget")
     args = parser.parse_args()
 
     tasks = [t.strip() for t in args.tasks.split(",")]
@@ -215,6 +217,12 @@ def main():
         print(f"  Sink tokens: {args.sink_tokens}")
     print(f"  Data dir: {args.data_dir}")
     print(f"  Output prefix: {args.output_prefix}")
+
+    # For full KV baseline: use large budget (32K) so eviction never triggers on our 8K inputs
+    # This avoids the OOM issue while still using block-wise processing like KEYDIFF
+    if args.large_budget:
+        args.budget = 32768
+        args.eviction = "keydiff"  # KEYDIFF with huge budget = effectively no eviction
 
     # Create engine
     engine = KEYDIFFEngine(

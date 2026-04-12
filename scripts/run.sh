@@ -35,8 +35,8 @@ export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
-MAX_EXAMPLES=10
-MAX_NEW_TOKENS=128
+MAX_EXAMPLES=5
+MAX_NEW_TOKENS=64
 DATA_DIR="/home/user/data/longbench_raw/data"
 
 # 13 English LongBench tasks covering different task types
@@ -61,9 +61,9 @@ if [ ! -d "$DATA_DIR" ]; then
 fi
 echo "Data: $(ls $DATA_DIR/*.jsonl 2>/dev/null | wc -l) task files"
 
-# ======= Full KV (no eviction) =======
+# ======= Full KV baseline (large budget = no eviction for our 8K inputs) =======
 echo ""
-echo "========== Full KV (no eviction) =========="
+echo "========== Full KV (budget=32K, effectively no eviction) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
@@ -74,7 +74,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "full" \
     --eviction "keydiff" \
-    --no_eviction \
+    --large_budget \
     2>&1
 
 # ======= 8K Budget =======
