@@ -20,23 +20,24 @@ from engine import KEYDIFFEngine
 
 
 # Task-specific configurations
+# max_input reduced from 16000 to 8192 to prevent OOM on single GPU
 TASK_CONFIG = {
-    "narrativeqa": {"metric": "rouge", "max_input": 16000},
-    "qasper": {"metric": "f1", "max_input": 16000},
-    "multifieldqa_en": {"metric": "f1", "max_input": 16000},
-    "hotpotqa": {"metric": "f1", "max_input": 16000},
-    "2wikimqa": {"metric": "f1", "max_input": 16000},
-    "musique": {"metric": "f1", "max_input": 16000},
-    "gov_report": {"metric": "rouge", "max_input": 16000},
-    "qmsum": {"metric": "rouge", "max_input": 16000},
-    "multi_news": {"metric": "rouge", "max_input": 16000},
-    "trec": {"metric": "f1", "max_input": 16000},
-    "triviaqa": {"metric": "rouge", "max_input": 16000},
-    "samsum": {"metric": "rouge", "max_input": 16000},
-    "passage_count": {"metric": "count", "max_input": 16000},
-    "passage_retrieval_en": {"metric": "acc", "max_input": 16000},
-    "lcc": {"metric": "rouge", "max_input": 16000},
-    "repobench_py": {"metric": "rouge", "max_input": 16000},
+    "narrativeqa": {"metric": "rouge", "max_input": 8192},
+    "qasper": {"metric": "f1", "max_input": 8192},
+    "multifieldqa_en": {"metric": "f1", "max_input": 8192},
+    "hotpotqa": {"metric": "f1", "max_input": 8192},
+    "2wikimqa": {"metric": "f1", "max_input": 8192},
+    "musique": {"metric": "f1", "max_input": 8192},
+    "gov_report": {"metric": "rouge", "max_input": 8192},
+    "qmsum": {"metric": "rouge", "max_input": 8192},
+    "multi_news": {"metric": "rouge", "max_input": 8192},
+    "trec": {"metric": "f1", "max_input": 8192},
+    "triviaqa": {"metric": "rouge", "max_input": 8192},
+    "samsum": {"metric": "rouge", "max_input": 8192},
+    "passage_count": {"metric": "count", "max_input": 8192},
+    "passage_retrieval_en": {"metric": "acc", "max_input": 8192},
+    "lcc": {"metric": "rouge", "max_input": 8192},
+    "repobench_py": {"metric": "rouge", "max_input": 8192},
 }
 
 
@@ -148,6 +149,8 @@ def run_task(
             prediction = engine.tokenizer.decode(generated_ids, skip_special_tokens=True)
         except Exception as e:
             print(f"  Error on example {i}: {e}")
+            import traceback
+            traceback.print_exc()
             prediction = ""
             gc.collect()
             torch.cuda.empty_cache()
