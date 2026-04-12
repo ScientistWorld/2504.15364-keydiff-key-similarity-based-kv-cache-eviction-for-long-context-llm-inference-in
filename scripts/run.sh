@@ -13,11 +13,11 @@ set -e
 
 cd /home/user
 
-# CRITICAL: Packages (torch, transformers, sympy, etc.) are pre-installed
-# in /home/user/lib/python3.12/site-packages/ on GPFS. This path is
-# bind-mounted into the container but NOT in Python's default sys.path.
-# Set PYTHONPATH so ALL Python processes (including torch subprocesses) can find packages.
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}"
+# PYTHONPATH includes /home/user/lib/python3.12/site-packages for torch, transformers, etc.
+# These packages are bind-mounted from GPFS via the workspace/overlay.
+# sympy and mpmath are now installed in the container's default Python path
+# (/usr/local/lib/python3.12/dist-packages/) so no extra path needed for them.
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 
 echo "=== PYTHON ENVIRONMENT ==="
 which python3.12

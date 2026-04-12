@@ -9,7 +9,8 @@
 # Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
 # but we install Python 3.12. Python packages (torch, transformers, etc.) are
 # pre-installed in the workspace at /home/user/lib/python3.12/site-packages/
-# on GPFS and bind-mounted into the container.
+# on GPFS and bind-mounted into the container. sympy is installed into the
+# container's default site-packages so it's always accessible.
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
@@ -24,64 +25,23 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
         software-properties-common && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
     apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev python3.12-venv curl wget git && \
+        python3.12 python3.12-dev curl wget git && \
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
 
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+    # Install sympy and mpmath into the container's default Python path.
+    # /usr/local/lib/python3.12/dist-packages IS in Python's default sys.path,
+    # so this makes sympy available to ALL Python processes including torch
+    # subprocesses — no PYTHONPATH manipulation needed.
+    pip install --break-system-packages uv
     export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Setup script — runs at job startup inside the container.
-    #
-    # All Python packages (torch, transformers, numpy, etc.) are pre-installed
-    # in /home/user/lib/python3.12/site-packages/ on GPFS. This directory is
-    # bind-mounted into the container at runtime via the workspace mount.
-    #
-    # We add it to PYTHONPATH so Python can find all packages.
-    # The --cleanenv flag in the job clears env vars, but this script sets
-    # PYTHONPATH in a way that persists for the job duration.
-    
-    set -e
-    
-    # CRITICAL: Add workspace site-packages to PYTHONPATH so Python finds
-    # torch, transformers, numpy, sympy, etc. These packages are pre-installed
-    # on GPFS at /home/user/lib/python3.12/site-packages/ and bind-mounted
-    # into the container at runtime.
-    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}"
-    
-    echo "PYTHONPATH=$PYTHONPATH"
-    
-    # Verify critical packages are importable with this PYTHONPATH
-    echo "Verifying Python packages..."
-    python3.12 -c "
-    import sys
-    errors = []
-    packages = ['torch', 'transformers', 'sympy', 'numpy', 'huggingface_hub']
-    for pkg in packages:
-        try:
-            __import__(pkg)
-            print(f'  {pkg}: OK')
-        except ImportError as e:
-            print(f'  {pkg}: MISSING ({e})')
-            errors.append(pkg)
-    if errors:
-        print('ERROR: Missing packages:', errors)
-        sys.exit(1)
-    print('All packages verified.')
-    "
-    
-    echo "Setup complete."
+    uv pip install --system sympy mpmath
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export PATH="/usr/bin:$PATH"
-    # CRITICAL: All Python packages (torch, transformers, numpy, sympy, etc.)
-    # are pre-installed on GPFS at /home/user/lib/python3.12/site-packages/
-    # and bind-mounted into the container at runtime.
-    export PYTHONPATH="/home/user/lib/python3.12/site-packages:/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda
