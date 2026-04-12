@@ -133,7 +133,6 @@ class KEYDIFFEngine:
             torch_dtype=torch_dtype,
             device_map=device,
             trust_remote_code=True,
-            attn_implementation="sdpa",
         )
         self.model.eval()
 
