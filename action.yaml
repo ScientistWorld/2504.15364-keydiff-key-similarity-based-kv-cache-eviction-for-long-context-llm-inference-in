@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF GPU evaluation (v3): Full KV now uses KEYDIFF with 32K budget (bypasses eviction on 8K inputs). All methods: max_input=8192, 5 ex/task, 64 new tokens. Qwen2.5-1.5B-Instruct. Full KV + KEYDIFF 8K/6K + Sink 8K/6K on 13 LongBench tasks."
+notes: "Diagnostic GPU job: KEYDIFF block-wise generation at 500/2K/4K/6K input tokens. Previous run showed all outputs empty at 8K. This job tests if the issue is input-length-dependent or always broken. 10 new tokens, 2 examples per test, Qwen2.5-1.5B-Instruct."
