@@ -22,18 +22,30 @@ which python3.12
 python3.12 --version
 echo "PYTHONPATH=$PYTHONPATH"
 python3.12 -c "
-import sys
+import sys, os
 sys.path.insert(0, '/home/user/lib/python3.12/site-packages')
 sys.path.insert(0, '/home/user/.local/lib/python3.12/site-packages')
 print('sys.path:')
 for p in sys.path:
     print(' ', p)
 print()
+# Check if sympy dir exists
+sympy_dir = '/home/user/lib/python3.12/site-packages/sympy'
+if os.path.isdir(sympy_dir):
+    files = os.listdir(sympy_dir)
+    print(f'sympy dir: {len(files)} files')
+    init_file = os.path.join(sympy_dir, '__init__.py')
+    if os.path.exists(init_file):
+        print(f'  __init__.py: {os.path.getsize(init_file)} bytes')
+    else:
+        print(f'  __init__.py: MISSING')
+else:
+    print(f'sympy dir: NOT FOUND')
 try:
     import sympy
-    print('sympy OK:', sympy.__version__)
+    print('sympy import OK:', sympy.__version__)
 except ImportError as e:
-    print('sympy FAILED:', e)
+    print('sympy import FAILED:', e)
 try:
     import transformers
     print('transformers OK:', transformers.__version__)
