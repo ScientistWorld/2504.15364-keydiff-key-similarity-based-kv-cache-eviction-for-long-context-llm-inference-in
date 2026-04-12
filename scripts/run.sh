@@ -13,10 +13,10 @@ set -e
 
 cd /home/user
 
-# PYTHONPATH includes /home/user/lib/python3.12/site-packages for torch, transformers, etc.
-# These packages are bind-mounted from GPFS via the workspace/overlay.
-# sympy and mpmath are now installed in the container's default Python path
-# (/usr/local/lib/python3.12/dist-packages/) so no extra path needed for them.
+# CRITICAL: Python 3.12 on this system does NOT include /home/user/lib/ in its default sys.path.
+# It only includes /home/user/.local/lib/python3.12/site-packages. Packages are at
+# /home/user/lib/python3.12/site-packages/ (the overlay), so we MUST add it explicitly.
+# This is the single point of failure for all import errors.
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 
 echo "=== PYTHON ENVIRONMENT ==="

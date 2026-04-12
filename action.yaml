@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "KEYDIFF GPU evaluation (FINAL FIX): sympy installed directly into container at /usr/local/lib/python3.12/dist-packages/ during %post build. No PYTHONPATH manipulation needed — sympy is in Python's default path. Container rebuild will happen automatically."
+notes: "KEYDIFF GPU evaluation: PYTHONPATH fix confirmed on login node — /home/user/lib/python3.12/site-packages contains torch, transformers, sympy. Compute node overlay mount exposes same path. Full KV + KEYDIFF 8K/6K + Sink 8K/6K on Qwen2.5-1.5B-Instruct, 13 tasks, 20 ex/task."
