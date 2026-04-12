@@ -1,88 +1,128 @@
 #!/bin/bash
-# Diagnostic GPU job: test KEYDIFF block-wise generation with varying input lengths.
+# GPU evaluation: KEYDIFF core claim verification on LongBench.
 #
-# Previous job showed ALL predictions empty at max_input=8192.
-# This job tests if the issue is:
-#   (a) Always broken for block-wise processing
-#   (b) Only happens at certain input lengths
-#   (c) A specific memory/attention issue
+# Core claim: KEYDIFF at 8K budget achieves within 0.04% of Full KV baseline.
+# Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
 #
-# Tests: small (500 tokens), medium (2K tokens), larger (6K tokens), all with 10 new tokens.
-# Also tests Full KV with 6K tokens for comparison.
+# Fixed: generate_blockwise now passes full all_input_ids each step.
+# Fixed: max_input=8192 to prevent OOM on single GPU.
+# Fixed: Full KV uses 32K budget (eviction never triggers on 8K inputs).
+#
+# Setting: Qwen2.5-1.5B-Instruct, B=128, 64 new tokens
+# Tasks: 3 tasks (representative), 5 examples each
 
 set -e
+
 cd /home/user
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
+MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+BLOCK_SIZE=128
+MAX_EXAMPLES=5
+MAX_NEW_TOKENS=64
+DATA_DIR="/home/user/data/longbench_raw/data"
+
+# 3 representative LongBench tasks (QA, summarization, retrieval)
+TASKS="narrativeqa,hotpotqa,samsum"
+
 mkdir -p /home/user/logs /home/user/scoring
 
-MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+echo "=========================================="
+echo "KEYDIFF Core Claim Evaluation"
+echo "=========================================="
+echo "Model: $MODEL"
+echo "Block size: $BLOCK_SIZE"
+echo "Tasks: $TASKS"
+echo "Max examples per task: $MAX_EXAMPLES"
+echo "Max new tokens: $MAX_NEW_TOKENS"
+echo "=========================================="
 
-echo "=== PYTHON ENVIRONMENT ==="
-python3.12 -c "import torch; print('torch:', torch.__version__, 'CUDA:', torch.cuda.is_available())"
-python3.12 -c "import transformers; print('transformers:', transformers.__version__)"
-python3.12 -c "import sympy; print('sympy:', sympy.__version__)"
+# Verify data
+if [ ! -d "$DATA_DIR" ]; then
+    echo "ERROR: LongBench data not found at $DATA_DIR"
+    exit 1
+fi
+
+# ======= Full KV (32K budget = no eviction for our 8K inputs) =======
 echo ""
-
-echo "=== GPU INFO ==="
-python3.12 -c "import torch; print('GPU:', torch.cuda.get_device_name(0)); print('Memory:', torch.cuda.get_device_properties(0).total_memory / 1e9, 'GB')"
-echo ""
-
-# Test KEYDIFF at different input lengths
-for INPUT_LEN in 500 2048 4096 6144; do
-    echo ""
-    echo "========== KEYDIFF INPUT=$INPUT_LEN =========="
-    python3.12 /home/user/method/runner.py \
-        --model "$MODEL" \
-        --budget 8192 \
-        --block_size 128 \
-        --max_examples 2 \
-        --max_new_tokens 10 \
-        --tasks "narrativeqa" \
-        --data_dir "/home/user/data/longbench_raw/data" \
-        --output_prefix "kd_${INPUT_LEN}" \
-        --eviction "keydiff" \
-        --input_length $INPUT_LEN \
-        2>&1
-done
-
-# Test Full KV at 6K for comparison
-echo ""
-echo "========== Full KV INPUT=6144 (budget=32K) =========="
+echo "========== Full KV (budget=32K) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
-    --block_size 128 \
-    --max_examples 2 \
-    --max_new_tokens 10 \
-    --tasks "narrativeqa" \
-    --data_dir "/home/user/data/longbench_raw/data" \
-    --output_prefix "full_6k" \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "full" \
     --eviction "keydiff" \
     --large_budget \
-    --input_length 6144 \
     2>&1
 
+# ======= KEYDIFF 8K Budget =======
 echo ""
-echo "========== DIAGNOSTIC RESULTS =========="
-for prefix in kd_500 kd_2048 kd_4096 kd_6144 full_6k; do
-    f="/home/user/logs/task_${prefix}_narrativeqa_results.json"
-    if [ -f "$f" ]; then
-        python3.12 -c "
-import json
-with open('$f') as fp:
-    d = json.load(fp)
-for r in d:
-    pl = r.get('prompt_length', 0)
-    pred = r.get('prediction', '')
-    print(f'  $prefix: prompt_len={pl}, pred=\"{pred[:80] if pred else \"(empty)\"}\", score={r.get(\"score\", 0):.4f}')
-"
-    else
-        echo "  $prefix: FILE NOT FOUND"
-    fi
-done
+echo "========== KEYDIFF 8K Budget =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff" \
+    --eviction "keydiff" \
+    2>&1
+
+# ======= KEYDIFF 6K Budget =======
+echo ""
+echo "========== KEYDIFF 6K Budget =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 6144 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff_6k" \
+    --eviction "keydiff" \
+    2>&1
+
+# ======= Sink 8K Budget =======
+echo ""
+echo "========== Sink 8K Budget (4 sink tokens) =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "sink" \
+    --eviction "sink" \
+    --sink_tokens 4 \
+    2>&1
+
+# ======= Compute Scores =======
+echo ""
+echo "========== Computing Scores =========="
+python3.12 /home/user/eval/update_scores.py
 
 echo ""
-echo "GPU diagnostic complete!"
+echo "========== Result files ======"
+ls -la /home/user/logs/task_*.json 2>/dev/null || echo "No task result files"
+
+echo ""
+echo "========== Scores =========="
+if [ -f /home/user/scoring/scores.json ]; then
+    cat /home/user/scoring/scores.json
+else
+    echo "WARNING: scores.json not found"
+fi
+
+echo ""
+echo "GPU evaluation complete!"

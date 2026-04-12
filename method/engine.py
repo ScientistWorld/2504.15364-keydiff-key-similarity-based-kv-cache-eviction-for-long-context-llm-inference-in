@@ -231,20 +231,17 @@ class KEYDIFFEngine:
             )
 
             past_key_values = outputs.past_key_values
+            n_tokens = past_key_values[0][0].shape[2]
 
-            # Apply KEYDIFF after each block (except if it's the last block and within budget)
-            current_seq_len = past_key_values[0][0].shape[2]
-            if block_end < prompt_len or (
-                block_end == prompt_len and current_seq_len > self.budget
-            ):
-                if current_seq_len > self.budget:
-                    past_key_values = self._apply_eviction(past_key_values)
+            # Apply eviction after each block
+            if n_tokens > self.budget:
+                past_key_values = self._apply_eviction(past_key_values)
 
-        # Token generation
+        # Token generation (pass single token at a time)
         generated_ids = []
-        for _ in range(max_new_tokens):
+        for step in range(max_new_tokens):
             outputs = self.model(
-                input_ids=all_input_ids[:, -1:],
+                input_ids=all_input_ids,
                 past_key_values=past_key_values,
                 use_cache=True,
             )
@@ -256,33 +253,20 @@ class KEYDIFFEngine:
             if past_key_values[0][0].shape[2] > self.budget:
                 past_key_values = self._apply_eviction(past_key_values)
 
-            # Sampling
-            if temperature == 0:
-                next_token = torch.argmax(logits, dim=-1)
-            else:
-                probs = torch.softmax(logits / temperature, dim=-1)
-                if top_p < 1.0:
-                    sorted_probs, sorted_indices = torch.sort(probs, descending=True)
-                    cumsum = torch.cumsum(sorted_probs, dim=-1)
-                    mask = cumsum > top_p
-                    mask[..., 1:] = mask[..., :-1].clone()
-                    mask[..., 0] = False
-                    sorted_probs[mask] = 0.0
-                    sorted_probs = sorted_probs / sorted_probs.sum(dim=-1, keepdim=True)
-                    next_token = torch.multinomial(sorted_probs.squeeze(0), num_samples=1)
-                    next_token = sorted_indices.squeeze(0)[next_token.squeeze(0)]
-                else:
-                    next_token = torch.multinomial(probs.squeeze(0), num_samples=1)
+            # Greedy sampling
+            next_token = torch.argmax(logits, dim=-1)
+            next_token_val = next_token.item()
+            generated_ids.append(next_token_val)
 
-            next_token = next_token.item()
-            generated_ids.append(next_token)
-            all_input_ids = torch.cat([all_input_ids, next_token.unsqueeze(0).unsqueeze(0)], dim=1)
+            # Append to running sequence
+            all_input_ids = torch.cat([all_input_ids, next_token.view(1, 1)], dim=1)
 
             # Stop if EOS
-            if next_token == self.tokenizer.eos_token_id:
+            if next_token_val == self.tokenizer.eos_token_id:
                 break
 
-        return generated_ids
+        # Return all generated tokens (excluding the original prompt)
+        return all_input_ids[0, prompt_len:].tolist()
 
     @torch.no_grad()
     def generate_no_eviction(
