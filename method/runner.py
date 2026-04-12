@@ -107,6 +107,7 @@ def run_task(
     verbose: bool = False,
     data_dir: str = "/home/user/data/longbench_raw/data",
     no_eviction: bool = False,
+    input_length: Optional[int] = None,
 ) -> List[Dict]:
     """Run KEYDIFF on a single LongBench task and return per-example results."""
     print(f"Running task: {task_name}")
@@ -125,11 +126,13 @@ def run_task(
         prompt = info["prompt"]
 
         # Tokenize and truncate
+        # Use explicit max_length, not truncation=True with max_length default
+        max_len = input_length if input_length is not None else min(config.get("max_input", 8192), 8192)
         input_ids = engine.tokenizer(
             prompt,
             return_tensors="pt",
             truncation=True,
-            max_length=min(config.get("max_input", 16000), 16000),
+            max_length=max_len,
         )["input_ids"].to(engine.device)
 
         try:
@@ -202,6 +205,8 @@ def main():
         help="Use no-eviction generation (full KV cache, no budget constraint)")
     parser.add_argument("--large_budget", action="store_true",
         help="Use large budget (32K) for no-eviction baseline — bypasses eviction by setting huge budget")
+    parser.add_argument("--input_length", type=int, default=None,
+        help="Override max input length for testing (truncate prompts to this many tokens)")
     args = parser.parse_args()
 
     tasks = [t.strip() for t in args.tasks.split(",")]
@@ -252,6 +257,7 @@ def main():
                 max_examples=args.max_examples,
                 data_dir=args.data_dir,
                 no_eviction=args.no_eviction,
+                input_length=args.input_length,
             )
 
             # Save per-task results with correct prefix

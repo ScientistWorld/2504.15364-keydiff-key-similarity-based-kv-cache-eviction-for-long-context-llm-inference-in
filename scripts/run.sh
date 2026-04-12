@@ -1,160 +1,88 @@
 #!/bin/bash
-# GPU evaluation: KEYDIFF core claim verification on LongBench.
+# Diagnostic GPU job: test KEYDIFF block-wise generation with varying input lengths.
 #
-# Core claim: KEYDIFF at 8K budget achieves within 0.04% of Full KV baseline.
-# Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
+# Previous job showed ALL predictions empty at max_input=8192.
+# This job tests if the issue is:
+#   (a) Always broken for block-wise processing
+#   (b) Only happens at certain input lengths
+#   (c) A specific memory/attention issue
 #
-# Setting: Qwen2.5-1.5B-Instruct, B=128, 128 tokens generation
-# Tasks: 13 LongBench English tasks, 20 examples each
-#
-# Deviation from paper: Uses Qwen2.5-1.5B-Instruct instead of Llama3.2-3B-Instruct.
+# Tests: small (500 tokens), medium (2K tokens), larger (6K tokens), all with 10 new tokens.
+# Also tests Full KV with 6K tokens for comparison.
 
 set -e
-
 cd /home/user
-
-# CRITICAL: Python 3.12 on this system does NOT include /home/user/lib/ in its default sys.path.
-# It only includes /home/user/.local/lib/python3.12/site-packages. Packages are at
-# /home/user/lib/python3.12/site-packages/ (the overlay), so we MUST add it explicitly.
-# This is the single point of failure for all import errors.
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
-
-echo "=== PYTHON ENVIRONMENT ==="
-which python3.12
-python3.12 --version
-echo "PYTHONPATH=$PYTHONPATH"
-python3.12 -c "
-import sys
-import sympy; print('sympy OK:', sympy.__version__)
-import transformers; print('transformers OK:', transformers.__version__)
-import torch; print('torch OK:', torch.__version__, '| CUDA:', torch.cuda.is_available())
-"
-
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
-
-MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
-BLOCK_SIZE=128
-MAX_EXAMPLES=5
-MAX_NEW_TOKENS=64
-DATA_DIR="/home/user/data/longbench_raw/data"
-
-# 13 English LongBench tasks covering different task types
-TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,trec,triviaqa,samsum,passage_count,passage_retrieval_en"
+export CUDA_MODULE_LOADING=LAZY
 
 mkdir -p /home/user/logs /home/user/scoring
 
-echo "=========================================="
-echo "KEYDIFF Core Claim Evaluation"
-echo "=========================================="
-echo "Model: $MODEL"
-echo "Block size: $BLOCK_SIZE"
-echo "Tasks: $TASKS"
-echo "Max examples per task: $MAX_EXAMPLES"
-echo "Max new tokens: $MAX_NEW_TOKENS"
-echo "=========================================="
+MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
-# Verify data
-if [ ! -d "$DATA_DIR" ]; then
-    echo "ERROR: LongBench data not found at $DATA_DIR"
-    exit 1
-fi
-echo "Data: $(ls $DATA_DIR/*.jsonl 2>/dev/null | wc -l) task files"
-
-# ======= Full KV baseline (large budget = no eviction for our 8K inputs) =======
+echo "=== PYTHON ENVIRONMENT ==="
+python3.12 -c "import torch; print('torch:', torch.__version__, 'CUDA:', torch.cuda.is_available())"
+python3.12 -c "import transformers; print('transformers:', transformers.__version__)"
+python3.12 -c "import sympy; print('sympy:', sympy.__version__)"
 echo ""
-echo "========== Full KV (budget=32K, effectively no eviction) =========="
+
+echo "=== GPU INFO ==="
+python3.12 -c "import torch; print('GPU:', torch.cuda.get_device_name(0)); print('Memory:', torch.cuda.get_device_properties(0).total_memory / 1e9, 'GB')"
+echo ""
+
+# Test KEYDIFF at different input lengths
+for INPUT_LEN in 500 2048 4096 6144; do
+    echo ""
+    echo "========== KEYDIFF INPUT=$INPUT_LEN =========="
+    python3.12 /home/user/method/runner.py \
+        --model "$MODEL" \
+        --budget 8192 \
+        --block_size 128 \
+        --max_examples 2 \
+        --max_new_tokens 10 \
+        --tasks "narrativeqa" \
+        --data_dir "/home/user/data/longbench_raw/data" \
+        --output_prefix "kd_${INPUT_LEN}" \
+        --eviction "keydiff" \
+        --input_length $INPUT_LEN \
+        2>&1
+done
+
+# Test Full KV at 6K for comparison
+echo ""
+echo "========== Full KV INPUT=6144 (budget=32K) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "full" \
+    --block_size 128 \
+    --max_examples 2 \
+    --max_new_tokens 10 \
+    --tasks "narrativeqa" \
+    --data_dir "/home/user/data/longbench_raw/data" \
+    --output_prefix "full_6k" \
     --eviction "keydiff" \
     --large_budget \
+    --input_length 6144 \
     2>&1
 
-# ======= 8K Budget =======
 echo ""
-echo "========== 8K Budget =========="
-
-echo "--- KEYDIFF 8K ---"
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff" \
-    --eviction "keydiff" \
-    2>&1
-
-echo "--- Sink 8K (4 sink tokens) ---"
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "sink" \
-    --eviction "sink" \
-    --sink_tokens 4 \
-    2>&1
-
-# ======= 6K Budget =======
-echo ""
-echo "========== 6K Budget =========="
-
-echo "--- KEYDIFF 6K ---"
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 6144 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_6k" \
-    --eviction "keydiff" \
-    2>&1
-
-echo "--- Sink 6K (4 sink tokens) ---"
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 6144 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "sink_6k" \
-    --eviction "sink" \
-    --sink_tokens 4 \
-    2>&1
-
-# ======= Compute Scores =======
-echo ""
-echo "========== Computing Scores =========="
-python3.12 /home/user/eval/update_scores.py
+echo "========== DIAGNOSTIC RESULTS =========="
+for prefix in kd_500 kd_2048 kd_4096 kd_6144 full_6k; do
+    f="/home/user/logs/task_${prefix}_narrativeqa_results.json"
+    if [ -f "$f" ]; then
+        python3.12 -c "
+import json
+with open('$f') as fp:
+    d = json.load(fp)
+for r in d:
+    pl = r.get('prompt_length', 0)
+    pred = r.get('prediction', '')
+    print(f'  $prefix: prompt_len={pl}, pred=\"{pred[:80] if pred else \"(empty)\"}\", score={r.get(\"score\", 0):.4f}')
+"
+    else
+        echo "  $prefix: FILE NOT FOUND"
+    fi
+done
 
 echo ""
-echo "========== Result files ======"
-ls -la /home/user/logs/task_*.json 2>/dev/null || echo "No task result files"
-
-echo ""
-echo "========== Scores =========="
-if [ -f /home/user/scoring/scores.json ]; then
-    cat /home/user/scoring/scores.json
-else
-    echo "WARNING: scores.json not found"
-fi
-
-echo ""
-echo "GPU evaluation complete!"
+echo "GPU diagnostic complete!"
