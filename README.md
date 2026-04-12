@@ -428,3 +428,12 @@ The paper reports the following key reference points on LongBench (average score
 - Root cause: sympy dist-info present but actual package files missing in lib/
 - Fix: Added `sympy` to uv pip install in container.def and setup.sh
 - Container will be rebuilt with sympy properly installed
+
+### [2026-04-11 21:XX] - method_runs (resubmit)
+- Installed sympy 1.14.0 directly into /home/user/lib/python3.12/site-packages via uv pip
+- Verified all imports work: sympy, transformers, torch (no CUDA on login node)
+- Verified KEYDIFF algorithm: keydiff_evict, sink_evict, generate_no_eviction all correct
+- Verified LongBench data: 34 JSONL files, 200 ex/task, prompts ~127K chars (~30K tokens)
+- Full KV baseline uses model.generate() without eviction (proper no-eviction baseline)
+- Resubmitting GPU job: Full KV, KEYDIFF 8K, KEYDIFF 6K, Sink 8K, Sink 6K
+- 13 LongBench tasks, 20 ex/task, Qwen2.5-1.5B-Instruct, B=128
