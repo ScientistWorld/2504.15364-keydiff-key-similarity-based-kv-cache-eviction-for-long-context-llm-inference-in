@@ -13,50 +13,17 @@ set -e
 
 cd /home/user
 
-# CRITICAL: Set PYTHONPATH for Python 3.12 packages (in overlay)
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:$PYTHONPATH"
-
-# Debug: print Python environment
+# Verify critical imports — sympy and mpmath are now in Python's default
+# site-packages (installed via container.def), so no PYTHONPATH needed.
 echo "=== PYTHON ENVIRONMENT ==="
 which python3.12
 python3.12 --version
-echo "PYTHONPATH=$PYTHONPATH"
 python3.12 -c "
-import sys, os
-sys.path.insert(0, '/home/user/lib/python3.12/site-packages')
-sys.path.insert(0, '/home/user/.local/lib/python3.12/site-packages')
-print('sys.path:')
-for p in sys.path:
-    print(' ', p)
-print()
-# Check if sympy dir exists
-sympy_dir = '/home/user/lib/python3.12/site-packages/sympy'
-if os.path.isdir(sympy_dir):
-    files = os.listdir(sympy_dir)
-    print(f'sympy dir: {len(files)} files')
-    init_file = os.path.join(sympy_dir, '__init__.py')
-    if os.path.exists(init_file):
-        print(f'  __init__.py: {os.path.getsize(init_file)} bytes')
-    else:
-        print(f'  __init__.py: MISSING')
-else:
-    print(f'sympy dir: NOT FOUND')
-try:
-    import sympy
-    print('sympy import OK:', sympy.__version__)
-except ImportError as e:
-    print('sympy import FAILED:', e)
-try:
-    import transformers
-    print('transformers OK:', transformers.__version__)
-except ImportError as e:
-    print('transformers FAILED:', e)
-try:
-    import torch
-    print('torch OK:', torch.__version__)
-    print('CUDA:', torch.cuda.is_available())
-except ImportError as e:
-    print('torch FAILED:', e)
+import sys
+print('sys.path[0]:', sys.path[0])
+import sympy; print('sympy OK:', sympy.__version__)
+import transformers; print('transformers OK:', transformers.__version__)
+import torch; print('torch OK:', torch.__version__, '| CUDA:', torch.cuda.is_available())
 "
 
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
@@ -88,7 +55,7 @@ if [ ! -d "$DATA_DIR" ]; then
     echo "ERROR: LongBench data not found at $DATA_DIR"
     exit 1
 fi
-echo "Data: $(ls $DATA_DIR/*.jsonl | wc -l) task files"
+echo "Data: $(ls $DATA_DIR/*.jsonl 2>/dev/null | wc -l) task files"
 
 # ======= Full KV (no eviction) =======
 echo ""

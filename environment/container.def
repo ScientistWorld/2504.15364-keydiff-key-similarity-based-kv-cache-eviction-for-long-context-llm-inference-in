@@ -7,8 +7,8 @@
 # at runtime — it is NOT baked into the container.
 #
 # Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
-# but we install Python 3.12. Python packages are installed by setup.sh
-# (runs in overlay at job startup), NOT in container.def.
+# but we install Python 3.12. Python packages (sympy, mpmath) are installed
+# during build. Additional packages are installed by setup.sh (runs in overlay).
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
@@ -27,6 +27,17 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
+
+    # Install sympy and mpmath directly into Python's default search path.
+    # /usr/local/lib/python3.12/dist-packages is in Python's sys.path by default.
+    # We use this instead of PYTHONPATH because --containall clears env vars
+    # and subprocesses (spawned by torch) won't see PYTHONPATH.
+    # This ensures sympy is available to ALL Python processes including subprocesses.
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="/root/.local/bin:$PATH"
+    uv pip install --python python3.12 \
+        --target /usr/local/lib/python3.12/dist-packages \
+        sympy mpmath
 
 %environment
     export HOME=/home/user

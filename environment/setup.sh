@@ -1,47 +1,34 @@
 #!/bin/bash
-# Install Python packages for Python 3.12 inside the container.
-# Runs in a container overlay — packages persist across runs.
-# Uses fast-path to skip reinstallation if already done.
+# Setup script — runs at job startup inside the container.
+#
+# NOTE: The overlay is mounted read-only (:ro), so packages CANNOT be
+# installed here. All Python packages (transformers, torch, sympy, etc.)
+# are installed into the container image during the container build phase.
+# This script is now a no-op for package installation.
+#
+# The PYTHONPATH is set in the container's %environment section and
+# inherited by all processes (including subprocesses spawned by the model).
 set -e
 
 export PATH="/root/.local/bin:$PATH"
 
-PKG_DIR="/home/user/lib/python3.12/site-packages"
+# Verify critical packages are importable
+echo "Verifying Python packages..."
+python3.12 -c "
+import sys
+errors = []
+packages = ['torch', 'transformers', 'sympy', 'numpy', 'huggingface_hub']
+for pkg in packages:
+    try:
+        __import__(pkg)
+        print(f'  {pkg}: OK')
+    except ImportError as e:
+        print(f'  {pkg}: MISSING ({e})')
+        errors.append(pkg)
+if errors:
+    print('ERROR: Missing packages:', errors)
+    sys.exit(1)
+print('All packages verified.')
+"
 
-# Fast path: skip if all critical packages are installed and importable
-if python3.12 -c "import torch, transformers, sympy, numpy, pandas, huggingface_hub" 2>/dev/null; then
-    echo "All packages already installed and importable, skipping setup."
-    exit 0
-fi
-
-# Check if uv is available (should be in container)
-if ! command -v uv &> /dev/null; then
-    echo "Installing uv..."
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-    export PATH="/root/.local/bin:$PATH"
-fi
-
-mkdir -p "$PKG_DIR"
-echo "Installing packages at $PKG_DIR for Python 3.12..."
-
-# Install packages using existing workspace packages as cache
-uv pip install --python python3.12 \
-    --target "$PKG_DIR" \
-    --no-cache \
-    transformers \
-    tokenizers \
-    safetensors \
-    accelerate \
-    huggingface_hub \
-    datasets \
-    pyarrow \
-    numpy \
-    scipy \
-    pandas \
-    tqdm \
-    pyyaml \
-    requests \
-    sympy \
-    2>&1
-
-echo "Done."
+echo "Setup complete."
