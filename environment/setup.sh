@@ -8,9 +8,9 @@ export PATH="/root/.local/bin:$PATH"
 
 PKG_DIR="/home/user/lib/python3.12/site-packages"
 
-# Fast path: skip if key packages already installed
-if [ -d "$PKG_DIR/transformers" ] && [ -d "$PKG_DIR/torch" ]; then
-    echo "Packages already installed at $PKG_DIR, skipping."
+# Fast path: skip if all critical packages are installed and importable
+if python3.12 -c "import torch, transformers, sympy, numpy, pandas, huggingface_hub" 2>/dev/null; then
+    echo "All packages already installed and importable, skipping setup."
     exit 0
 fi
 
