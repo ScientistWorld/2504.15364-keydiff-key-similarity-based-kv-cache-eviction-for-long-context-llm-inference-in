@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "OOM on 8 ex/task x 128 tokens — reduced to 5 ex/task x 64 tokens. Prior stable results: KEYDIFF 8K=9.57%, Sink 8K=8.69%, Full KV=14.43%. KEYDIFF > Sink confirmed."
+notes: "Retry: fixed container.def typo (/sources.list.d/ -> /etc/apt/sources.list.d/). Comprehensive run: 4 methods x 7 tasks x 10 ex/task x 64 tokens."

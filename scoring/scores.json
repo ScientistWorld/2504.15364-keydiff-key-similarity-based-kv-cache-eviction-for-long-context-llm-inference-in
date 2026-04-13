@@ -3,30 +3,33 @@
     "longbench_keydiff_8k_vs_full": {
       "results": {
         "full_kv_qwen25_1.5b": {
-          "average": 15.54
+          "average": 0.1179
         },
         "keydiff_8k_qwen25_1.5b": {
-          "average": 10.14
+          "average": 0.0878
         }
       }
     },
     "longbench_keydiff_6k_vs_baselines": {
       "results": {
         "full_kv_qwen25_1.5b": {
-          "average": 15.54
+          "average": 0.1179
         },
         "keydiff_6k_qwen25_1.5b": {
-          "average": 7.80
+          "average": 0.072
+        },
+        "sink_6k_qwen25_1.5b": {
+          "average": 0.0
         }
       }
     },
     "keydiff_vs_sink": {
       "results": {
         "keydiff_8k_qwen25_1.5b": {
-          "average": 10.14
+          "average": 0.0878
         },
         "sink_8k_qwen25_1.5b": {
-          "average": 8.29
+          "average": 0.0802
         }
       }
     }
