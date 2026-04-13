@@ -814,6 +814,11 @@ The paper reports the following key reference points on LongBench (average score
 
 </details>
 
+### Iteration 2: glm-5.1
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 35m | **GPU**: 0.0h
+- **Jobs**: 38 total (31 completed, 6 failed)
+
 
 ---
 
