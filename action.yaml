@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Expanded to 7 LongBench tasks (narrativeqa, hotpotqa, govreport, qmsum, samsum, multinews, triviaqa), 5 ex/task. Qwen2.5-1.5B-Instruct. Full KV + KEYDIFF 8K + Sink 8K. Prior 3-task run: KEYDIFF 8K=11.32%, Sink 8K=8.30%, Full KV=20.85%. Expecting KEYDIFF > Sink across tasks."
+milestone: core_claim
+notes: "Add gov_report and multi_news to TASK_CONFIG, re-run 7 tasks with corrected names. Prior: KEYDIFF 8K=11.00%, Sink 8K=8.82%, Full KV=17.70%. KEYDIFF > Sink verified (+2.18 pts)."
