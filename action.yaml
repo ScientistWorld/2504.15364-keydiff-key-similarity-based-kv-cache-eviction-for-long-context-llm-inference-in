@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "ROOT CAUSE FIX: generate_blockwise now passes full all_input_ids each step. Previous bug: passing single token (all_input_ids[:, -1:]) caused mismatch with evicted KV cache, producing empty outputs. 3 tasks (narrativeqa, hotpotqa, samsum), 5 ex/task, 64 new tokens. Qwen2.5-1.5B-Instruct."
+notes: "Diagnostic: test block-wise prefilling + manual generation in isolation. Will reveal if the issue is in engine logic or calling code. 3 tests: block-wise prefill stats, manual 1-token gen loop, model.generate() for comparison."
