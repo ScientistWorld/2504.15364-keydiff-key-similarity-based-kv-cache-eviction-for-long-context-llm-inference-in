@@ -161,6 +161,11 @@ def main():
     parser.add_argument("--max_examples", type=int, default=None)
     parser.add_argument("--max_new_tokens", type=int, default=128)
     parser.add_argument("--recent_window_pct", type=float, default=0.0)
+    parser.add_argument("--keydiff_anchor_mode", type=str, default="raw",
+        choices=["raw", "normalized"],
+        help="KEYDIFF anchor variant: paper reports LongBench with raw-key anchor")
+    parser.add_argument("--keydiff_shared_token_indices", action="store_true",
+        help="Force all KV heads to keep the same token positions")
     parser.add_argument("--tasks", type=str,
         default="narrativeqa,hotpotqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py")
     parser.add_argument("--data_dir", type=str, default="/home/user/data/longbench_raw/data")
@@ -188,6 +193,9 @@ def main():
     print(f"  Max examples: {args.max_examples or 'all'}")
     print(f"  Recent window: {args.recent_window_pct}")
     print(f"  Eviction: {args.eviction}")
+    if args.eviction == "keydiff":
+        print(f"  KEYDIFF anchor mode: {args.keydiff_anchor_mode}")
+        print(f"  KEYDIFF shared token indices: {args.keydiff_shared_token_indices}")
     if args.eviction == "sink":
         print(f"  Sink tokens: {args.sink_tokens}")
     print(f"  Data dir: {args.data_dir}")
@@ -208,6 +216,8 @@ def main():
         recent_window_pct=args.recent_window_pct,
         eviction=args.eviction,
         sink_tokens=args.sink_tokens,
+        keydiff_anchor_mode=args.keydiff_anchor_mode,
+        keydiff_shared_token_indices=args.keydiff_shared_token_indices,
     )
     if args.input_length is not None:
         engine.max_input_length = args.input_length

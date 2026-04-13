@@ -10,6 +10,11 @@
 - Observed that KEYDIFF 8K still collapses badly under eviction, so `core_claim` is not yet justified
 - Fixed a likely method mismatch: KEYDIFF now evicts whole token positions shared across KV heads instead of selecting positions independently per head
 
+### [2026-04-13 19:20] - method_runs
+- Reviewed the next GPU run and confirmed the shared-token-position / normalized-anchor KEYDIFF variant degraded even further
+- Determined from the paper text that LongBench uses the efficient KEYDIFF variant with unnormalized keys in subsequent experiments
+- Updated the implementation to make KEYDIFF variants explicit and restored the paper-closer raw-anchor, per-KV-head selection as the default for the next submission
+
 ### [2026-04-13 18:55] - method_runs
 - Audited the carried-over workspace and confirmed the implementation is real KEYDIFF, not a surrogate
 - Found that the previous "full KV" evaluation hard-capped prompts at 8K, invalidating the comparison on long contexts

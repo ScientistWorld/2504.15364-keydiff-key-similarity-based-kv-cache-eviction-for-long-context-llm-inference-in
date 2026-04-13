@@ -24,10 +24,14 @@ mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
+      /home/user/logs/task_keydiff_norm_*_results.json \
+      /home/user/logs/task_keydiff_sw_*_results.json \
       /home/user/logs/task_sink_*_results.json \
       /home/user/logs/full_scores.json \
       /home/user/logs/keydiff_scores.json \
       /home/user/logs/keydiff_6k_scores.json \
+      /home/user/logs/keydiff_norm_scores.json \
+      /home/user/logs/keydiff_sw_scores.json \
       /home/user/logs/sink_scores.json
 
 echo "=========================================="
@@ -79,7 +83,7 @@ python3.12 /home/user/method/runner.py \
 
 # ======= KEYDIFF 8K Budget =======
 echo ""
-echo "========== KEYDIFF 8K Budget =========="
+echo "========== KEYDIFF 8K Budget (raw anchor, per-head selection) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -89,7 +93,39 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
-    --eviction "keydiff"
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw"
+
+# ======= KEYDIFF 8K Normalized-Anchor Variant =======
+echo ""
+echo "========== KEYDIFF 8K Variant (normalized anchor) =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff_norm" \
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "normalized"
+
+# ======= KEYDIFF 8K Sliding-Window Variant =======
+echo ""
+echo "========== KEYDIFF 8K Variant (12.5% sliding window) =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff_sw" \
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw" \
+    --recent_window_pct 0.125
 
 # ======= Sink 8K Budget =======
 echo ""

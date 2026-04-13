@@ -65,6 +65,8 @@ def summarize_method(prefix: str) -> dict:
         "full": 32768,
         "keydiff": 8192,
         "keydiff_6k": 6144,
+        "keydiff_norm": 8192,
+        "keydiff_sw": 8192,
         "sink": 8192,
     }
     cache_budget = default_budgets.get(prefix)
@@ -87,6 +89,8 @@ def main():
     full = summarize_method("full")
     keydiff_8k = summarize_method("keydiff")
     keydiff_6k = summarize_method("keydiff_6k")
+    keydiff_norm = summarize_method("keydiff_norm")
+    keydiff_sw = summarize_method("keydiff_sw")
     sink_8k = summarize_method("sink")
 
     scores = {"experiments": {}}
@@ -124,6 +128,25 @@ def main():
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_baselines"] = {"results": results}
 
+    if keydiff_norm["task_scores"] or keydiff_sw["task_scores"]:
+        results = {}
+        if keydiff_8k["task_scores"]:
+            results["keydiff_8k_qwen25_1.5b"] = {
+                "average": keydiff_8k["average"],
+                "cache_budget_tokens": keydiff_8k["cache_budget"],
+            }
+        if keydiff_norm["task_scores"]:
+            results["keydiff_8k_normalized_anchor_qwen25_1.5b"] = {
+                "average": keydiff_norm["average"],
+                "cache_budget_tokens": keydiff_norm["cache_budget"],
+            }
+        if keydiff_sw["task_scores"]:
+            results["keydiff_8k_sliding_window_qwen25_1.5b"] = {
+                "average": keydiff_sw["average"],
+                "cache_budget_tokens": keydiff_sw["cache_budget"],
+            }
+        scores["experiments"]["proxy_longbench_qwen25_1p5b_keydiff_variants"] = {"results": results}
+
     with open("/home/user/scoring/scores.json", "w") as handle:
         json.dump(scores, handle, indent=2)
 
@@ -132,6 +155,8 @@ def main():
         ("full", full),
         ("keydiff", keydiff_8k),
         ("keydiff_6k", keydiff_6k),
+        ("keydiff_norm", keydiff_norm),
+        ("keydiff_sw", keydiff_sw),
         ("sink", sink_8k),
     ]:
         print(

@@ -97,6 +97,8 @@ class KEYDIFFEngine:
         recent_window_pct: float = 0.0,
         eviction: str = "keydiff",
         sink_tokens: int = 4,
+        keydiff_anchor_mode: str = "raw",
+        keydiff_shared_token_indices: bool = False,
     ):
         self.model_name = model_name
         self.budget = budget
@@ -107,6 +109,8 @@ class KEYDIFFEngine:
         self.recent_window = int(budget * recent_window_pct) if recent_window_pct > 0 else 0
         self.eviction = eviction
         self.sink_tokens = sink_tokens
+        self.keydiff_anchor_mode = keydiff_anchor_mode
+        self.keydiff_shared_token_indices = keydiff_shared_token_indices
 
         print(f"Loading model {model_name}...")
         self.model = AutoModelForCausalLM.from_pretrained(
@@ -147,6 +151,8 @@ class KEYDIFFEngine:
             ev_k, ev_v = keydiff_evict(
                 k.squeeze(0), v.squeeze(0),
                 self.budget, self.recent_window,
+                anchor_mode=self.keydiff_anchor_mode,
+                shared_token_indices=self.keydiff_shared_token_indices,
             )
         return ev_k.unsqueeze(0), ev_v.unsqueeze(0)
 
@@ -304,6 +310,8 @@ def create_engine(
     recent_window_pct: float = 0.0,
     eviction: str = "keydiff",
     sink_tokens: int = 4,
+    keydiff_anchor_mode: str = "raw",
+    keydiff_shared_token_indices: bool = False,
 ) -> KEYDIFFEngine:
     """Factory function to create a KEYDIFF engine."""
     return KEYDIFFEngine(
@@ -314,4 +322,6 @@ def create_engine(
         recent_window_pct=recent_window_pct,
         eviction=eviction,
         sink_tokens=sink_tokens,
+        keydiff_anchor_mode=keydiff_anchor_mode,
+        keydiff_shared_token_indices=keydiff_shared_token_indices,
     )

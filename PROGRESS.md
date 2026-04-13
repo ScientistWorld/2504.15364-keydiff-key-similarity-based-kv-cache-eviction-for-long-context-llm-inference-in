@@ -33,19 +33,41 @@
 
 ## Latest Run Results (Qwen2.5-1.5B-Instruct, focused long-context subset)
 
-The latest focused run used the corrected prompt protocol on six long-context-heavy tasks with three examples each. It established that the full-KV baseline is now sane on >30K-token prompts, but KEYDIFF 8K is still underperforming badly, so the workspace remains below `core_claim`.
+The latest focused run used the corrected prompt protocol on six long-context-heavy tasks with three examples each. It established that the full-KV baseline is now sane on >30K-token prompts, but the newest KEYDIFF variant was even worse than the previous one, so the workspace remains below `core_claim`.
 
-**Latest job (6 tasks, 3 ex/task, B=128):**
+**Latest job (6 tasks, 3 ex/task, B=128, normalized anchor + shared token positions across KV heads):**
 | Method | Budget | Average |
 |--------|--------|---------|
 | Full KV | 32K | 14.23% |
-| KEYDIFF | 8K | 2.38% |
+| KEYDIFF | 8K | 0.32% |
 | Sink | 8K | 3.31% |
 
 Representative observations:
 - Full KV answers are now coherent and task-relevant on very long prompts, e.g. NarrativeQA with ~31K-token prompts.
-- KEYDIFF 8K and Sink 8K still frequently degenerate into repetitions or malformed outputs on those same prompts.
-- This means the evaluation path is credible, but the eviction implementation is still not matching the paper's effective behavior closely enough.
+- KEYDIFF 8K frequently collapsed into repetitive garbage strings (`". Th, and..."`, `"the the the..."`, etc.) across QA and summarization tasks.
+- Sink 8K is still poor, but remains materially better than this KEYDIFF variant.
+- This means the evaluation path is credible, but the latest implementation change moved KEYDIFF farther away from the paper's effective behavior.
+
+## Current Method Correction In Progress
+
+The paper text clarifies two details that the failing variant violated:
+
+- The reported LongBench experiments use the efficient KEYDIFF variant with an anchor computed from **unnormalized cached keys** (`mu(K)` is stated to work as well and is what they use subsequently).
+- The paper is evaluated on GQA models; per-KV-head eviction is therefore a plausible implementation, whereas forcing all KV heads to keep identical token positions appears to degrade the cache badly in practice.
+
+The code has therefore been updated so KEYDIFF is configurable across:
+
+- raw-key anchor vs normalized-key anchor
+- per-KV-head token selection vs shared token positions across KV heads
+- optional sliding-window reserve
+
+The next GPU run is set up to compare:
+
+- `keydiff`: raw anchor, per-head selection, no sliding window
+- `keydiff_norm`: normalized anchor, per-head selection
+- `keydiff_sw`: raw anchor, per-head selection, 12.5% sliding window
+- `sink`: sink baseline
+- `full`: no-eviction baseline
 
 ## Reproduced Results (Qwen2.5-1.5B-Instruct, invalidated pre-audit run)
 
@@ -116,8 +138,8 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 19. The runner previously used a global `max_new_tokens=64` cap for all tasks. Fixed to use official LongBench task-specific generation limits, with the CLI value acting only as an upper bound.
 20. The prompt builder previously used simplified hand-written prompts. Replaced with the official LongBench prompt templates for the local task set.
 21. The first honest long-context run showed that full KV is sensible but KEYDIFF is still broken relative to the paper's claim.
-22. The KEYDIFF eviction code previously selected different retained token indices per KV head. Fixed to compute a single token score shared across KV heads, which matches token eviction rather than head-specific cache permutations.
-23. The KEYDIFF anchor now uses the mean of normalized keys, matching Equation (8) more closely than the earlier raw-key anchor implementation.
+22. A follow-up audit of the first honest run showed the shared-token-position change across KV heads was likely the wrong direction for GQA models; the implementation is now configurable so the paper-closer raw-anchor per-head variant can be re-evaluated directly.
+23. The KEYDIFF implementation now supports both raw-key and normalized-key anchors. The next run will determine whether the paper's stated raw-key variant restores performance relative to the failing normalized/shared-index variant.
 
 ## Deviations from Paper
 
