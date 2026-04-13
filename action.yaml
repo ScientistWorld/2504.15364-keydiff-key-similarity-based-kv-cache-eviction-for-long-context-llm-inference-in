@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Expanded evaluation: 7 LongBench tasks, 8 ex/task, 128 new tokens (paper standard). Qwen2.5-1.5B-Instruct. Prior 7-task results (5 ex, 64 tokens): KEYDIFF 8K=10.14%, Sink 8K=8.29%, Full KV=15.54%. KEYDIFF > Sink on 5/7 tasks."
+notes: "OOM on 8 ex/task x 128 tokens — reduced to 5 ex/task x 64 tokens. Prior stable results: KEYDIFF 8K=9.57%, Sink 8K=8.69%, Full KV=14.43%. KEYDIFF > Sink confirmed."

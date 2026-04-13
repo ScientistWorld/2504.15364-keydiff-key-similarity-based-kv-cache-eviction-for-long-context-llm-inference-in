@@ -19,8 +19,8 @@ export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
-MAX_EXAMPLES=8
-MAX_NEW_TOKENS=128
+MAX_EXAMPLES=5
+MAX_NEW_TOKENS=64
 DATA_DIR="/home/user/data/longbench_raw/data"
 
 # 7 LongBench tasks (QA, summarization, dialogue — diverse coverage)
