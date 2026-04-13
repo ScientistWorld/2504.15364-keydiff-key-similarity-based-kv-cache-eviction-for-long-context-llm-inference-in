@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Standalone diagnostic with file-based output. Tests: short prompt generation (manual loop), model.generate() comparison, LongBench narrativeqa with block-wise prefill + KEYDIFF. Writes diagnostic_output.txt and diagnostic_results.json for post-job inspection."
+notes: "Diagnostic mimicking runner.py EXACT code path: per-example loop, tokenization, generate_blockwise call, decode. Standalone diagnostic showed block-wise generation works (2048 tokens produced non-empty output). If this also works, the runner bug is in a subtle difference. Tests 3 narrativeqa examples + generate_no_eviction comparison."
