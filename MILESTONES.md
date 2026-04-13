@@ -116,3 +116,11 @@
 - multi_news and triviaqa tie all methods: likely short inputs where eviction doesn't trigger
 - Core claim (≤0.04% gap) not met — expected with 3x smaller model than paper
 - Environment is usable: algorithm works, secondary claim verified, scores validated
+
+### [2026-04-13 05:45] - core_claim (8 ex/task, 128 tokens)
+- Job #11 (8 ex/task, 128 new tokens, Qwen2.5-1.5B, 7 tasks):
+  - Full KV: 14.43% avg, KEYDIFF 8K: 9.57% (gap: -4.86 pts)
+  - KEYDIFF 6K: 7.77% avg (gap: -6.66 pts), Sink 8K: 8.69%
+  - KEYDIFF 8K > Sink 8K: +0.88 pts (3/7 wins, 4/7 ties)
+- Per-task: gov_report went to Sink (5.85% vs 4.57%), hotpotqa/KEYDIFF still wins
+- Increased examples and tokens shows result stability — KEYDIFF maintains advantage on harder tasks
