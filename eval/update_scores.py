@@ -98,11 +98,11 @@ def main():
         print(f"KEYDIFF 6K gap from Full KV: {gap_6k:+.4f}")
         print(f"KEYDIFF vs Sink 8K: {keydiff_avg - sink_avg:+.4f}")
 
-    # Build scores structure
+    # Build scores structure matching reference.json experiment names
     scores = {"experiments": {}}
 
     # ===== Experiment 1: KEYDIFF 8K vs Full KV (core claim) =====
-    scores["experiments"]["keydiff_8k_vs_full_kv"] = {
+    scores["experiments"]["longbench_keydiff_8k_vs_full"] = {
         "results": {
             "full_kv_qwen25_1.5b": {"average": full_avg},
             "keydiff_8k_qwen25_1.5b": {"average": keydiff_avg},
@@ -110,7 +110,7 @@ def main():
     }
 
     # ===== Experiment 2: KEYDIFF 6K vs baselines =====
-    scores["experiments"]["keydiff_6k_vs_baselines"] = {
+    scores["experiments"]["longbench_keydiff_6k_vs_baselines"] = {
         "results": {
             "full_kv_qwen25_1.5b": {"average": full_avg},
             "keydiff_6k_qwen25_1.5b": {"average": keydiff_6k_avg},
@@ -119,7 +119,7 @@ def main():
     }
 
     # ===== Experiment 3: KEYDIFF 8K vs Sink =====
-    scores["experiments"]["keydiff_8k_vs_sink"] = {
+    scores["experiments"]["keydiff_vs_sink"] = {
         "results": {
             "keydiff_8k_qwen25_1.5b": {"average": keydiff_avg},
             "sink_8k_qwen25_1.5b": {"average": sink_avg},

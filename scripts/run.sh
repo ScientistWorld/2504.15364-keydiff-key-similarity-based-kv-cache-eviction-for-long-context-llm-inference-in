@@ -23,8 +23,8 @@ MAX_EXAMPLES=5
 MAX_NEW_TOKENS=64
 DATA_DIR="/home/user/data/longbench_raw/data"
 
-# 3 representative LongBench tasks (QA, summarization, dialogue)
-TASKS="narrativeqa,hotpotqa,samsum"
+# 7 LongBench tasks (QA, summarization, dialogue — diverse coverage)
+TASKS="narrativeqa,hotpotqa,govreport,qmsum,samsum,multinews,triviaqa"
 
 mkdir -p /home/user/logs /home/user/scoring
 

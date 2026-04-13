@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "ROOT CAUSE FIX confirmed: transformers 4.78+ returns DynamicCache, not tuple. _apply_eviction now returns same type as input. 3 tasks (narrativeqa, hotpotqa, samsum), 5 ex/task, 64 new tokens. Qwen2.5-1.5B-Instruct. Full KV + KEYDIFF 8K/6K + Sink 8K."
+notes: "Expanded to 7 LongBench tasks (narrativeqa, hotpotqa, govreport, qmsum, samsum, multinews, triviaqa), 5 ex/task. Qwen2.5-1.5B-Instruct. Full KV + KEYDIFF 8K + Sink 8K. Prior 3-task run: KEYDIFF 8K=11.32%, Sink 8K=8.30%, Full KV=20.85%. Expecting KEYDIFF > Sink across tasks."
