@@ -15,10 +15,12 @@ Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
-    # Non-interactive apt
+    set -x
     export DEBIAN_FRONTEND=noninteractive
+
+    # Configure apt to allow unauthenticated packages
     printf 'Acquire::AllowInsecureRepositories "true";\nAPT::Get::AllowUnauthenticated "true";\n' > /etc/apt/apt.conf.d/99allow-unauth
-    printf 'unauthenticated [all]\n' > /sources.list.d/deadsnakes-allow.conf
+    printf 'unauthenticated [all]\n' > /etc/apt/sources.list.d/deadsnakes-allow.conf
 
     apt-get update && apt-get install -y --no-install-recommends \
         software-properties-common curl wget && \
