@@ -1,3 +1,8 @@
-action: done
-milestone: core_claim
-notes: "KEYDIFF reproduction complete. Secondary claim verified: KEYDIFF 8K > Sink 8K on 6/7 LongBench tasks. Algorithm matches paper's efficient anchor-based cosine similarity (Equation 8). Core claim gap ~3 pts on 3x smaller model (Qwen2.5-1.5B vs paper's Llama3.2-3B). Environment fully packaged and validated."
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
