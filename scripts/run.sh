@@ -1,128 +1,84 @@
 #!/bin/bash
-# GPU evaluation: KEYDIFF core claim verification on LongBench.
+# Minimal diagnostic: test block-wise prefilling + manual generation.
+# Goal: find why generate_blockwise produces empty outputs.
 #
-# Core claim: KEYDIFF at 8K budget achieves within 0.04% of Full KV baseline.
-# Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
-#
-# Fixed: generate_blockwise now passes full all_input_ids each step.
-# Fixed: max_input=8192 to prevent OOM on single GPU.
-# Fixed: Full KV uses 32K budget (eviction never triggers on 8K inputs).
-#
-# Setting: Qwen2.5-1.5B-Instruct, B=128, 64 new tokens
-# Tasks: 3 tasks (representative), 5 examples each
+# Test 1: Block-wise prefill only (no generation) - check KV cache state
+# Test 2: Block-wise prefill + manual 1-token generation
+# Test 3: Compare with model.generate() (should work)
 
 set -e
-
 cd /home/user
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
-BLOCK_SIZE=128
-MAX_EXAMPLES=5
-MAX_NEW_TOKENS=64
 DATA_DIR="/home/user/data/longbench_raw/data"
 
-# 3 representative LongBench tasks (QA, summarization, retrieval)
-TASKS="narrativeqa,hotpotqa,samsum"
+mkdir -p /home/user/logs
 
-mkdir -p /home/user/logs /home/user/scoring
+echo "=== Loading model ==="
+python3.12 -c "
+import sys, json
+sys.path.insert(0, '/home/user/method')
+sys.path.insert(0, '/home/user/data')
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from engine import KEYDIFFEngine
 
-echo "=========================================="
-echo "KEYDIFF Core Claim Evaluation"
-echo "=========================================="
-echo "Model: $MODEL"
-echo "Block size: $BLOCK_SIZE"
-echo "Tasks: $TASKS"
-echo "Max examples per task: $MAX_EXAMPLES"
-echo "Max new tokens: $MAX_NEW_TOKENS"
-echo "=========================================="
+print('Loading model...')
+engine = KEYDIFFEngine(
+    model_name='$MODEL',
+    budget=8192,
+    block_size=128,
+    device='cuda',
+    torch_dtype=torch.float16,
+    eviction='keydiff',
+)
+print('Model loaded.')
 
-# Verify data
-if [ ! -d "$DATA_DIR" ]; then
-    echo "ERROR: LongBench data not found at $DATA_DIR"
-    exit 1
-fi
+# Test with a VERY short prompt
+prompt_text = 'Hello, how are you? Please tell me about'
+tokens = engine.tokenizer(prompt_text, return_tensors='pt')
+input_ids = tokens['input_ids'].to('cuda')
+print(f'Input: {input_ids.shape[1]} tokens')
 
-# ======= Full KV (32K budget = no eviction for our 8K inputs) =======
-echo ""
-echo "========== Full KV (budget=32K) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 32768 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "full" \
-    --eviction "keydiff" \
-    --large_budget \
-    2>&1
+# Block-wise prefilling
+print('\\n=== Test 1: Block-wise prefill (B=128) ===')
+all_ids = input_ids.clone()
+pkv = None
+for bs in range(0, input_ids.shape[1], 128):
+    be = min(bs + 128, input_ids.shape[1])
+    block = all_ids[:, bs:be]
+    out = engine.model(input_ids=block, past_key_values=pkv, use_cache=True)
+    pkv = out.past_key_values
+    print(f'  Block {bs}:{be}, KV len = {pkv[0][0].shape[2]}')
 
-# ======= KEYDIFF 8K Budget =======
-echo ""
-echo "========== KEYDIFF 8K Budget =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff" \
-    --eviction "keydiff" \
-    2>&1
+print(f'\\n=== Test 2: Manual 1-token generation ===')
+# Generate just 3 tokens manually
+for step in range(3):
+    out = engine.model(input_ids=all_ids[:, -1:], past_key_values=pkv, use_cache=True)
+    pkv = out.past_key_values
+    logits = out.logits[:, -1, :]
+    tok = torch.argmax(logits, dim=-1).item()
+    decoded = engine.tokenizer.decode([tok])
+    print(f'  Step {step}: token={tok}, decoded=\"{decoded}\", KV len={pkv[0][0].shape[2]}')
+    all_ids = torch.cat([all_ids, torch.tensor([[tok]], device='cuda')], dim=1)
 
-# ======= KEYDIFF 6K Budget =======
-echo ""
-echo "========== KEYDIFF 6K Budget =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 6144 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_6k" \
-    --eviction "keydiff" \
-    2>&1
+print(f'\\nGenerated text: {engine.tokenizer.decode(all_ids[0, input_ids.shape[1]:].tolist())}')
 
-# ======= Sink 8K Budget =======
-echo ""
-echo "========== Sink 8K Budget (4 sink tokens) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "sink" \
-    --eviction "sink" \
-    --sink_tokens 4 \
-    2>&1
-
-# ======= Compute Scores =======
-echo ""
-echo "========== Computing Scores =========="
-python3.12 /home/user/eval/update_scores.py
+# Test 3: model.generate()
+print(f'\\n=== Test 3: model.generate() (should work) ===')
+gen_out = engine.model.generate(
+    input_ids,
+    max_new_tokens=10,
+    do_sample=False,
+    pad_token_id=engine.tokenizer.pad_token_id,
+    eos_token_id=engine.tokenizer.eos_token_id,
+)
+gen_text = engine.tokenizer.decode(gen_out[0][input_ids.shape[1]:].tolist())
+print(f'Generated: \"{gen_text}\"')
+" 2>&1
 
 echo ""
-echo "========== Result files ======"
-ls -la /home/user/logs/task_*.json 2>/dev/null || echo "No task result files"
-
-echo ""
-echo "========== Scores =========="
-if [ -f /home/user/scoring/scores.json ]; then
-    cat /home/user/scoring/scores.json
-else
-    echo "WARNING: scores.json not found"
-fi
-
-echo ""
-echo "GPU evaluation complete!"
+echo "=== Diagnostic complete ==="

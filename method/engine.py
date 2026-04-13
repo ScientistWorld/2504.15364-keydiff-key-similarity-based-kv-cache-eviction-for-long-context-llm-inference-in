@@ -199,9 +199,9 @@ class KEYDIFFEngine:
         """
         Generate with KEYDIFF block-wise processing.
 
-        1. Process input in blocks of size block_size
-        2. After each block, apply KEYDIFF eviction
-        3. Generate tokens one at a time with KEYDIFF eviction after each
+        During prefilling, processes input in blocks and applies KEYDIFF eviction
+        after each block. During generation, processes one token at a time with
+        eviction applied after each token.
 
         Args:
             input_ids: [1, prompt_len] input token IDs
@@ -210,16 +210,15 @@ class KEYDIFFEngine:
             top_p: nucleus sampling parameter
 
         Returns:
-            List of generated token IDs
+            List of generated token IDs (excluding original prompt)
         """
         self.model.eval()
 
-        # Block-wise prefilling
         prompt_len = input_ids.shape[1]
         all_input_ids = input_ids.clone()
         past_key_values = None
 
-        # Process prompt in blocks
+        # ===== Block-wise prefilling =====
         for block_start in range(0, prompt_len, self.block_size):
             block_end = min(block_start + self.block_size, prompt_len)
             block_ids = all_input_ids[:, block_start:block_end]
@@ -231,17 +230,26 @@ class KEYDIFFEngine:
             )
 
             past_key_values = outputs.past_key_values
-            n_tokens = past_key_values[0][0].shape[2]
 
             # Apply eviction after each block
-            if n_tokens > self.budget:
+            if past_key_values[0][0].shape[2] > self.budget:
                 past_key_values = self._apply_eviction(past_key_values)
 
-        # Token generation (pass single token at a time)
+        # ===== Token generation =====
+        # After prefilling, KV cache has some tokens. Generation token position
+        # starts at prompt_len. Each new token is a single forward pass.
+        # The model's attention mask + RoPE handles the position correctly
+        # because we're using use_cache=True (standard HuggingFace KV cache management).
+        # When we pass the single new token, the model uses the cached KV states
+        # and adds new KVs for this token. Eviction ensures cache stays within budget.
+
+        kv_len = past_key_values[0][0].shape[2]  # Current KV cache length
         generated_ids = []
-        for step in range(max_new_tokens):
+
+        for _ in range(max_new_tokens):
+            # Single new token forward pass
             outputs = self.model(
-                input_ids=all_input_ids,
+                input_ids=all_input_ids[:, -1:],  # Single token
                 past_key_values=past_key_values,
                 use_cache=True,
             )
@@ -254,19 +262,20 @@ class KEYDIFFEngine:
                 past_key_values = self._apply_eviction(past_key_values)
 
             # Greedy sampling
-            next_token = torch.argmax(logits, dim=-1)
-            next_token_val = next_token.item()
-            generated_ids.append(next_token_val)
+            next_token = torch.argmax(logits, dim=-1).item()
+            generated_ids.append(next_token)
 
             # Append to running sequence
-            all_input_ids = torch.cat([all_input_ids, next_token.view(1, 1)], dim=1)
+            all_input_ids = torch.cat(
+                [all_input_ids, torch.tensor([[next_token]], device=all_input_ids.device)],
+                dim=1
+            )
 
-            # Stop if EOS
-            if next_token_val == self.tokenizer.eos_token_id:
+            # Stop on EOS
+            if next_token == self.tokenizer.eos_token_id:
                 break
 
-        # Return all generated tokens (excluding the original prompt)
-        return all_input_ids[0, prompt_len:].tolist()
+        return generated_ids
 
     @torch.no_grad()
     def generate_no_eviction(
