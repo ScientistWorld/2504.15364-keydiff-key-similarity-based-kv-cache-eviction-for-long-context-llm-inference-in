@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Diagnostic mimicking runner.py EXACT code path: per-example loop, tokenization, generate_blockwise call, decode. Standalone diagnostic showed block-wise generation works (2048 tokens produced non-empty output). If this also works, the runner bug is in a subtle difference. Tests 3 narrativeqa examples + generate_no_eviction comparison."
+notes: "ROOT CAUSE FIX confirmed: transformers 4.78+ returns DynamicCache, not tuple. _apply_eviction now returns same type as input. 3 tasks (narrativeqa, hotpotqa, samsum), 5 ex/task, 64 new tokens. Qwen2.5-1.5B-Instruct. Full KV + KEYDIFF 8K/6K + Sink 8K."
