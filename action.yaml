@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: ""
+notes: "Focused core-claim rerun after fixing the invalid LongBench protocol: official prompts, chat templating, first-half/last-half truncation, and task-specific generation lengths. Evaluate full KV vs KEYDIFF-8k vs Sink-8k on a long-context-heavy task subset."
