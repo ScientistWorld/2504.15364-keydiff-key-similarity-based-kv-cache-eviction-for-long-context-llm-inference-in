@@ -827,4 +827,4 @@ The paper reports the following key reference points on LongBench (average score
 **Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
