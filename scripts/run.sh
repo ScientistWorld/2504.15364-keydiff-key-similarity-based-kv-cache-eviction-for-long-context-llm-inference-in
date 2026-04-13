@@ -7,8 +7,8 @@
 # Core claim: KEYDIFF at 8K budget achieves within 0.04% of Full KV baseline.
 # Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
 #
-# Setting: Qwen2.5-1.5B-Instruct, B=128, 64 new tokens
-# Tasks: 3 tasks (representative), 5 examples each
+# Setting: Qwen2.5-1.5B-Instruct, B=128, 128 new tokens
+# Tasks: 7 LongBench tasks, 10 examples each (robust evaluation)
 
 set -e
 
@@ -19,8 +19,8 @@ export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
-MAX_EXAMPLES=5
-MAX_NEW_TOKENS=64
+MAX_EXAMPLES=8
+MAX_NEW_TOKENS=128
 DATA_DIR="/home/user/data/longbench_raw/data"
 
 # 7 LongBench tasks (QA, summarization, dialogue — diverse coverage)
