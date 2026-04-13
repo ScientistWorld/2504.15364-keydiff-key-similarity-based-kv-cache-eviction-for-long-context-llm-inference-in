@@ -2,7 +2,7 @@
 KEYDIFF runner: runs the KEYDIFF method on LongBench and saves per-task results.
 
 Loads data directly from JSONL files (no datasets library dependency).
-Saves results to /home/user/logs/task_keydiff_<taskname>_results.json.
+Saves results to /home/user/logs/task_<prefix>_<taskname>_results.json.
 """
 
 import torch
@@ -16,31 +16,53 @@ from typing import Dict, List, Any, Optional
 sys.path.insert(0, "/home/user/data")
 sys.path.insert(0, "/home/user/method")
 sys.path.insert(0, "/home/user/eval")
-from longbench_loader import load_longbench_task, get_prompt_and_answer, TASK_FILES
+from longbench_loader import load_longbench_task, get_prompt_and_answer
 from engine import KEYDIFFEngine
 from longbench_metrics import score_prediction
 
 
-# Task-specific configurations
-# max_input reduced from 16000 to 8192 to prevent OOM on single GPU
 TASK_CONFIG = {
-    "narrativeqa": {"metric": "rouge", "max_input": 8192},
-    "qasper": {"metric": "f1", "max_input": 8192},
-    "multifieldqa_en": {"metric": "f1", "max_input": 8192},
-    "hotpotqa": {"metric": "f1", "max_input": 8192},
-    "2wikimqa": {"metric": "f1", "max_input": 8192},
-    "musique": {"metric": "f1", "max_input": 8192},
-    "gov_report": {"metric": "rouge", "max_input": 8192},
-    "qmsum": {"metric": "rouge", "max_input": 8192},
-    "multi_news": {"metric": "rouge", "max_input": 8192},
-    "trec": {"metric": "f1", "max_input": 8192},
-    "triviaqa": {"metric": "rouge", "max_input": 8192},
-    "samsum": {"metric": "rouge", "max_input": 8192},
-    "passage_count": {"metric": "count", "max_input": 8192},
-    "passage_retrieval_en": {"metric": "acc", "max_input": 8192},
-    "lcc": {"metric": "rouge", "max_input": 8192},
-    "repobench_py": {"metric": "rouge", "max_input": 8192},
+    "narrativeqa": {"metric": "rouge"},
+    "qasper": {"metric": "f1"},
+    "multifieldqa_en": {"metric": "f1"},
+    "hotpotqa": {"metric": "f1"},
+    "2wikimqa": {"metric": "f1"},
+    "musique": {"metric": "f1"},
+    "gov_report": {"metric": "rouge"},
+    "qmsum": {"metric": "rouge"},
+    "multi_news": {"metric": "rouge"},
+    "trec": {"metric": "f1"},
+    "triviaqa": {"metric": "rouge"},
+    "samsum": {"metric": "rouge"},
+    "passage_count": {"metric": "count"},
+    "passage_retrieval_en": {"metric": "acc"},
+    "lcc": {"metric": "rouge"},
+    "repobench_py": {"metric": "rouge"},
 }
+
+
+def _truncate_prompt(tokenizer, prompt: str, max_len: int) -> str:
+    """Match LongBench's first-half/last-half truncation strategy."""
+    input_ids = tokenizer.encode(prompt, add_special_tokens=False)
+    if len(input_ids) <= max_len:
+        return prompt
+    half = max_len // 2
+    truncated_ids = input_ids[:half] + input_ids[-half:]
+    return tokenizer.decode(truncated_ids, skip_special_tokens=True)
+
+
+def _format_chat_prompt(engine: KEYDIFFEngine, prompt: str) -> str:
+    """Wrap prompts for instruct/chat models when chat templating is available."""
+    tokenizer = engine.tokenizer
+    if hasattr(tokenizer, "apply_chat_template"):
+        rendered = tokenizer.apply_chat_template(
+            [{"role": "user", "content": prompt}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        if isinstance(rendered, str):
+            return rendered
+    return prompt
 
 
 def run_task(
@@ -70,28 +92,26 @@ def run_task(
         info = get_prompt_and_answer(example, task_name)
         prompt = info["prompt"]
 
-        # Tokenize and truncate
-        # Use explicit max_length, not truncation=True with max_length default
-        max_len = input_length if input_length is not None else min(config.get("max_input", 8192), 8192)
-        input_ids = engine.tokenizer(
-            prompt,
-            return_tensors="pt",
-            truncation=True,
-            max_length=max_len,
-        )["input_ids"].to(engine.device)
+        max_len = input_length if input_length is not None else engine.max_input_length
+        prompt = _truncate_prompt(engine.tokenizer, prompt, max_len)
+        prompt = _format_chat_prompt(engine, prompt)
+        input_ids = engine.tokenizer(prompt, return_tensors="pt")["input_ids"].to(engine.device)
+        task_max_new_tokens = info.get("max_new_tokens", max_new_tokens)
+        if max_new_tokens is not None:
+            task_max_new_tokens = min(task_max_new_tokens, max_new_tokens)
 
         try:
             # Generate with KEYDIFF (or no eviction for full KV baseline)
             if no_eviction:
                 generated_ids = engine.generate_no_eviction(
                     input_ids,
-                    max_new_tokens=max_new_tokens,
+                    max_new_tokens=task_max_new_tokens,
                     temperature=0.0,
                 )
             else:
                 generated_ids = engine.generate_blockwise(
                     input_ids,
-                    max_new_tokens=max_new_tokens,
+                    max_new_tokens=task_max_new_tokens,
                     temperature=0.0,
                 )
             prediction = engine.tokenizer.decode(generated_ids, skip_special_tokens=True)
@@ -121,6 +141,7 @@ def run_task(
             "score": score,
             "cache_budget": engine.budget,
             "block_size": engine.block_size,
+            "max_new_tokens": task_max_new_tokens,
         })
 
         if verbose and i < 2:
@@ -188,6 +209,11 @@ def main():
         eviction=args.eviction,
         sink_tokens=args.sink_tokens,
     )
+    if args.input_length is not None:
+        engine.max_input_length = args.input_length
+    else:
+        engine.max_input_length = getattr(engine.config, "max_position_embeddings", 32768)
+    print(f"  Max input length: {engine.max_input_length}")
 
     os.makedirs("/home/user/logs", exist_ok=True)
 

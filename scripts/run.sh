@@ -1,6 +1,7 @@
 #!/bin/bash
-# GPU evaluation with a smoke stage followed by the main proxy LongBench run.
-# Uses the corrected block-wise cache path and official LongBench metrics.
+# GPU evaluation with a smoke stage followed by a focused core-claim run.
+# Uses official LongBench prompts/lengths, chat templating, and corrected
+# block-wise cache handling.
 
 set -e
 
@@ -12,10 +13,10 @@ export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
-MAX_EXAMPLES=10
-MAX_NEW_TOKENS=64
+MAX_EXAMPLES=3
+MAX_NEW_TOKENS=512
 DATA_DIR="/home/user/data/longbench_raw/data"
-TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
+TASKS="narrativeqa,hotpotqa,musique,qmsum,passage_count,passage_retrieval_en"
 SMOKE_TASKS="narrativeqa,hotpotqa"
 SMOKE_EXAMPLES=1
 
@@ -23,7 +24,11 @@ mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
-      /home/user/logs/task_sink_*_results.json
+      /home/user/logs/task_sink_*_results.json \
+      /home/user/logs/full_scores.json \
+      /home/user/logs/keydiff_scores.json \
+      /home/user/logs/keydiff_6k_scores.json \
+      /home/user/logs/sink_scores.json
 
 echo "=========================================="
 echo "KEYDIFF Smoke + Main Evaluation"
@@ -32,7 +37,7 @@ echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
 echo "Tasks: $TASKS"
 echo "Max examples per task: $MAX_EXAMPLES"
-echo "Max new tokens: $MAX_NEW_TOKENS"
+echo "Max new tokens cap: $MAX_NEW_TOKENS"
 echo "=========================================="
 
 # Verify data
@@ -49,7 +54,7 @@ python3.12 /home/user/method/runner.py \
     --budget 8192 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $SMOKE_EXAMPLES \
-    --max_new_tokens 16 \
+    --max_new_tokens 32 \
     --tasks "$SMOKE_TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
@@ -84,20 +89,6 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
-    --eviction "keydiff"
-
-# ======= KEYDIFF 6K Budget =======
-echo ""
-echo "========== KEYDIFF 6K Budget =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 6144 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_6k" \
     --eviction "keydiff"
 
 # ======= Sink 8K Budget =======

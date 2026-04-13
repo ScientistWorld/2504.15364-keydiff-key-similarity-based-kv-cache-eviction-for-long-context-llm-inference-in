@@ -6,7 +6,7 @@
 - **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. The engine now preserves retained-token chronological order, avoids re-feeding the last prompt token during generation, and preserves DynamicCache position bookkeeping after eviction.
 - **Sink eviction**: Implemented in `method/engine.py` as `sink_evict()`. Keeps first N sink tokens + recent tokens, mimicking StreamingLLM.
 - **No-eviction baseline**: `generate_no_eviction()` now uses the same block-wise inference path as KEYDIFF, but with eviction disabled, making the baseline comparison fairer.
-- **Runner**: `method/runner.py` now saves raw predictions plus LongBench answer metadata and scores them with the official LongBench metric implementations vendored into `eval/longbench_metrics.py`.
+- **Runner**: `method/runner.py` now saves raw predictions plus LongBench answer metadata and scores them with the official LongBench metric implementations vendored into `eval/longbench_metrics.py`. It now also uses official LongBench prompt templates, official per-task generation limits, model-context-length-aware truncation, and chat templating for instruct models.
 - **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency).
 - **Real LongBench data**: 34 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
 - **Evaluation**: `eval/update_scores.py` is now the single canonical scorer, and `python3.12 validate.py --compare` passes.
@@ -31,9 +31,15 @@
 
 **Core claim**: KEYDIFF 8K has ≤0.04% gap from Full KV (Llama3.2-3B).
 
-## Reproduced Results (Qwen2.5-1.5B-Instruct, stale pre-fix run)
+## Reproduced Results (Qwen2.5-1.5B-Instruct, invalidated pre-audit run)
 
-These numbers came from the previous run before the cache-order / cache-position fixes and before replacing the proxy scorer with the official LongBench metrics. They are useful only as a baseline for debugging, not as the final reproduction claim.
+These numbers came from a run that was later found to be protocol-invalid. They are useful only as a debugging baseline, not as evidence for the paper's claim.
+
+Audit findings that invalidate the old run:
+- All prompts were hard-capped at 8192 tokens, so the supposed full-KV baseline never evaluated contexts longer than 8K.
+- Prompts were not using the instruct-model chat template, which materially degraded generation quality.
+- Long inputs were truncated from the left instead of using LongBench's first-half/last-half truncation.
+- All tasks were capped at 64 generated tokens instead of using LongBench task-specific generation limits.
 
 **Previous job (10 ex/task, 64 new tokens, B=128, 7 tasks):**
 | Method | Budget | Average | Gap from Full |
@@ -63,7 +69,7 @@ KEYDIFF 8K ≥ Sink 8K on **6/7 tasks** ✓
 
 ## Core Claim Status
 
-Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not sufficient evidence for `core_claim` because they were produced before fixing the block-wise generation bug and before switching to the official LongBench metrics. A fresh GPU run is required.
+Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not sufficient evidence for `core_claim` because they were produced with an invalid evaluation protocol. A fresh GPU run is required after the prompt/truncation/generation-limit fixes.
 
 ## Remaining
 
@@ -89,6 +95,10 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 14. DynamicCache eviction previously reset `_seen_tokens` to the reduced cache length. It now preserves absolute seen-token count so RoPE positions remain monotonic after eviction.
 15. LongBench scoring previously used task-specific proxies. Replaced with the official benchmark metric implementations in `eval/longbench_metrics.py`.
 16. `scores.json` and `reference.json` now validate cleanly, with paper experiments separated from local proxy experiments.
+17. The runner previously hard-capped all prompts at 8K tokens. Fixed to use the model context window (32K for Qwen2.5-1.5B-Instruct) with official first-half/last-half truncation.
+18. The runner previously fed raw prompts directly to the instruct model. Fixed to use the tokenizer chat template with a user message and generation prompt.
+19. The runner previously used a global `max_new_tokens=64` cap for all tasks. Fixed to use official LongBench task-specific generation limits, with the CLI value acting only as an upper bound.
+20. The prompt builder previously used simplified hand-written prompts. Replaced with the official LongBench prompt templates for the local task set.
 
 ## Deviations from Paper
 

@@ -22,7 +22,7 @@ MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 DATA_DIR="/home/user/data/longbench_raw/data"
 TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
 MAX_EXAMPLES=10
-MAX_NEW_TOKENS=64
+MAX_NEW_TOKENS=512
 BLOCK_SIZE=128
 
 mkdir -p /home/user/logs /home/user/scoring
@@ -33,7 +33,7 @@ echo "=========================================="
 echo "Model: $MODEL"
 echo "Tasks: $TASKS"
 echo "Max examples per task: $MAX_EXAMPLES"
-echo "Max new tokens: $MAX_NEW_TOKENS"
+echo "Max new tokens cap: $MAX_NEW_TOKENS"
 echo "=========================================="
 
 # Full KV (no eviction) baseline

@@ -33,6 +33,124 @@ TASK_FILES = {
 }
 
 
+# Official LongBench prompt templates adapted from:
+# https://raw.githubusercontent.com/THUDM/LongBench/main/LongBench/config/dataset2prompt.json
+TASK_PROMPTS = {
+    "narrativeqa": (
+        "You are given a story, which can be either a novel or a movie script, "
+        "and a question. Answer the question as concisely as you can, using a "
+        "single phrase if possible. Do not provide any explanation.\n\n"
+        "Story: {context}\n\n"
+        "Now, answer the question based on the story as concisely as you can, "
+        "using a single phrase if possible. Do not provide any explanation.\n\n"
+        "Question: {input}\n\nAnswer:"
+    ),
+    "qasper": (
+        "You are given a scientific article and a question. Answer the question "
+        "as concisely as you can, using a single phrase or sentence if possible. "
+        "If the question cannot be answered based on the information in the "
+        "article, write \"unanswerable\". If the question is a yes/no question, "
+        "answer \"yes\", \"no\", or \"unanswerable\". Do not provide any explanation.\n\n"
+        "Article: {context}\n\n"
+        "Answer the question based on the above article as concisely as you can, "
+        "using a single phrase or sentence if possible. If the question cannot "
+        "be answered based on the information in the article, write "
+        "\"unanswerable\". If the question is a yes/no question, answer \"yes\", "
+        "\"no\", or \"unanswerable\". Do not provide any explanation.\n\n"
+        "Question: {input}\n\nAnswer:"
+    ),
+    "multifieldqa_en": (
+        "Read the following text and answer briefly.\n\n{context}\n\n"
+        "Now, answer the following question based on the above text, only give "
+        "me the answer and do not output any other words.\n\nQuestion: {input}\n"
+        "Answer:"
+    ),
+    "hotpotqa": (
+        "Answer the question based on the given passages. Only give me the answer "
+        "and do not output any other words.\n\nThe following are given passages.\n"
+        "{context}\n\nQuestion: {input}\nAnswer:"
+    ),
+    "2wikimqa": (
+        "Answer the question based on the given passages. Only give me the answer "
+        "and do not output any other words.\n\nThe following are given passages.\n"
+        "{context}\n\nQuestion: {input}\nAnswer:"
+    ),
+    "musique": (
+        "Answer the question based on the given passages. Only give me the answer "
+        "and do not output any other words.\n\nThe following are given passages.\n"
+        "{context}\n\nQuestion: {input}\nAnswer:"
+    ),
+    "gov_report": (
+        "You are given a report by a government agency. Write a one-page summary "
+        "of the report.\n\nReport:\n{context}\n\nSummary:"
+    ),
+    "qmsum": (
+        "You are given a meeting transcript and a query containing a question or "
+        "instruction. Answer the query in one or more sentences.\n\nTranscript:\n"
+        "{context}\n\nQuery: {input}\nAnswer:"
+    ),
+    "multi_news": (
+        "You are given several news passages. Write a one-page summary of all "
+        "news. \n\nNews:\n{context}\n\nSummary:"
+    ),
+    "trec": (
+        "Please determine the type of the question below. Here are some examples "
+        "of questions.\n\n{context}\n{input}"
+    ),
+    "triviaqa": (
+        "Answer the question based on the given passage. Only give me the answer "
+        "and do not output any other words.\n\nThe following are given passages.\n"
+        "{context}\n\nQuestion: {input}\nAnswer:"
+    ),
+    "samsum": (
+        "Summarize the following dialogue.\n\n{context}\n\nSummary:"
+    ),
+    "passage_count": (
+        "There are some paragraphs below sourced from Wikipedia. Some of them may "
+        "be duplicates. Please carefully read these paragraphs and determine how "
+        "many unique paragraphs there are after removing duplicates. In other "
+        "words, please determine the number of distinct paragraphs in the input. \n\n"
+        "{context}\n\nPlease enter the final number of distinct paragraphs after "
+        "removing duplicates. The answer should be a single number, not a "
+        "sentence.\n\nAnswer:"
+    ),
+    "passage_retrieval_en": (
+        "Here are 30 paragraphs from Wikipedia, along with an abstract. Please "
+        "determine which paragraph the abstract is from.\n\n{context}\n\n"
+        "{input}\n\nThe answer format must be like \"Paragraph 1\", \"Paragraph 2\", etc.\n\n"
+        "Answer:"
+    ),
+    "lcc": (
+        "Please complete the code given below. \n{context}"
+    ),
+    "repobench_py": (
+        "Please complete the code given below. \n{context}"
+    ),
+}
+
+
+# Official LongBench generation limits adapted from:
+# https://raw.githubusercontent.com/THUDM/LongBench/main/LongBench/config/dataset2maxlen.json
+TASK_MAX_NEW_TOKENS = {
+    "narrativeqa": 128,
+    "qasper": 128,
+    "multifieldqa_en": 64,
+    "hotpotqa": 32,
+    "2wikimqa": 32,
+    "musique": 32,
+    "gov_report": 512,
+    "qmsum": 512,
+    "multi_news": 512,
+    "trec": 64,
+    "triviaqa": 32,
+    "samsum": 128,
+    "passage_count": 32,
+    "passage_retrieval_en": 32,
+    "lcc": 64,
+    "repobench_py": 64,
+}
+
+
 def load_longbench_task(
     task_name: str,
     data_dir: str = "/home/user/data/longbench_raw/data",
@@ -76,17 +194,11 @@ def get_prompt_and_answer(example: Dict, task_name: str) -> Dict[str, Any]:
     # The 'input' field contains the question for most tasks
     question = example.get("input", example.get("question", ""))
 
-    # Build prompt based on task type
-    if task_name in ["gov_report", "qmsum", "multi_news"]:
-        prompt = f"Document: {context}\n\nSummarize:"
-    elif task_name in ["lcc", "repobench_py", "repobench-p"]:
-        prompt = f"Code: {context}\n\nComplete the code. Expected output:"
-    elif task_name == "passage_count":
-        prompt = f"Document: {context}\n\nHow many times is the target phrase mentioned? Count:"
-    elif task_name == "passage_retrieval_en":
-        prompt = f"Context: {context}\n\nQuestion: {question}\n\nWhich paragraph contains the answer? Paragraph:"
-    else:
+    prompt_template = TASK_PROMPTS.get(task_name)
+    if prompt_template is None:
         prompt = f"Context: {context}\n\nQuestion: {question}\n\nAnswer:"
+    else:
+        prompt = prompt_template.format(context=context, input=question)
 
     answers = example.get("answers", [])
     if isinstance(answers, list) and len(answers) > 0:
@@ -103,4 +215,5 @@ def get_prompt_and_answer(example: Dict, task_name: str) -> Dict[str, Any]:
         "all_classes": example.get("all_classes"),
         "dataset": example.get("dataset", task_name if task_name != "repobench_py" else "repobench-p"),
         "length": example.get("length", 0),
+        "max_new_tokens": TASK_MAX_NEW_TOKENS.get(task_name, 128),
     }
