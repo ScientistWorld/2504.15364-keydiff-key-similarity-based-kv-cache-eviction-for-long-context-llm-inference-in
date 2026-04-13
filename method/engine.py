@@ -9,7 +9,8 @@ This module provides an inference engine that:
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from typing import Tuple, List
+from transformers.cache_utils import DynamicCache
+from typing import Tuple, List, Union
 from keydiff import keydiff_evict
 
 
@@ -21,7 +22,7 @@ def sink_evict(
 ) -> Tuple[torch.Tensor, torch.Tensor]:
     """
     Apply Sink eviction: keep first sink_tokens + recent tokens up to budget.
-    Mimics StreamingLLM/Sink attention eviction policy.
+    Mimics StreamingLLM/Sink eviction policy.
 
     Args:
         keys: [num_kv_heads, num_cached, head_dim]
@@ -37,23 +38,15 @@ def sink_evict(
     if num_cached <= budget:
         return keys, values
 
-    # How many sink tokens to keep (at most budget)
     sink_len = min(sink_tokens, budget)
-    # How many recent tokens we can afford after reserving sink tokens
     available_for_recent = budget - sink_len
-    # Recent tokens available
     recent_available = num_cached - sink_len
     recent_len = min(available_for_recent, recent_available)
 
-    # Build kept indices: first sink_len tokens + last recent_len tokens
     all_indices_list = []
-
-    # Sink tokens: [0, 1, ..., sink_len-1]
     if sink_len > 0:
         sink_indices = torch.arange(0, sink_len, device=keys.device, dtype=torch.long)
         all_indices_list.append(sink_indices)
-
-    # Recent tokens: last recent_len tokens
     if recent_len > 0:
         recent_start = num_cached - recent_len
         recent_indices = torch.arange(recent_start, num_cached, device=keys.device, dtype=torch.long)
@@ -62,9 +55,7 @@ def sink_evict(
     kept_indices = torch.cat(all_indices_list) if all_indices_list else torch.tensor([], device=keys.device, dtype=torch.long)
     kept_indices = torch.unique(kept_indices, sorted=True)
 
-    # Ensure we have exactly budget tokens (pad from original if needed - shouldn't happen)
     if kept_indices.shape[0] < budget and kept_indices.shape[0] < num_cached:
-        # Try to add more tokens from the middle
         middle_start = sink_len
         middle_end = num_cached - recent_len
         middle_count = middle_end - middle_start
@@ -106,17 +97,6 @@ class KEYDIFFEngine:
         eviction: str = "keydiff",
         sink_tokens: int = 4,
     ):
-        """
-        Args:
-            model_name: HuggingFace model name or path
-            budget: maximum KV cache size (in tokens)
-            block_size: number of tokens to process per block during prefilling
-            device: device to run on
-            torch_dtype: data type for model weights
-            recent_window_pct: percentage of budget to reserve for recent tokens (0.0 = no sliding window)
-            eviction: 'keydiff' or 'sink' eviction policy
-            sink_tokens: number of first tokens to keep for sink eviction
-        """
         self.model_name = model_name
         self.budget = budget
         self.block_size = block_size
@@ -147,46 +127,64 @@ class KEYDIFFEngine:
 
         print(f"Model loaded. num_heads={self.num_heads}, num_kv_heads={self.num_kv_heads}, head_dim={self.head_dim}")
 
+    def _evict_layer(
+        self,
+        k: torch.Tensor,
+        v: torch.Tensor,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Apply eviction to a single layer's KV pair."""
+        seq_len = k.shape[2]
+        if seq_len <= self.budget:
+            return k, v
+
+        if self.eviction == "sink":
+            ev_k, ev_v = sink_evict(
+                k.squeeze(0), v.squeeze(0),
+                self.budget, self.sink_tokens,
+            )
+        else:
+            ev_k, ev_v = keydiff_evict(
+                k.squeeze(0), v.squeeze(0),
+                self.budget, self.recent_window,
+            )
+        return ev_k.unsqueeze(0), ev_v.unsqueeze(0)
+
     def _apply_eviction(
         self,
-        past_key_values: Tuple[Tuple[torch.Tensor, torch.Tensor], ...],
-    ) -> Tuple[Tuple[torch.Tensor, torch.Tensor], ...]:
+        past_key_values: Union[DynamicCache, Tuple],
+    ) -> Union[DynamicCache, Tuple]:
         """
-        Apply eviction to the KV cache across all layers.
+        Apply eviction to the KV cache.
+
+        Supports both DynamicCache (transformers >= 4.78) and legacy tuple format.
+        The returned type matches the input type.
 
         Args:
-            past_key_values: tuple of (k_layer, v_layer) tuples,
-                each of shape [B, num_kv_heads, seq_len, head_dim]
+            past_key_values: either DynamicCache or tuple of (k_layer, v_layer) tuples
 
         Returns:
-            Evicted KV cache with at most self.budget tokens per layer.
+            Evicted KV cache of the same type as input.
         """
-        evicted_kv = []
-        for (k, v) in past_key_values:
-            seq_len = k.shape[2]
-            if seq_len <= self.budget:
-                evicted_kv.append((k, v))
-                continue
+        is_dynamic_cache = isinstance(past_key_values, DynamicCache)
 
-            if self.eviction == "sink":
-                ev_k, ev_v = sink_evict(
-                    k.squeeze(0),
-                    v.squeeze(0),
-                    self.budget,
-                    self.sink_tokens,
-                )
-            else:
-                # KEYDIFF
-                ev_k, ev_v = keydiff_evict(
-                    k.squeeze(0),
-                    v.squeeze(0),
-                    self.budget,
-                    self.recent_window,
-                )
-
-            evicted_kv.append((ev_k.unsqueeze(0), ev_v.unsqueeze(0)))
-
-        return tuple(evicted_kv)
+        if is_dynamic_cache:
+            # DynamicCache: access internal key_cache/value_cache lists
+            new_cache = DynamicCache()
+            for layer_idx in range(len(past_key_values.key_cache)):
+                k = past_key_values.key_cache[layer_idx]
+                v = past_key_values.value_cache[layer_idx]
+                ev_k, ev_v = self._evict_layer(k, v)
+                new_cache.key_cache.append(ev_k)
+                new_cache.value_cache.append(ev_v)
+                new_cache._seen_tokens = max(new_cache._seen_tokens, ev_k.shape[2])
+            return new_cache
+        else:
+            # Legacy tuple format
+            evicted_kv = []
+            for (k, v) in past_key_values:
+                ev_k, ev_v = self._evict_layer(k, v)
+                evicted_kv.append((ev_k, ev_v))
+            return tuple(evicted_kv)
 
     @torch.no_grad()
     def generate_blockwise(
@@ -194,20 +192,18 @@ class KEYDIFFEngine:
         input_ids: torch.Tensor,
         max_new_tokens: int = 100,
         temperature: float = 0.0,
-        top_p: float = 1.0,
     ) -> List[int]:
         """
         Generate with KEYDIFF block-wise processing.
 
-        During prefilling, processes input in blocks and applies KEYDIFF eviction
-        after each block. During generation, processes one token at a time with
-        eviction applied after each token.
+        1. Process input in blocks of size block_size
+        2. After each block, apply KEYDIFF eviction
+        3. Generate tokens one at a time with KEYDIFF eviction after each
 
         Args:
             input_ids: [1, prompt_len] input token IDs
             max_new_tokens: maximum number of tokens to generate
             temperature: sampling temperature (0 = greedy)
-            top_p: nucleus sampling parameter
 
         Returns:
             List of generated token IDs (excluding original prompt)
@@ -228,50 +224,38 @@ class KEYDIFFEngine:
                 past_key_values=past_key_values,
                 use_cache=True,
             )
-
             past_key_values = outputs.past_key_values
 
-            # Apply eviction after each block
             if past_key_values[0][0].shape[2] > self.budget:
                 past_key_values = self._apply_eviction(past_key_values)
 
         # ===== Token generation =====
-        # After prefilling, KV cache has some tokens. Generation token position
-        # starts at prompt_len. Each new token is a single forward pass.
-        # The model's attention mask + RoPE handles the position correctly
-        # because we're using use_cache=True (standard HuggingFace KV cache management).
-        # When we pass the single new token, the model uses the cached KV states
-        # and adds new KVs for this token. Eviction ensures cache stays within budget.
-
-        kv_len = past_key_values[0][0].shape[2]  # Current KV cache length
+        # After prefilling, past_key_values is a DynamicCache (transformers >= 4.78).
+        # Each generation step: pass single new token, get updated DynamicCache back.
+        # After each step, evict if over budget. The DynamicCache handles all
+        # position tracking internally via the model's attention implementation.
         generated_ids = []
 
         for _ in range(max_new_tokens):
-            # Single new token forward pass
             outputs = self.model(
-                input_ids=all_input_ids[:, -1:],  # Single token
+                input_ids=all_input_ids[:, -1:],  # Single new token
                 past_key_values=past_key_values,
                 use_cache=True,
             )
-
             past_key_values = outputs.past_key_values
             logits = outputs.logits[:, -1, :]
 
-            # Apply eviction after each generated token
             if past_key_values[0][0].shape[2] > self.budget:
                 past_key_values = self._apply_eviction(past_key_values)
 
-            # Greedy sampling
             next_token = torch.argmax(logits, dim=-1).item()
             generated_ids.append(next_token)
 
-            # Append to running sequence
             all_input_ids = torch.cat(
                 [all_input_ids, torch.tensor([[next_token]], device=all_input_ids.device)],
                 dim=1
             )
 
-            # Stop on EOS
             if next_token == self.tokenizer.eos_token_id:
                 break
 
@@ -284,9 +268,7 @@ class KEYDIFFEngine:
         max_new_tokens: int = 100,
         temperature: float = 0.0,
     ) -> List[int]:
-        """
-        Generate WITHOUT eviction (full KV cache) — used as baseline.
-        """
+        """Generate WITHOUT eviction (full KV cache) — used as baseline."""
         self.model.eval()
 
         outputs = self.model.generate(
@@ -299,7 +281,6 @@ class KEYDIFFEngine:
         )
 
         generated = outputs[0].tolist()
-        # Remove prompt tokens
         prompt_len = input_ids.shape[1]
         return generated[prompt_len:]
 
