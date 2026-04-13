@@ -105,13 +105,15 @@ def main():
         }
     }
 
-    scores["experiments"]["longbench_keydiff_6k_vs_baselines"] = {
+    keydiff_6k_exp = {
         "results": {
             "full_kv_qwen25_1.5b": {"average": full_avg},
             "keydiff_6k_qwen25_1.5b": {"average": keydiff_6k_avg},
-            "sink_6k_qwen25_1.5b": {"average": sink_6k_avg},
         }
     }
+    if sink_6k_avg > 0:
+        keydiff_6k_exp["results"]["sink_6k_qwen25_1.5b"] = {"average": sink_6k_avg}
+    scores["experiments"]["longbench_keydiff_6k_vs_baselines"] = keydiff_6k_exp
 
     scores["experiments"]["keydiff_vs_sink"] = {
         "results": {
