@@ -7,9 +7,9 @@
 # at runtime — it is NOT baked into the container.
 #
 # Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
-# but we install Python 3.12. Python packages (torch, transformers, numpy, etc.)
-# are pre-installed in the workspace at /home/user/lib/python3.12/site-packages/
-# on GPFS and bind-mounted into the container at runtime.
+# but we install Python 3.12. Python packages (torch, transformers, sympy, numpy)
+# are pre-installed in the workspace overlay at /home/user/lib/python3.12/site-packages/
+# and bind-mounted into the container at runtime.
 
 Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
@@ -18,30 +18,16 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     # Non-interactive apt
     export DEBIAN_FRONTEND=noninteractive
     printf 'Acquire::AllowInsecureRepositories "true";\nAPT::Get::AllowUnauthenticated "true";\n' > /etc/apt/apt.conf.d/99allow-unauth
-    printf 'unauthenticated [all]\n' > /etc/apt/sources.list.d/deadsnakes-allow.conf
+    printf 'unauthenticated [all]\n' > /sources.list.d/deadsnakes-allow.conf
 
     apt-get update && apt-get install -y --no-install-recommends \
-        software-properties-common && \
+        software-properties-common curl wget && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
     apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev curl wget && \
+        python3.12 python3.12-dev && \
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
-
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Setup script — runs at job startup inside the container.
-    #
-    # All Python packages (torch, transformers, sympy, etc.) are pre-installed
-    # in /home/user/lib/python3.12/site-packages/ on the overlay and bind-mounted.
-    # PYTHONPATH is set in run.sh and container.def %environment.
-    
-    set -e
-    
-    echo "Setup complete (packages in overlay)."
 
 %environment
     export HOME=/home/user
@@ -52,3 +38,4 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     export HF_HOME=/dev/shm/hf_home
     export CUDA_HOME=/usr/local/cuda
     export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH}"
+    export CUDA_MODULE_LOADING=LAZY

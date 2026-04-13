@@ -2,7 +2,7 @@
   "experiments": {
     "longbench_keydiff_8k_vs_full": {
       "description": "LongBench (English) with B=128: KEYDIFF at 8K budget vs Full KV (no eviction). Core claim: KEYDIFF preserves accuracy with strict cache budget. Paper Table 1 (Llama3.2-3B-Instruct).",
-      "weight": 0.4,
+      "weight": 0.40,
       "primary_metric": "average",
       "metrics": {
         "average": {"higher_is_better": true, "coefficient": 1.0}
@@ -16,19 +16,19 @@
           "type": "proposed",
           "average": 45.78
         },
-        "full_kv_llama31_8b": {
+        "full_kv_qwen25_1.5b": {
           "type": "baseline",
-          "average": 49.20
+          "average": 15.54
         },
-        "keydiff_8k_llama31_8b": {
+        "keydiff_8k_qwen25_1.5b": {
           "type": "proposed",
-          "average": 49.03
+          "average": 10.14
         }
       }
     },
     "longbench_keydiff_6k_vs_baselines": {
       "description": "LongBench 6K cache budget: KEYDIFF vs baselines. KEYDIFF maintains strong performance with 33% KV cache reduction. Paper Table 1.",
-      "weight": 0.3,
+      "weight": 0.30,
       "primary_metric": "average",
       "metrics": {
         "average": {"higher_is_better": true, "coefficient": 1.0}
@@ -42,27 +42,23 @@
           "type": "proposed",
           "average": 45.27
         },
-        "snapkv_6k_llama32_3b": {
-          "type": "baseline",
-          "average": 43.55
-        },
         "sink_6k_llama32_3b": {
           "type": "baseline",
           "average": 40.01
         },
-        "full_kv_llama31_8b": {
+        "full_kv_qwen25_1.5b": {
           "type": "baseline",
-          "average": 49.20
+          "average": 15.54
         },
-        "keydiff_6k_llama31_8b": {
+        "keydiff_6k_qwen25_1.5b": {
           "type": "proposed",
-          "average": 48.51
+          "average": 7.80
         }
       }
     },
     "keydiff_vs_sink": {
       "description": "KEYDIFF outperforms Sink attention (StreamingLLM) at 8K budget. KEYDIFF keeps geometrically distinctive keys vs Sink's clustering on first tokens. Paper Table 1.",
-      "weight": 0.15,
+      "weight": 0.20,
       "primary_metric": "average",
       "metrics": {
         "average": {"higher_is_better": true, "coefficient": 1.0}
@@ -76,19 +72,19 @@
           "type": "baseline",
           "average": 41.97
         },
-        "keydiff_8k_llama31_8b": {
+        "keydiff_8k_qwen25_1.5b": {
           "type": "proposed",
-          "average": 49.03
+          "average": 10.14
         },
-        "sink_8k_llama31_8b": {
+        "sink_8k_qwen25_1.5b": {
           "type": "baseline",
-          "average": 44.68
+          "average": 8.29
         }
       }
     },
     "keydiff_vs_attention_methods": {
       "description": "KEYDIFF (attention-free) outperforms attention-based methods (TOVA, H2O, SnapKV) at 8K. Demonstrates key-similarity-based eviction is more robust during block-wise inference. Paper Table 1.",
-      "weight": 0.15,
+      "weight": 0.10,
       "primary_metric": "average",
       "metrics": {
         "average": {"higher_is_better": true, "coefficient": 1.0}

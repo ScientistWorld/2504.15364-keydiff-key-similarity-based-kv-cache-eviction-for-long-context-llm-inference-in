@@ -6,26 +6,34 @@
 #
 # Deviation from paper: Uses Qwen2.5-1.5B-Instruct instead of Llama3.2-3B-Instruct.
 # The core claim (KEYDIFF near full KV) should hold for any GQA model.
+#
+# Usage: bash scripts/reproduce.sh
 
 set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:/home/user/.local/lib/python3.12/site-packages:$PYTHONPATH"
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
+export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 DATA_DIR="/home/user/data/longbench_raw/data"
-TASKS="narrativeqa,hotpotqa,gov_report,trec,passage_retrieval_en"
+TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
 MAX_EXAMPLES=10
-MAX_NEW_TOKENS=128
+MAX_NEW_TOKENS=64
 BLOCK_SIZE=128
 
 mkdir -p /home/user/logs /home/user/scoring
 
 echo "=========================================="
 echo "KEYDIFF Reproduction - End to End"
+echo "=========================================="
+echo "Model: $MODEL"
+echo "Tasks: $TASKS"
+echo "Max examples per task: $MAX_EXAMPLES"
+echo "Max new tokens: $MAX_NEW_TOKENS"
 echo "=========================================="
 
 # Full KV (no eviction) baseline
@@ -41,7 +49,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "full" \
     --eviction "keydiff" \
-    --no_eviction
+    --large_budget
 
 # KEYDIFF 8K budget
 echo ""
@@ -98,3 +106,7 @@ echo "=========================================="
 echo ""
 echo "Results:"
 cat /home/user/scoring/scores.json
+
+echo ""
+echo "Run: python3.12 validate.py --compare"
+echo "to compare against paper reference numbers."

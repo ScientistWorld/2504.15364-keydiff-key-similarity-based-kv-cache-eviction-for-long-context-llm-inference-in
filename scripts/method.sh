@@ -2,22 +2,28 @@
 # Run KEYDIFF evaluation on LongBench.
 #
 # Usage:
-#   bash scripts/method.sh                    # default: 8K budget, all tasks
+#   bash scripts/method.sh                    # default: 8K budget, 7 tasks
 #   bash scripts/method.sh --budget 6144     # 6K budget
-#   bash scripts/method.sh --max_examples 5  # quick test
+#   bash scripts/method.sh --max_examples 10 # run 10 examples per task
 
 set -e
 
 cd /home/user
 
-# Default parameters
+export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
+export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
+export CUDA_MODULE_LOADING=LAZY
+
 MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 BUDGET="${BUDGET:-8192}"
 BLOCK_SIZE="${BLOCK_SIZE:-128}"
-MAX_EXAMPLES="${MAX_EXAMPLES:-}"
-RECENT_WINDOW_PCT="${RECENT_WINDOW_PCT:-0.0}"
+MAX_EXAMPLES="${MAX_EXAMPLES:-5}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-64}"
+TASKS="${TASKS:-narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa}"
+DATA_DIR="/home/user/data/longbench_raw/data"
 
-mkdir -p /home/user/logs
+mkdir -p /home/user/logs /home/user/scoring
 
 echo "=========================================="
 echo "KEYDIFF Evaluation on LongBench"
@@ -25,27 +31,27 @@ echo "=========================================="
 echo "Model: $MODEL"
 echo "Budget: $BUDGET"
 echo "Block size: $BLOCK_SIZE"
-echo "Max examples: ${MAX_EXAMPLES:-all}"
-echo "Recent window: ${RECENT_WINDOW_PCT}"
+echo "Max examples per task: $MAX_EXAMPLES"
+echo "Max new tokens: $MAX_NEW_TOKENS"
+echo "Tasks: $TASKS"
 echo "=========================================="
 
-# Build command
-PYTHON_CMD="python3.12 -m method.runner"
-PYTHON_CMD="$PYTHON_CMD --model $MODEL"
-PYTHON_CMD="$PYTHON_CMD --budget $BUDGET"
-PYTHON_CMD="$PYTHON_CMD --block_size $BLOCK_SIZE"
-
-if [ -n "$MAX_EXAMPLES" ]; then
-    PYTHON_CMD="$PYTHON_CMD --max_examples $MAX_EXAMPLES"
+OUTPUT_PREFIX="keydiff"
+if [ "$BUDGET" = "6144" ]; then
+    OUTPUT_PREFIX="keydiff_6k"
 fi
 
-if [ "$RECENT_WINDOW_PCT" != "0.0" ]; then
-    PYTHON_CMD="$PYTHON_CMD --recent_window_pct $RECENT_WINDOW_PCT"
-fi
-
-echo "Running: $PYTHON_CMD"
-eval $PYTHON_CMD
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget "$BUDGET" \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples "$MAX_EXAMPLES" \
+    --max_new_tokens "$MAX_NEW_TOKENS" \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "$OUTPUT_PREFIX" \
+    --eviction "keydiff"
 
 echo ""
 echo "Calling evaluate.sh..."
-bash scripts/evaluate.sh
+bash /home/user/scripts/evaluate.sh

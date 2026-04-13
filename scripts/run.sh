@@ -1,35 +1,31 @@
 #!/bin/bash
-# GPU evaluation: KEYDIFF core claim verification on LongBench.
+# GPU evaluation: KEYDIFF comprehensive final run.
 #
-# ROOT CAUSE FIX: transformers >= 4.78 returns DynamicCache, not legacy tuple.
-# _apply_eviction now handles both types correctly.
+# Evaluates 4 methods on 7 LongBench tasks with 10 ex/task, 64 new tokens.
+# Uses Qwen2.5-1.5B-Instruct, B=128.
 #
-# Core claim: KEYDIFF at 8K budget achieves within 0.04% of Full KV baseline.
+# Core claim: KEYDIFF 8K achieves near Full KV performance.
 # Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
-#
-# Setting: Qwen2.5-1.5B-Instruct, B=128, 128 new tokens
-# Tasks: 7 LongBench tasks, 10 examples each (robust evaluation)
 
 set -e
 
 cd /home/user
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
-MAX_EXAMPLES=5
+MAX_EXAMPLES=10
 MAX_NEW_TOKENS=64
 DATA_DIR="/home/user/data/longbench_raw/data"
-
-# 7 LongBench tasks (QA, summarization, dialogue — diverse coverage)
 TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
 
 mkdir -p /home/user/logs /home/user/scoring
 
 echo "=========================================="
-echo "KEYDIFF Core Claim Evaluation"
+echo "KEYDIFF Comprehensive Evaluation"
 echo "=========================================="
 echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
@@ -44,9 +40,9 @@ if [ ! -d "$DATA_DIR" ]; then
     exit 1
 fi
 
-# ======= Full KV (32K budget = no eviction for our 8K inputs) =======
+# ======= Full KV (no eviction) =======
 echo ""
-echo "========== Full KV (budget=32K) =========="
+echo "========== Full KV (no eviction) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
@@ -57,7 +53,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "full" \
     --eviction "keydiff" \
-    --large_budget \
+    --no_eviction \
     2>&1
 
 # ======= KEYDIFF 8K Budget =======
