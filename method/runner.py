@@ -15,8 +15,10 @@ from typing import Dict, List, Any, Optional
 # Add data to path for longbench_loader
 sys.path.insert(0, "/home/user/data")
 sys.path.insert(0, "/home/user/method")
+sys.path.insert(0, "/home/user/eval")
 from longbench_loader import load_longbench_task, get_prompt_and_answer, TASK_FILES
 from engine import KEYDIFFEngine
+from longbench_metrics import score_prediction
 
 
 # Task-specific configurations
@@ -39,63 +41,6 @@ TASK_CONFIG = {
     "lcc": {"metric": "rouge", "max_input": 8192},
     "repobench_py": {"metric": "rouge", "max_input": 8192},
 }
-
-
-def postprocess_qa(prediction: str) -> str:
-    prediction = prediction.strip()
-    if "Final Answer:" in prediction:
-        prediction = prediction.split("Final Answer:")[-1].strip()
-    for x in [".", ",", "!", "?", ")", "]", "}"]:
-        if prediction.endswith(x):
-            prediction = prediction[:-1].strip()
-    return prediction
-
-
-def compute_metric(prediction: str, answer: Any, metric: str) -> float:
-    if metric == "rouge":
-        pred_words = set(prediction.lower().split())
-        if isinstance(answer, list):
-            ans_text = " ".join(answer)
-        else:
-            ans_text = str(answer)
-        ans_words = set(ans_text.lower().split())
-        if not ans_words:
-            return 0.0
-        return len(pred_words & ans_words) / len(ans_words)
-    elif metric == "f1":
-        pred_tokens = prediction.lower().split()
-        if isinstance(answer, list):
-            ans_tokens = " ".join(answer).lower().split()
-        else:
-            ans_tokens = str(answer).lower().split()
-        if not ans_tokens:
-            return 0.0
-        common = set(pred_tokens) & set(ans_tokens)
-        if not common:
-            return 0.0
-        precision = len(common) / len(pred_tokens) if pred_tokens else 0
-        recall = len(common) / len(ans_tokens)
-        if precision + recall == 0:
-            return 0.0
-        return 2 * precision * recall / (precision + recall)
-    elif metric == "acc":
-        pred = prediction.strip().lower()
-        if isinstance(answer, list):
-            answer = answer[0] if answer else ""
-        ans = str(answer).strip().lower()
-        return 1.0 if pred == ans else 0.0
-    elif metric == "count":
-        import re
-        numbers = re.findall(r"\d+", prediction)
-        if numbers:
-            pred_num = int(numbers[0])
-            if isinstance(answer, list):
-                ans_num = int(answer[0])
-            else:
-                ans_num = int(answer)
-            return 1.0 if pred_num == ans_num else 0.0
-        return 0.0
-    return 0.0
 
 
 def run_task(
@@ -158,20 +103,24 @@ def run_task(
             gc.collect()
             torch.cuda.empty_cache()
 
-        # Postprocess
-        if config["metric"] in ["f1", "acc"]:
-            prediction = postprocess_qa(prediction)
-
-        # Compute score
-        score = compute_metric(prediction, info["answer"], config["metric"])
+        score = score_prediction(
+            info["dataset"],
+            prediction,
+            info["answers"],
+            all_classes=info["all_classes"],
+        )
 
         results.append({
             "task": task_name,
+            "dataset": info["dataset"],
             "example_id": i,
             "prompt_length": input_ids.shape[1],
             "prediction": prediction,
-            "answer": info["answer"] if isinstance(info["answer"], str) else str(info["answer"]),
+            "answers": info["answers"],
+            "all_classes": info["all_classes"],
             "score": score,
+            "cache_budget": engine.budget,
+            "block_size": engine.block_size,
         })
 
         if verbose and i < 2:

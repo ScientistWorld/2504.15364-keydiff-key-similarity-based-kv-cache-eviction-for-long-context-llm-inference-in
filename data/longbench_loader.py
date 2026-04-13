@@ -88,7 +88,6 @@ def get_prompt_and_answer(example: Dict, task_name: str) -> Dict[str, Any]:
     else:
         prompt = f"Context: {context}\n\nQuestion: {question}\n\nAnswer:"
 
-    # Get answer - LongBench uses 'answers' (list) not 'answer'
     answers = example.get("answers", [])
     if isinstance(answers, list) and len(answers) > 0:
         answer = answers[0]
@@ -100,5 +99,8 @@ def get_prompt_and_answer(example: Dict, task_name: str) -> Dict[str, Any]:
         "context": context,
         "question": question,
         "answer": answer,
+        "answers": answers if isinstance(answers, list) else [str(answers)],
+        "all_classes": example.get("all_classes"),
+        "dataset": example.get("dataset", task_name if task_name != "repobench_py" else "repobench-p"),
         "length": example.get("length", 0),
     }

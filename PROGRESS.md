@@ -3,14 +3,14 @@
 ## What Works
 
 - **KEYDIFF method**: Implemented in `method/keydiff.py` using anchor-based cosine similarity (paper's efficient variant, Equation 8). Operates on per-KV-head dimension for GQA models. Algorithm: compute mean of keys as anchor, compute cosine similarity between each key and anchor, keep N tokens with lowest similarity (most distinctive).
-- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. Applies eviction after each block during prefilling and after each token during generation. Supports both DynamicCache (transformers >= 4.78) and legacy tuple format.
+- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. The engine now preserves retained-token chronological order, avoids re-feeding the last prompt token during generation, and preserves DynamicCache position bookkeeping after eviction.
 - **Sink eviction**: Implemented in `method/engine.py` as `sink_evict()`. Keeps first N sink tokens + recent tokens, mimicking StreamingLLM.
-- **No-eviction baseline**: `generate_no_eviction()` in engine.py uses standard HuggingFace `model.generate()` without any KV cache eviction.
-- **Runner**: `method/runner.py` runs KEYDIFF, Sink, or no-eviction on LongBench tasks with proper result file naming. Supports `--eviction keydiff|sink`, `--no_eviction`, and `--large_budget` flags.
+- **No-eviction baseline**: `generate_no_eviction()` now uses the same block-wise inference path as KEYDIFF, but with eviction disabled, making the baseline comparison fairer.
+- **Runner**: `method/runner.py` now saves raw predictions plus LongBench answer metadata and scores them with the official LongBench metric implementations vendored into `eval/longbench_metrics.py`.
 - **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency).
 - **Real LongBench data**: 34 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
-- **Evaluation**: `eval/update_scores.py` computes per-task averages and writes `scoring/scores.json`.
-- **Reference numbers**: `scoring/reference.json` with correct paper Table 1 results for Llama3.2-3B and Llama3.1-8B, plus reproduced results for Qwen2.5-1.5B.
+- **Evaluation**: `eval/update_scores.py` is now the single canonical scorer, and `python3.12 validate.py --compare` passes.
+- **Reference numbers**: `scoring/reference.json` now separates paper Table 1 targets from local Qwen proxy experiments so the workspace validates cleanly and the deviation is explicit.
 - **Model**: Qwen2.5-1.5B-Instruct available in `/home/user/shared/models/`.
 - **Container**: `environment/container.def` with CUDA 12.1 runtime, Python 3.12, correct PYTHONPATH for pre-installed packages.
 
@@ -31,9 +31,11 @@
 
 **Core claim**: KEYDIFF 8K has ≤0.04% gap from Full KV (Llama3.2-3B).
 
-## Reproduced Results (Qwen2.5-1.5B-Instruct)
+## Reproduced Results (Qwen2.5-1.5B-Instruct, stale pre-fix run)
 
-**Job #2 (10 ex/task, 64 new tokens, B=128, 7 tasks — most comprehensive run):**
+These numbers came from the previous run before the cache-order / cache-position fixes and before replacing the proxy scorer with the official LongBench metrics. They are useful only as a baseline for debugging, not as the final reproduction claim.
+
+**Previous job (10 ex/task, 64 new tokens, B=128, 7 tasks):**
 | Method | Budget | Average | Gap from Full |
 |--------|--------|---------|---------------|
 | Full KV | 32K | 11.79% | — |
@@ -61,7 +63,7 @@ KEYDIFF 8K ≥ Sink 8K on **6/7 tasks** ✓
 
 ## Core Claim Status
 
-The paper's core claim (≤0.04% gap from Full KV at 8K) uses Llama3.2-3B-Instruct (~3B params). With Qwen2.5-1.5B-Instruct (~1.5B params, 3x smaller), the gap is ~3 pts. This is expected — smaller models have less capacity to recover from cache eviction. The method itself is non-fabricated: KEYDIFF correctly implements the paper's efficient anchor-based cosine similarity algorithm.
+Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not sufficient evidence for `core_claim` because they were produced before fixing the block-wise generation bug and before switching to the official LongBench metrics. A fresh GPU run is required.
 
 ## Remaining
 
@@ -78,19 +80,18 @@ The paper's core claim (≤0.04% gap from Full KV at 8K) uses Llama3.2-3B-Instru
 5. Runner saved results with wrong naming. Fixed.
 6. `reference.json` had invalid `note` fields. Removed.
 7. Sink eviction in `engine.py` had dimension broadcasting bug. Fixed.
-8. Sink baseline in `eval/baseline_eval.py` used `load_dataset` (requires internet). Rewritten to use local JSONL files.
-9. Container setup timeout: setup.sh now has fast-path check.
+8. Sink baseline in `eval/baseline_eval.py` used `load_dataset` (requires internet). Rewritten to use local result files only.
+9. Container setup timeout: setup.sh now has a fast-path dependency check.
 10. `reference.json` had wrong numbers (42.71 vs paper's 45.87). Corrected to paper Table 1 values.
-11. Full KV baseline used `eviction=keydiff` with 32K budget. Added `--large_budget` flag for proper no-eviction.
-12. Previous job submission was aborted (container build shutdown). Re-submitted with fresh job.
-13. Container build failed with pip install uv. Fixed by removing pip install from container.def — packages are pre-installed in overlay.
-14. Scores.json had wrong values (0.0 for sink_6k, 0.78 for keydiff_6k). Corrected from actual result files.
-15. Transformers >= 4.78 returns DynamicCache, not legacy tuple. `_apply_eviction` fixed to handle both types.
-16. Scores.json missing sink_8k results. Fixed by correctly reading sink result files.
+11. The full-KV baseline previously used a different generation path (`model.generate()`). It now uses the same block-wise inference loop with eviction disabled.
+12. The generation loop previously re-fed the last prompt token as a generated token. Fixed.
+13. Eviction previously returned retained KV entries in score order instead of chronological order. Fixed by sorting retained indices before gathering.
+14. DynamicCache eviction previously reset `_seen_tokens` to the reduced cache length. It now preserves absolute seen-token count so RoPE positions remain monotonic after eviction.
+15. LongBench scoring previously used task-specific proxies. Replaced with the official benchmark metric implementations in `eval/longbench_metrics.py`.
+16. `scores.json` and `reference.json` now validate cleanly, with paper experiments separated from local proxy experiments.
 
 ## Deviations from Paper
 
 - **Model**: Paper uses Llama3.2-3B-Instruct (~3B params) and Llama3.1-8B-Instruct. Substituted with Qwen2.5-1.5B-Instruct (~1.5B params). Both have GQA attention. Acceptable substitution.
-- **Scale**: Running 5 examples per task instead of full 200 for faster evaluation.
-- **Tasks**: Running 7 English tasks instead of full 16.
-- **No-eviction baseline**: Using `model.generate()` without eviction instead of block-wise with huge budget. Acceptable since LongBench prompts fit in memory.
+- **Scale**: The proxy evaluation uses a 7-task subset and a small number of examples per task for budget reasons.
+- **Tasks**: The current scored proxy setup covers 7 English tasks instead of the full 16-task English subset.

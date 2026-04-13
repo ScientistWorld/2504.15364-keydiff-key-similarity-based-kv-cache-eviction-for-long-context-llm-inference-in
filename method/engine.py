@@ -66,6 +66,7 @@ def sink_evict(
             kept_indices = torch.unique(kept_indices, sorted=True)
 
     kept_indices = kept_indices[:budget]
+    kept_indices, _ = torch.sort(kept_indices)
 
     kept_keys = torch.gather(
         keys, 1,
@@ -149,6 +150,19 @@ class KEYDIFFEngine:
             )
         return ev_k.unsqueeze(0), ev_v.unsqueeze(0)
 
+    def _cache_seq_len(
+        self,
+        past_key_values: Union[DynamicCache, Tuple, None],
+    ) -> int:
+        """Return current cached sequence length."""
+        if past_key_values is None:
+            return 0
+        if isinstance(past_key_values, DynamicCache):
+            if not past_key_values.key_cache:
+                return 0
+            return past_key_values.key_cache[0].shape[2]
+        return past_key_values[0][0].shape[2]
+
     def _apply_eviction(
         self,
         past_key_values: Union[DynamicCache, Tuple],
@@ -170,13 +184,15 @@ class KEYDIFFEngine:
         if is_dynamic_cache:
             # DynamicCache: access internal key_cache/value_cache lists
             new_cache = DynamicCache()
+            seen_tokens = getattr(past_key_values, "_seen_tokens", 0)
             for layer_idx in range(len(past_key_values.key_cache)):
                 k = past_key_values.key_cache[layer_idx]
                 v = past_key_values.value_cache[layer_idx]
                 ev_k, ev_v = self._evict_layer(k, v)
                 new_cache.key_cache.append(ev_k)
                 new_cache.value_cache.append(ev_v)
-                new_cache._seen_tokens = max(new_cache._seen_tokens, ev_k.shape[2])
+            # Keep absolute position tracking monotonic even when cached tokens are evicted.
+            new_cache._seen_tokens = seen_tokens
             return new_cache
         else:
             # Legacy tuple format
@@ -192,6 +208,7 @@ class KEYDIFFEngine:
         input_ids: torch.Tensor,
         max_new_tokens: int = 100,
         temperature: float = 0.0,
+        eviction_enabled: bool = True,
     ) -> List[int]:
         """
         Generate with KEYDIFF block-wise processing.
@@ -213,6 +230,7 @@ class KEYDIFFEngine:
         prompt_len = input_ids.shape[1]
         all_input_ids = input_ids.clone()
         past_key_values = None
+        next_token_logits = None
 
         # ===== Block-wise prefilling =====
         for block_start in range(0, prompt_len, self.block_size):
@@ -225,39 +243,40 @@ class KEYDIFFEngine:
                 use_cache=True,
             )
             past_key_values = outputs.past_key_values
+            next_token_logits = outputs.logits[:, -1, :]
 
-            if past_key_values[0][0].shape[2] > self.budget:
+            if eviction_enabled and self._cache_seq_len(past_key_values) > self.budget:
                 past_key_values = self._apply_eviction(past_key_values)
 
         # ===== Token generation =====
-        # After prefilling, past_key_values is a DynamicCache (transformers >= 4.78).
-        # Each generation step: pass single new token, get updated DynamicCache back.
-        # After each step, evict if over budget. The DynamicCache handles all
-        # position tracking internally via the model's attention implementation.
+        # Use the logits from the final prompt token to generate the first new token.
+        # Subsequent steps feed only the newly generated token.
         generated_ids = []
 
         for _ in range(max_new_tokens):
-            outputs = self.model(
-                input_ids=all_input_ids[:, -1:],  # Single new token
-                past_key_values=past_key_values,
-                use_cache=True,
-            )
-            past_key_values = outputs.past_key_values
-            logits = outputs.logits[:, -1, :]
-
-            if past_key_values[0][0].shape[2] > self.budget:
-                past_key_values = self._apply_eviction(past_key_values)
-
-            next_token = torch.argmax(logits, dim=-1).item()
+            next_token = torch.argmax(next_token_logits, dim=-1).item()
             generated_ids.append(next_token)
 
+            next_token_tensor = torch.tensor([[next_token]], device=all_input_ids.device)
             all_input_ids = torch.cat(
-                [all_input_ids, torch.tensor([[next_token]], device=all_input_ids.device)],
+                [all_input_ids, next_token_tensor],
                 dim=1
             )
 
             if next_token == self.tokenizer.eos_token_id:
                 break
+
+            outputs = self.model(
+                input_ids=next_token_tensor,
+                past_key_values=past_key_values,
+                use_cache=True,
+            )
+            past_key_values = outputs.past_key_values
+
+            if eviction_enabled and self._cache_seq_len(past_key_values) > self.budget:
+                past_key_values = self._apply_eviction(past_key_values)
+
+            next_token_logits = outputs.logits[:, -1, :]
 
         return generated_ids
 
@@ -268,21 +287,13 @@ class KEYDIFFEngine:
         max_new_tokens: int = 100,
         temperature: float = 0.0,
     ) -> List[int]:
-        """Generate WITHOUT eviction (full KV cache) — used as baseline."""
-        self.model.eval()
-
-        outputs = self.model.generate(
-            input_ids,
+        """Generate with the same block-wise loop but without cache eviction."""
+        return self.generate_blockwise(
+            input_ids=input_ids,
             max_new_tokens=max_new_tokens,
-            do_sample=(temperature > 0),
             temperature=temperature,
-            pad_token_id=self.tokenizer.pad_token_id,
-            eos_token_id=self.tokenizer.eos_token_id,
+            eviction_enabled=False,
         )
-
-        generated = outputs[0].tolist()
-        prompt_len = input_ids.shape[1]
-        return generated[prompt_len:]
 
 
 def create_engine(

@@ -1,7 +1,7 @@
 # Experiment Overview
 
-## longbench_qwen_8k
-Evaluates KV cache eviction methods on the LongBench benchmark using Qwen2.5-1.5B-Instruct with block-wise prompt processing (B=128) and 8K cache budget. This is the paper's primary evaluation setting. The goal is to maintain accuracy close to the full KV baseline while using a bounded cache budget.
+## proxy_longbench_qwen25_1p5b_8k_vs_full
+Runs the local substitute model, Qwen2.5-1.5B-Instruct, on a subset of English LongBench tasks with block-wise prompt processing and compares KEYDIFF at an 8K cache budget against a full-KV block-wise baseline. This experiment is meant to establish whether the method preserves long-context task quality under a strict cache limit on the locally available model.
 
-## synthetic_distinctive_token
-Tests whether the KV cache eviction method correctly preserves task-critical tokens in long documents. Synthetic examples embed distinctive tokens in repeated-pattern documents; the model's ability to identify the correct distinctive token tests whether eviction keeps important tokens and evicts redundant ones.
+## proxy_longbench_qwen25_1p5b_baselines
+Runs the same local substitute model and task subset while comparing KEYDIFF under multiple budgets against a simple sink-token eviction baseline. This experiment is meant to show whether the key-similarity eviction rule is a stronger budgeted inference strategy than a basic recency-plus-sink heuristic.

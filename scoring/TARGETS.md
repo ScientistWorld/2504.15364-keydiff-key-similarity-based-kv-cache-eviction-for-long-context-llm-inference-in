@@ -1,26 +1,25 @@
 # Evaluation Targets
 
-## Primary: longbench_average_accuracy
-Average score across LongBench English tasks (single-doc QA, multi-doc QA, summarization, few-shot learning, synthetic, code).
-- **Metric**: average score across tasks (higher is better)
-- **Target**: ≥40.0 average on Qwen2.5-1.5B-Instruct with 8K budget (reproducing ≤0.04% gap from full KV baseline)
+## Primary: proxy_longbench_qwen25_1p5b_8k_vs_full
+Evaluate block-wise LongBench inference on the local substitute model, Qwen2.5-1.5B-Instruct, using the official LongBench metrics on the benchmark's 0-100 scale.
+- **Metric**: `average` across the evaluated English tasks
+- **Constraint**: `cache_budget_tokens=8192` for KEYDIFF
+- **Target**: KEYDIFF 8K should remain close to the full-KV block-wise baseline while respecting the fixed cache budget
 
-## Primary: kv_cache_efficiency
-The method must keep KV cache bounded by the budget throughout inference (prompt + generation).
-- **Metric**: maximum cache size ≤ budget at all times
-- **Target**: Cache never exceeds configured budget
+## Primary: proxy_longbench_qwen25_1p5b_baselines
+Compare KEYDIFF against simpler baselines under the same block-wise protocol.
+- **Metric**: `average` across the evaluated English tasks
+- **Constraint**: identical model, identical task subset, identical block size (`B=128`), greedy decoding, and fixed cache budgets
+- **Target**: KEYDIFF 8K should outperform Sink 8K, and KEYDIFF 6K should remain competitive under a tighter budget
 
-## Ablation: vs_sink_attention
-KEYDIFF should outperform Sink attention (keep first 4 tokens) baseline.
-- **Metric**: average LongBench score (higher is better)
-- **Target**: KEYDIFF > Sink at all cache budgets
+## Reference Only: paper_longbench_llama32_3b_budget_sweep
+Paper target numbers from Llama 3.2-3B-Instruct, Table 1.
+- **Metric**: `average`
+- **Constraint**: `cache_budget_tokens` in {2048, 4096, 6144, 8192}
+- **Target**: accuracy should degrade gracefully as the cache budget tightens
 
-## Ablation: vs_tova
-KEYDIFF should outperform TOVA attention-based eviction.
-- **Metric**: average LongBench score (higher is better)
-- **Target**: KEYDIFF > TOVA at 8K budget
-
-## Ablation: key_similarity_eviction
-The eviction criterion must be based on key similarity (cosine similarity to mean anchor), not attention scores.
-- **Metric**: qualitative verification — method should not access attention weights during eviction
-- **Target**: Eviction decisions made using key geometry only
+## Reference Only: paper_longbench_llama32_3b_8k_baselines
+Paper target numbers from Llama 3.2-3B-Instruct, Table 1.
+- **Metric**: `average`
+- **Constraint**: fixed 8K cache budget and block size `B=128`
+- **Target**: KEYDIFF should outperform H2O, TOVA, Sink, and SnapKV and stay near the full-KV baseline

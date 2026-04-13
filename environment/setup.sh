@@ -1,10 +1,21 @@
 #!/bin/bash
 # Setup script — runs at job startup inside the container.
 #
-# All Python packages (torch, transformers, sympy, etc.) are pre-installed
-# in /home/user/lib/python3.12/site-packages/ on the overlay and bind-mounted.
-# PYTHONPATH is set in run.sh and container.def %environment.
+# Install lightweight evaluation dependencies if they are missing.
+# The main model stack may already be present in the shared overlay.
 
 set -e
 
-echo "Setup complete (packages in overlay)."
+if python3.12 - <<'PY'
+mods = ["rouge", "jieba", "fuzzywuzzy"]
+for mod in mods:
+    __import__(mod)
+print("Evaluation dependencies already available.")
+PY
+then
+    :
+else
+    uv pip install --system rouge jieba fuzzywuzzy python-Levenshtein
+fi
+
+echo "Setup complete."

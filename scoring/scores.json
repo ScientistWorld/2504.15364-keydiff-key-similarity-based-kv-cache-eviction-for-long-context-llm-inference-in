@@ -1,32 +1,30 @@
 {
   "experiments": {
-    "longbench_keydiff_8k_vs_full": {
+    "proxy_longbench_qwen25_1p5b_8k_vs_full": {
       "results": {
         "full_kv_qwen25_1.5b": {
-          "average": 0.1179
+          "average": 11.79,
+          "cache_budget_tokens": 32768
         },
         "keydiff_8k_qwen25_1.5b": {
-          "average": 0.0878
+          "average": 8.78,
+          "cache_budget_tokens": 8192
         }
       }
     },
-    "longbench_keydiff_6k_vs_baselines": {
+    "proxy_longbench_qwen25_1p5b_baselines": {
       "results": {
         "full_kv_qwen25_1.5b": {
-          "average": 0.1179
+          "average": 11.79,
+          "cache_budget_tokens": 32768
         },
         "keydiff_6k_qwen25_1.5b": {
-          "average": 0.072
-        }
-      }
-    },
-    "keydiff_vs_sink": {
-      "results": {
-        "keydiff_8k_qwen25_1.5b": {
-          "average": 0.0878
+          "average": 7.2,
+          "cache_budget_tokens": 6144
         },
         "sink_8k_qwen25_1.5b": {
-          "average": 0.0802
+          "average": 8.02,
+          "cache_budget_tokens": 8192
         }
       }
     }

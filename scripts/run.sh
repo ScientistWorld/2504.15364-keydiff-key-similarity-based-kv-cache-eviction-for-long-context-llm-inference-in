@@ -1,11 +1,6 @@
 #!/bin/bash
-# GPU evaluation: KEYDIFF comprehensive final run.
-#
-# Evaluates 4 methods on 7 LongBench tasks with 10 ex/task, 64 new tokens.
-# Uses Qwen2.5-1.5B-Instruct, B=128.
-#
-# Core claim: KEYDIFF 8K achieves near Full KV performance.
-# Secondary: KEYDIFF outperforms Sink at both 8K and 6K budgets.
+# GPU evaluation with a smoke stage followed by the main proxy LongBench run.
+# Uses the corrected block-wise cache path and official LongBench metrics.
 
 set -e
 
@@ -21,11 +16,17 @@ MAX_EXAMPLES=10
 MAX_NEW_TOKENS=64
 DATA_DIR="/home/user/data/longbench_raw/data"
 TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
+SMOKE_TASKS="narrativeqa,hotpotqa"
+SMOKE_EXAMPLES=1
 
 mkdir -p /home/user/logs /home/user/scoring
+rm -f /home/user/logs/task_full_*_results.json \
+      /home/user/logs/task_keydiff_*_results.json \
+      /home/user/logs/task_keydiff_6k_*_results.json \
+      /home/user/logs/task_sink_*_results.json
 
 echo "=========================================="
-echo "KEYDIFF Comprehensive Evaluation"
+echo "KEYDIFF Smoke + Main Evaluation"
 echo "=========================================="
 echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
@@ -40,9 +41,25 @@ if [ ! -d "$DATA_DIR" ]; then
     exit 1
 fi
 
-# ======= Full KV (no eviction) =======
+# ======= Smoke test =======
 echo ""
-echo "========== Full KV (no eviction) =========="
+echo "========== Smoke Test: KEYDIFF 8K =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $SMOKE_EXAMPLES \
+    --max_new_tokens 16 \
+    --tasks "$SMOKE_TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff" \
+    --eviction "keydiff"
+
+rm -f /home/user/logs/task_keydiff_*_results.json
+
+# ======= Full KV (block-wise, no eviction) =======
+echo ""
+echo "========== Full KV (block-wise, no eviction) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
@@ -53,8 +70,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "full" \
     --eviction "keydiff" \
-    --no_eviction \
-    2>&1
+    --no_eviction
 
 # ======= KEYDIFF 8K Budget =======
 echo ""
@@ -68,8 +84,7 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
-    --eviction "keydiff" \
-    2>&1
+    --eviction "keydiff"
 
 # ======= KEYDIFF 6K Budget =======
 echo ""
@@ -83,8 +98,7 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff_6k" \
-    --eviction "keydiff" \
-    2>&1
+    --eviction "keydiff"
 
 # ======= Sink 8K Budget =======
 echo ""
@@ -99,25 +113,12 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "sink" \
     --eviction "sink" \
-    --sink_tokens 4 \
-    2>&1
+    --sink_tokens 4
 
 # ======= Compute Scores =======
 echo ""
 echo "========== Computing Scores =========="
-python3.12 /home/user/eval/update_scores.py
-
-echo ""
-echo "========== Result files ======"
-ls -la /home/user/logs/task_*.json 2>/dev/null || echo "No task result files"
-
-echo ""
-echo "========== Scores =========="
-if [ -f /home/user/scoring/scores.json ]; then
-    cat /home/user/scoring/scores.json
-else
-    echo "WARNING: scores.json not found"
-fi
+bash /home/user/scripts/evaluate.sh
 
 echo ""
 echo "GPU evaluation complete!"

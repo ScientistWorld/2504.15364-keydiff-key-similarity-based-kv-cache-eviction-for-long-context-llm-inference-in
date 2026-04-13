@@ -92,6 +92,9 @@ def keydiff_evict(
         # Keep tokens with lowest cosine similarity to anchor
         _, kept_indices = torch.topk(cos_sim, k=budget, dim=1, largest=False)
 
+    # Preserve original chronological order inside the cache.
+    kept_indices, _ = torch.sort(kept_indices, dim=1)
+
     # Gather kept keys and values
     # kept_indices: [num_kv_heads, budget]
     kept_keys = torch.gather(
