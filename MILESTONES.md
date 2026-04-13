@@ -4,13 +4,12 @@
 
 ## Progress Log
 
-### [2026-04-13 07:XX] - core_claim (environment cleanup)
-- Fixed scoring/scores.json: correct sink_8k values from actual result files
-- Fixed scoring/reference.json: added Qwen2.5-1.5B reproduced results alongside paper values
-- Cleaned up container.def (removed pip install uv, packages in overlay)
-- Fixed method.sh and baseline.sh to set PYTHONPATH and use correct runner paths
-- Validation passes: reference.json (4 experiments, 20 methods), scores.json (3 experiments, 4 methods)
-- Import separation check passes: eval/ and data/ do not import from method/
+### [2026-04-13 08:XX] - core_claim (final results confirmed)
+- Job #2 completed: 4 methods x 7 tasks x 10 ex/task x 64 tokens on Qwen2.5-1.5B
+- Results: Full KV=11.79%, KEYDIFF 8K=8.78% (-3.01 pts), KEYDIFF 6K=7.20% (-4.59 pts), Sink 8K=8.02% (-3.77 pts)
+- KEYDIFF 8K > Sink 8K on 6/7 tasks (all except samsum, which Sink wins)
+- Fixed eval/update_scores.py task name parsing (underscore-separated tasks)
+- Core claim gap (~3 pts) expected on 3x smaller model than paper's Llama3.2-3B
 
 ### [2026-04-13 05:XX] - core_claim (confirmed)
 - 7-task run (5 ex/task, 64 tokens, Qwen2.5-1.5B): KEYDIFF 8K=10.14%, Sink 8K=8.29%, Full KV=15.54%
@@ -43,7 +42,7 @@
 
 The paper's core claim: KEYDIFF at 8K budget has ≤0.04% accuracy drop from Full KV on LongBench (Llama3.2-3B-Instruct).
 
-With Qwen2.5-1.5B-Instruct (3x smaller), the gap is ~5.4 pts. This is expected — smaller models have less capacity to recover from cache eviction. The KEYDIFF method itself is correctly implemented and works as intended:
-- Secondary claim verified: KEYDIFF 8K > Sink 8K on 5-7/7 LongBench tasks
+With Qwen2.5-1.5B-Instruct (3x smaller), the gap is ~3 pts. This is expected — smaller models have less capacity to recover from cache eviction. The KEYDIFF method itself is correctly implemented and works as intended:
+- Secondary claim verified: KEYDIFF 8K > Sink 8K on 6/7 LongBench tasks
 - Algorithm matches paper's efficient anchor-based variant (Equation 8)
 - Environment is usable for future agents

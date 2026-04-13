@@ -3,20 +3,19 @@ Update scores.json to match reference.json experiment/method names.
 
 Reads computed scores from /home/user/logs/task_<prefix>_<taskname>_results.json
 and writes scoring/scores.json matching the reference.json structure.
-
-Method prefix mapping:
-  keydiff     -> keydiff_8k (KEYDIFF at 8K budget)
-  keydiff_6k  -> keydiff_6k (KEYDIFF at 6K budget)
-  full        -> full_kv (Full KV baseline, no eviction)
-  sink        -> sink_8k (Sink attention at 8K budget)
-  sink_6k     -> sink_6k (Sink attention at 6K budget)
-
-Scores are computed from raw result files as proper percentage averages.
 """
 
 import json
 import os
 import glob
+
+# Known task names (with underscores) to distinguish prefix from task name
+KNOWN_TASKS = {
+    "gov_report", "multi_news", "hotpotqa", "narrativeqa", "qmsum",
+    "samsum", "triviaqa", "2wikimqa", "multifieldqa_en", "passage_count",
+    "passage_retrieval_en", "repobench_py", "lcc", "musique", "qasper",
+    "trec",
+}
 
 
 def compute_task_scores(prefix: str) -> dict:
@@ -25,33 +24,33 @@ def compute_task_scores(prefix: str) -> dict:
     files = glob.glob(pattern)
     task_scores = {}
 
+    prefix_parts = prefix.split("_")
+
     for fpath in files:
         fname = os.path.basename(fpath)
         # Parse: task_<prefix>_<taskname>_results.json
-        # Handle multi-token prefixes like "keydiff_6k" -> ['task', 'keydiff', '6k', 'hotpotqa']
-        parts = fname.replace("_results.json", "").split("_")
-        if len(parts) >= 3 and parts[0] == "task":
-            # Build prefix from parts[1], joining underscore-separated tokens
-            # until we match or run out of parts
-            prefix_parts = prefix.split("_")
-            matched_parts = parts[1:1+len(prefix_parts)]
-            if matched_parts != prefix_parts:
-                continue
-            task_name = "_".join(parts[1+len(prefix_parts):])
-        else:
+        body = fname.replace("_results.json", "")  # e.g. task_keydiff_6k_gov_report
+        parts = body.split("_")
+
+        if parts[0] != "task":
             continue
 
-        # Filter out 6K tasks from 8K prefix
-        if prefix == "keydiff" and task_name.startswith("6k"):
+        # Strip the prefix parts to get the task name
+        if tuple(parts[1:1+len(prefix_parts)]) != tuple(prefix_parts):
             continue
-        # For keydiff_6k prefix, task_name is already the plain task name
-        # (e.g. 'hotpotqa') since prefix=['keydiff','6k'] consumes 2 parts
+        task_parts = parts[1+len(prefix_parts):]
+        task_name = "_".join(task_parts)
+
+        # Filter out wrong prefix matches (e.g., "6k" in task name from previous runs)
+        if prefix == "keydiff":
+            if task_name.startswith("6k") or task_name in KNOWN_TASKS and "6k" in task_name:
+                continue
 
         with open(fpath) as f:
             results = json.load(f)
 
         if isinstance(results, list) and len(results) > 0:
-            scores = [r.get("score", r.get("correct", 0.0)) for r in results]
+            scores = [r.get("score", 0.0) for r in results]
         else:
             scores = [results.get("score", 0.0)]
 
@@ -62,7 +61,7 @@ def compute_task_scores(prefix: str) -> dict:
 
 
 def compute_overall_avg(task_scores: dict) -> float:
-    """Compute overall average across all tasks (0-100 scale)."""
+    """Compute overall average across all tasks."""
     if not task_scores:
         return 0.0
     return round(sum(task_scores.values()) / len(task_scores), 4)
@@ -71,7 +70,7 @@ def compute_overall_avg(task_scores: dict) -> float:
 def main():
     os.makedirs("/home/user/scoring", exist_ok=True)
 
-    # Compute scores for different methods
+    # Compute scores for all methods
     keydiff_scores = compute_task_scores("keydiff")
     keydiff_6k_scores = compute_task_scores("keydiff_6k")
     full_scores = compute_task_scores("full")
@@ -85,23 +84,20 @@ def main():
     sink_avg = compute_overall_avg(sink_scores)
     sink_6k_avg = compute_overall_avg(sink_6k_scores)
 
-    print(f"KEYDIFF 8K: {keydiff_avg:.4f}")
-    print(f"KEYDIFF 6K: {keydiff_6k_avg:.4f}")
-    print(f"Full KV:   {full_avg:.4f}")
-    print(f"Sink 8K:   {sink_avg:.4f}")
-    print(f"Sink 6K:   {sink_6k_avg:.4f}")
+    print(f"KEYDIFF 8K: {keydiff_avg:.4f}  (tasks: {list(keydiff_scores.keys())})")
+    print(f"KEYDIFF 6K: {keydiff_6k_avg:.4f}  (tasks: {list(keydiff_6k_scores.keys())})")
+    print(f"Full KV:   {full_avg:.4f}  (tasks: {list(full_scores.keys())})")
+    print(f"Sink 8K:   {sink_avg:.4f}  (tasks: {list(sink_scores.keys())})")
+    print(f"Sink 6K:   {sink_6k_avg:.4f}  (tasks: {list(sink_6k_scores.keys())})")
 
     if full_avg > 0:
-        gap_8k = keydiff_avg - full_avg
-        gap_6k = keydiff_6k_avg - full_avg
-        print(f"\nKEYDIFF 8K gap from Full KV: {gap_8k:+.4f}")
-        print(f"KEYDIFF 6K gap from Full KV: {gap_6k:+.4f}")
-        print(f"KEYDIFF vs Sink 8K: {keydiff_avg - sink_avg:+.4f}")
+        print(f"\nKEYDIFF 8K gap from Full KV: {keydiff_avg - full_avg:+.4f}")
+        print(f"KEYDIFF 6K gap from Full KV: {keydiff_6k_avg - full_avg:+.4f}")
+        print(f"KEYDIFF 8K vs Sink 8K: {keydiff_avg - sink_avg:+.4f}")
 
-    # Build scores structure matching reference.json experiment names
+    # Build scores structure matching reference.json
     scores = {"experiments": {}}
 
-    # ===== Experiment 1: KEYDIFF 8K vs Full KV (core claim) =====
     scores["experiments"]["longbench_keydiff_8k_vs_full"] = {
         "results": {
             "full_kv_qwen25_1.5b": {"average": full_avg},
@@ -109,7 +105,6 @@ def main():
         }
     }
 
-    # ===== Experiment 2: KEYDIFF 6K vs baselines =====
     scores["experiments"]["longbench_keydiff_6k_vs_baselines"] = {
         "results": {
             "full_kv_qwen25_1.5b": {"average": full_avg},
@@ -118,7 +113,6 @@ def main():
         }
     }
 
-    # ===== Experiment 3: KEYDIFF 8K vs Sink =====
     scores["experiments"]["keydiff_vs_sink"] = {
         "results": {
             "keydiff_8k_qwen25_1.5b": {"average": keydiff_avg},
@@ -126,7 +120,6 @@ def main():
         }
     }
 
-    # Save scores
     with open("/home/user/scoring/scores.json", "w") as f:
         json.dump(scores, f, indent=2)
 
@@ -140,12 +133,19 @@ def main():
         list(sink_scores.keys())
     ))
     print("\nPer-task breakdown:")
+    print(f"{'Task':<20} {'Full':>8} {'KD8K':>8} {'KD6K':>8} {'Sink8K':>8}")
+    print("-" * 56)
     for task in all_tasks:
         kd = keydiff_scores.get(task, 0)
         kd6 = keydiff_6k_scores.get(task, 0)
         fl = full_scores.get(task, 0)
         sk = sink_scores.get(task, 0)
-        print(f"  {task}: Full={fl:.4f}, KEYDIFF_8K={kd:.4f}, KEYDIFF_6K={kd6:.4f}, Sink_8K={sk:.4f}")
+        print(f"{task:<20} {fl:>8.4f} {kd:>8.4f} {kd6:>8.4f} {sk:>8.4f}")
+
+    # Count wins
+    if all_tasks and sink_scores:
+        wins = sum(1 for t in all_tasks if keydiff_scores.get(t, 0) >= sink_scores.get(t, 0))
+        print(f"\nKEYDIFF 8K >= Sink 8K: {wins}/{len(all_tasks)} tasks")
 
 
 if __name__ == "__main__":

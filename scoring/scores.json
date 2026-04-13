@@ -17,9 +17,6 @@
         },
         "keydiff_6k_qwen25_1.5b": {
           "average": 0.072
-        },
-        "sink_6k_qwen25_1.5b": {
-          "average": 0.0
         }
       }
     },
