@@ -6,7 +6,7 @@
           "average": 0.2085
         },
         "keydiff_8k_qwen25_1.5b": {
-          "average": 0.0971
+          "average": 0.1132
         }
       }
     },
@@ -16,7 +16,7 @@
           "average": 0.2085
         },
         "keydiff_6k_qwen25_1.5b": {
-          "average": 0.0
+          "average": 0.0809
         },
         "sink_6k_qwen25_1.5b": {
           "average": 0.0
@@ -26,7 +26,7 @@
     "keydiff_8k_vs_sink": {
       "results": {
         "keydiff_8k_qwen25_1.5b": {
-          "average": 0.0971
+          "average": 0.1132
         },
         "sink_8k_qwen25_1.5b": {
           "average": 0.083

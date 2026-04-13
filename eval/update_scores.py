@@ -28,11 +28,24 @@ def compute_task_scores(prefix: str) -> dict:
     for fpath in files:
         fname = os.path.basename(fpath)
         # Parse: task_<prefix>_<taskname>_results.json
+        # Handle multi-token prefixes like "keydiff_6k" -> ['task', 'keydiff', '6k', 'hotpotqa']
         parts = fname.replace("_results.json", "").split("_")
-        if len(parts) >= 3 and parts[0] == "task" and parts[1] == prefix:
-            task_name = "_".join(parts[2:])
+        if len(parts) >= 3 and parts[0] == "task":
+            # Build prefix from parts[1], joining underscore-separated tokens
+            # until we match or run out of parts
+            prefix_parts = prefix.split("_")
+            matched_parts = parts[1:1+len(prefix_parts)]
+            if matched_parts != prefix_parts:
+                continue
+            task_name = "_".join(parts[1+len(prefix_parts):])
         else:
             continue
+
+        # Filter out 6K tasks from 8K prefix
+        if prefix == "keydiff" and task_name.startswith("6k"):
+            continue
+        # For keydiff_6k prefix, task_name is already the plain task name
+        # (e.g. 'hotpotqa') since prefix=['keydiff','6k'] consumes 2 parts
 
         with open(fpath) as f:
             results = json.load(f)
