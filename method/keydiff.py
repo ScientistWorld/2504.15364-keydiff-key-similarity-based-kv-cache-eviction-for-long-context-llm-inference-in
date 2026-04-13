@@ -43,27 +43,15 @@ def keydiff_evict(
     if num_cached <= budget:
         return keys, values
 
-    # Compute per-KV-head anchor: mean of all cached keys in that head
-    # Shape: [num_kv_heads, 1, head_dim]
-    anchor = keys.mean(dim=1, keepdim=True)
+    # Equation (8) uses the mean of normalized keys as the anchor.
+    normed_keys = F.normalize(keys, p=2, dim=2)
+    anchor = normed_keys.mean(dim=1, keepdim=True)
+    cos_sim = F.cosine_similarity(normed_keys, anchor, dim=2)  # [num_kv_heads, num_cached]
 
-    # Normalize keys for cosine similarity
-    # Shape: [num_kv_heads, num_cached, 1]
-    key_norms = torch.norm(keys, dim=2, keepdim=True).clamp(min=1e-8)
-
-    # Shape: [num_kv_heads, 1, 1]
-    anchor_norm = torch.norm(anchor, dim=2, keepdim=True).clamp(min=1e-8)
-
-    # Cosine similarity: [num_kv_heads, num_cached]
-    # anchor: [num_kv_heads, 1, head_dim] -> squeeze to [num_kv_heads, head_dim]
-    # keys: [num_kv_heads, num_cached, head_dim]
-    # Dot product via broadcasting: [num_kv_heads, num_cached, head_dim] * [num_kv_heads, 1, head_dim]
-    # key_norms: [num_kv_heads, num_cached, 1] -> squeeze -> [num_kv_heads, num_cached]
-    # anchor_norm: scalar per head -> broadcast to [num_kv_heads, 1] then to [num_kv_heads, num_cached]
-    dot = torch.sum(keys * anchor.squeeze(1).unsqueeze(1), dim=2)  # [num_kv_heads, num_cached]
-    kn = key_norms.squeeze(-1)  # [num_kv_heads, num_cached]
-    an = anchor_norm.squeeze(-1).squeeze(-1)  # [num_kv_heads]
-    cos_sim = dot / (kn * an.unsqueeze(-1) + 1e-8)
+    # KEYDIFF is a token eviction policy, not a per-head token permutation.
+    # Aggregate head-wise similarities into a single token score so that every
+    # retained token position is shared across all KV heads.
+    token_scores = cos_sim.mean(dim=0)  # [num_cached]
 
     # KEYDIFF keeps tokens with LOWEST cosine similarity (most distinctive)
     # Lower similarity to anchor = more distinctive = higher priority to keep
@@ -79,31 +67,31 @@ def keydiff_evict(
         )
 
         # For KEYDIFF selection: only consider non-recent tokens
-        scores = cos_sim.clone()
+        scores = token_scores.clone()
         # Set recent tokens to +inf so they're not selected by topk (largest=False)
-        scores[:, recent_indices] = float('inf')
+        scores[recent_indices] = float("inf")
 
         # Get indices of lowest similarity (most distinctive)
-        _, keydiff_indices = torch.topk(scores, k=n_keydiff, dim=1, largest=False)
+        _, keydiff_indices = torch.topk(scores, k=n_keydiff, largest=False)
 
         # Combine: low-similarity tokens + recent tokens
-        kept_indices = torch.cat([keydiff_indices, recent_indices.unsqueeze(0).expand(num_kv_heads, -1)], dim=1)
+        kept_indices = torch.cat([keydiff_indices, recent_indices], dim=0)
     else:
         # Keep tokens with lowest cosine similarity to anchor
-        _, kept_indices = torch.topk(cos_sim, k=budget, dim=1, largest=False)
+        _, kept_indices = torch.topk(token_scores, k=budget, largest=False)
 
     # Preserve original chronological order inside the cache.
-    kept_indices, _ = torch.sort(kept_indices, dim=1)
+    kept_indices, _ = torch.sort(kept_indices)
 
     # Gather kept keys and values
-    # kept_indices: [num_kv_heads, budget]
+    # kept_indices: [budget] shared across KV heads
     kept_keys = torch.gather(
         keys, 1,
-        kept_indices.unsqueeze(-1).expand(-1, -1, head_dim)
+        kept_indices.unsqueeze(0).unsqueeze(-1).expand(num_kv_heads, -1, head_dim)
     )
     kept_values = torch.gather(
         values, 1,
-        kept_indices.unsqueeze(-1).expand(-1, -1, head_dim)
+        kept_indices.unsqueeze(0).unsqueeze(-1).expand(num_kv_heads, -1, head_dim)
     )
 
     return kept_keys, kept_values

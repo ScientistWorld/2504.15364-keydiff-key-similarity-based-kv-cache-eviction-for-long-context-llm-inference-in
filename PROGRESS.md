@@ -31,6 +31,22 @@
 
 **Core claim**: KEYDIFF 8K has ≤0.04% gap from Full KV (Llama3.2-3B).
 
+## Latest Run Results (Qwen2.5-1.5B-Instruct, focused long-context subset)
+
+The latest focused run used the corrected prompt protocol on six long-context-heavy tasks with three examples each. It established that the full-KV baseline is now sane on >30K-token prompts, but KEYDIFF 8K is still underperforming badly, so the workspace remains below `core_claim`.
+
+**Latest job (6 tasks, 3 ex/task, B=128):**
+| Method | Budget | Average |
+|--------|--------|---------|
+| Full KV | 32K | 14.23% |
+| KEYDIFF | 8K | 2.38% |
+| Sink | 8K | 3.31% |
+
+Representative observations:
+- Full KV answers are now coherent and task-relevant on very long prompts, e.g. NarrativeQA with ~31K-token prompts.
+- KEYDIFF 8K and Sink 8K still frequently degenerate into repetitions or malformed outputs on those same prompts.
+- This means the evaluation path is credible, but the eviction implementation is still not matching the paper's effective behavior closely enough.
+
 ## Reproduced Results (Qwen2.5-1.5B-Instruct, invalidated pre-audit run)
 
 These numbers came from a run that was later found to be protocol-invalid. They are useful only as a debugging baseline, not as evidence for the paper's claim.
@@ -99,6 +115,9 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 18. The runner previously fed raw prompts directly to the instruct model. Fixed to use the tokenizer chat template with a user message and generation prompt.
 19. The runner previously used a global `max_new_tokens=64` cap for all tasks. Fixed to use official LongBench task-specific generation limits, with the CLI value acting only as an upper bound.
 20. The prompt builder previously used simplified hand-written prompts. Replaced with the official LongBench prompt templates for the local task set.
+21. The first honest long-context run showed that full KV is sensible but KEYDIFF is still broken relative to the paper's claim.
+22. The KEYDIFF eviction code previously selected different retained token indices per KV head. Fixed to compute a single token score shared across KV heads, which matches token eviction rather than head-specific cache permutations.
+23. The KEYDIFF anchor now uses the mean of normalized keys, matching Equation (8) more closely than the earlier raw-key anchor implementation.
 
 ## Deviations from Paper
 
