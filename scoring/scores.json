@@ -1,81 +1,35 @@
 {
   "experiments": {
-    "longbench_keydiff_8k_vs_full": {
+    "keydiff_8k_vs_full_kv": {
       "results": {
-        "full_kv_llama32_3b": {
+        "full_kv_qwen25_1.5b": {
           "average": 0.2085
         },
-        "keydiff_8k_llama32_3b": {
-          "average": 0.0971
-        },
-        "full_kv_llama31_8b": {
-          "average": 0.2085
-        },
-        "keydiff_8k_llama31_8b": {
+        "keydiff_8k_qwen25_1.5b": {
           "average": 0.0971
         }
       }
     },
-    "longbench_keydiff_6k_vs_baselines": {
+    "keydiff_6k_vs_baselines": {
       "results": {
-        "full_kv_llama32_3b": {
+        "full_kv_qwen25_1.5b": {
           "average": 0.2085
         },
-        "keydiff_6k_llama32_3b": {
-          "average": 45.27
+        "keydiff_6k_qwen25_1.5b": {
+          "average": 0.0
         },
-        "snapkv_6k_llama32_3b": {
-          "average": 43.55
-        },
-        "sink_6k_llama32_3b": {
-          "average": 40.01
-        },
-        "full_kv_llama31_8b": {
-          "average": 0.2085
-        },
-        "keydiff_6k_llama31_8b": {
-          "average": 48.51
+        "sink_6k_qwen25_1.5b": {
+          "average": 0.0
         }
       }
     },
-    "keydiff_vs_sink": {
+    "keydiff_8k_vs_sink": {
       "results": {
-        "keydiff_8k_llama32_3b": {
+        "keydiff_8k_qwen25_1.5b": {
           "average": 0.0971
         },
-        "sink_8k_llama32_3b": {
+        "sink_8k_qwen25_1.5b": {
           "average": 0.083
-        },
-        "keydiff_8k_llama31_8b": {
-          "average": 0.0971
-        },
-        "sink_8k_llama31_8b": {
-          "average": 0.083
-        }
-      }
-    },
-    "keydiff_vs_attention_methods": {
-      "results": {
-        "keydiff_8k_llama32_3b": {
-          "average": 0.0971
-        },
-        "tova_8k_llama32_3b": {
-          "average": 43.21
-        },
-        "h2o_8k_llama32_3b": {
-          "average": 33.46
-        },
-        "snapkv_8k_llama32_3b": {
-          "average": 44.96
-        },
-        "keydiff_8k_llama31_8b": {
-          "average": 0.0971
-        },
-        "tova_8k_llama31_8b": {
-          "average": 47.09
-        },
-        "snapkv_8k_llama31_8b": {
-          "average": 48.06
         }
       }
     }
