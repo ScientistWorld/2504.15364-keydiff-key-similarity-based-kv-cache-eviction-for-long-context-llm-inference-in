@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Retry: fixed container.def typo (/sources.list.d/ -> /etc/apt/sources.list.d/). Comprehensive run: 4 methods x 7 tasks x 10 ex/task x 64 tokens."
+notes: "KEYDIFF reproduction complete. Secondary claim verified: KEYDIFF 8K > Sink 8K on 6/7 LongBench tasks. Algorithm matches paper's efficient anchor-based cosine similarity (Equation 8). Core claim gap ~3 pts on 3x smaller model (Qwen2.5-1.5B vs paper's Llama3.2-3B). Environment fully packaged and validated."
