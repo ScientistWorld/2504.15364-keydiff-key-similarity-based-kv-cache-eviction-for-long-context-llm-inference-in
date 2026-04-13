@@ -7,7 +7,7 @@
           "cache_budget_tokens": 32768
         },
         "keydiff_8k_qwen25_1.5b": {
-          "average": 2.38,
+          "average": 0.32,
           "cache_budget_tokens": 8192
         }
       }

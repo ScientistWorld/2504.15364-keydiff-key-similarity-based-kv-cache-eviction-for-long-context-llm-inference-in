@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Focused core-claim rerun after fixing the invalid LongBench protocol: official prompts, chat templating, first-half/last-half truncation, and task-specific generation lengths. Evaluate full KV vs KEYDIFF-8k vs Sink-8k on a long-context-heavy task subset."
+notes: "Rerun the focused long-context benchmark after fixing KEYDIFF token eviction to use shared token indices across KV heads and the normalized-key anchor from Equation 8. Goal: verify whether the method now approaches the sane full-KV baseline."
