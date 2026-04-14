@@ -1,0 +1,18 @@
+{
+  "narrativeqa": 10,
+  "qasper": 10,
+  "multifieldqa_en": 10,
+  "hotpotqa": 10,
+  "2wikimqa": 10,
+  "musique": 10,
+  "gov_report": 10,
+  "qmsum": 10,
+  "multi_news": 10,
+  "trec": 10,
+  "triviaqa": 10,
+  "samsum": 10,
+  "passage_count": 10,
+  "passage_retrieval_en": 10,
+  "lcc": 10,
+  "repobench_py": 10
+}

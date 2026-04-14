@@ -22,7 +22,7 @@ def _forward_with_positions(
     position_ids,
     cache_position,
 ):
-    """Call a causal LM with absolute RoPE positions and compact cache slots."""
+    """Call a causal LM with explicit RoPE positions and cache positions."""
     kwargs = {
         "input_ids": input_ids,
         "past_key_values": past_key_values,
@@ -30,8 +30,9 @@ def _forward_with_positions(
         "position_ids": position_ids,
     }
     # Recent transformers models use cache_position for cache updates and
-    # causal-mask construction. After eviction, cache slots are compact even
-    # though RoPE position_ids must remain absolute.
+    # causal-mask construction. The engine supplies it explicitly so eviction
+    # experiments can test the implementation convention instead of relying on
+    # model defaults after cache compaction.
     kwargs["cache_position"] = cache_position
     try:
         return model(**kwargs)
@@ -128,6 +129,7 @@ class KEYDIFFEngine:
         keydiff_anchor_mode: str = "raw",
         keydiff_shared_token_indices: bool = False,
         attn_implementation: str = "sdpa",
+        cache_position_mode: str = "compact",
     ):
         self.model_name = model_name
         self.budget = budget
@@ -141,8 +143,14 @@ class KEYDIFFEngine:
         self.keydiff_anchor_mode = keydiff_anchor_mode
         self.keydiff_shared_token_indices = keydiff_shared_token_indices
         self.attn_implementation = attn_implementation
+        if cache_position_mode not in {"compact", "absolute"}:
+            raise ValueError("cache_position_mode must be 'compact' or 'absolute'")
+        self.cache_position_mode = cache_position_mode
 
-        print(f"Loading model {model_name} with attention={attn_implementation}...")
+        print(
+            f"Loading model {model_name} with attention={attn_implementation}, "
+            f"cache_position_mode={cache_position_mode}..."
+        )
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
             torch_dtype=torch_dtype,
@@ -199,6 +207,20 @@ class KEYDIFFEngine:
                 return 0
             return past_key_values.key_cache[0].shape[2]
         return past_key_values[0][0].shape[2]
+
+    def _cache_positions(
+        self,
+        absolute_start: int,
+        length: int,
+        past_key_values: Union[DynamicCache, Tuple, None],
+        device: torch.device,
+    ) -> torch.Tensor:
+        """Return cache_position values for the next model call."""
+        if self.cache_position_mode == "absolute":
+            start = absolute_start
+        else:
+            start = self._cache_seq_len(past_key_values)
+        return torch.arange(start, start + length, device=device, dtype=torch.long)
 
     def _apply_eviction(
         self,
@@ -279,12 +301,11 @@ class KEYDIFFEngine:
                 device=block_ids.device,
                 dtype=torch.long,
             ).unsqueeze(0)
-            cache_start = self._cache_seq_len(past_key_values)
-            cache_position = torch.arange(
-                cache_start,
-                cache_start + block_ids.shape[1],
+            cache_position = self._cache_positions(
+                absolute_start=block_start,
+                length=block_ids.shape[1],
+                past_key_values=past_key_values,
                 device=block_ids.device,
-                dtype=torch.long,
             )
 
             outputs = _forward_with_positions(
@@ -324,11 +345,12 @@ class KEYDIFFEngine:
                 device=next_token_tensor.device,
                 dtype=torch.long,
             )
-            cache_start = self._cache_seq_len(past_key_values)
-            cache_position = torch.tensor(
-                [cache_start],
+            absolute_position = prompt_len + len(generated_ids) - 1
+            cache_position = self._cache_positions(
+                absolute_start=absolute_position,
+                length=1,
+                past_key_values=past_key_values,
                 device=next_token_tensor.device,
-                dtype=torch.long,
             )
             outputs = _forward_with_positions(
                 self.model,
@@ -374,6 +396,7 @@ def create_engine(
     keydiff_anchor_mode: str = "raw",
     keydiff_shared_token_indices: bool = False,
     attn_implementation: str = "sdpa",
+    cache_position_mode: str = "compact",
 ) -> KEYDIFFEngine:
     """Factory function to create a KEYDIFF engine."""
     return KEYDIFFEngine(
@@ -387,4 +410,5 @@ def create_engine(
         keydiff_anchor_mode=keydiff_anchor_mode,
         keydiff_shared_token_indices=keydiff_shared_token_indices,
         attn_implementation=attn_implementation,
+        cache_position_mode=cache_position_mode,
     )

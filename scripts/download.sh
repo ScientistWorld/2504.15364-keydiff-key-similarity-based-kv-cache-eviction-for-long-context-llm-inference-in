@@ -33,7 +33,7 @@ fi
 
 # Download the open-weight instruction model used by the reproduction.
 # Compute nodes have no internet, so runner.py always points at this local path.
-MODEL_DIR="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+MODEL_DIR="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 if [ ! -f "$MODEL_DIR/model.safetensors" ]; then
     echo "Downloading Qwen2.5-1.5B-Instruct model..."
     mkdir -p "$MODEL_DIR"
@@ -41,7 +41,7 @@ if [ ! -f "$MODEL_DIR/model.safetensors" ]; then
 from pathlib import Path
 from huggingface_hub import snapshot_download
 
-target = Path("/home/user/shared/models/Qwen2.5-1.5B-Instruct")
+target = Path("/home/user/data/downloads/Qwen2.5-1.5B-Instruct")
 target.mkdir(parents=True, exist_ok=True)
 path = snapshot_download(
     repo_id="Qwen/Qwen2.5-1.5B-Instruct",

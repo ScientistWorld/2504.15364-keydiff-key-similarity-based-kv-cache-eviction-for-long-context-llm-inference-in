@@ -13,7 +13,7 @@
 - **Metric dependencies**: `eval/longbench_metrics.py` includes stdlib fallbacks for ROUGE-L, fuzzy code similarity, and Chinese tokenization so compute setup does not need to install optional metric packages.
 - **Reference numbers**: `scoring/reference.json` now separates paper Table 1 targets from local Qwen proxy experiments so the workspace validates cleanly and the deviation is explicit.
 - **Pre-submit validation**: `python3.12 validate.py --compare` passes after adding the KEYDIFF-variants diagnostic experiment to `scoring/reference.json`.
-- **Model**: Qwen2.5-1.5B-Instruct available in `/home/user/shared/models/`.
+- **Model**: Qwen2.5-1.5B-Instruct is exposed to the environment at `data/downloads/Qwen2.5-1.5B-Instruct`; on this machine that path is a symlink to the shared cache, and `scripts/download.sh` repopulates it on a fresh clone.
 - **Container**: `environment/container.def` with CUDA 12.1 runtime, Python 3.12, correct PYTHONPATH for pre-installed packages.
 
 ## Paper Table 1 Results (Reference)
@@ -56,19 +56,21 @@ The first honest long-context runs established that the method code executes but
 
 - The reported LongBench experiments use the efficient KEYDIFF variant with an anchor computed from **unnormalized cached keys** (`mu(K)` is stated to work as well and is what they use subsequently).
 - A diagnostic run with eager attention made even the full-KV baseline generate repeated punctuation, so eager attention is invalid for this Qwen setup.
-- GQA cache tensors have fewer KV heads than query heads. The previous runs separately tested normalized/shared and raw/per-head choices, but both collapsed on early tasks. The next run treats shared retained token positions as the main cache-validity choice and keeps raw per-head selection as a diagnostic variant.
+- GQA cache tensors have fewer KV heads than query heads. The paper's computation is per KV head, so the next run restores per-head token selection as the main scored KEYDIFF path and keeps shared-token selection only for the sliding-window diagnostic variant.
+- The installed Qwen/Transformers stack uses `cache_position` for causal-mask construction; the next run includes an absolute-cache-position diagnostic to test whether compact cache positions after eviction are contributing to the collapse.
 
 The code is configurable across:
 
 - raw-key anchor vs normalized-key anchor
+- compact vs absolute `cache_position` values after eviction
 - per-KV-head token selection vs shared token positions across KV heads
 - optional sliding-window reserve
 - SDPA vs eager attention backends, with SDPA as the default because it preserves the coherent full-KV baseline
 
 The next GPU run is set up to compare:
 
-- `keydiff`: raw anchor, shared token positions across KV heads, no sliding window
-- `keydiff_per_head`: raw anchor, per-head token selection diagnostic
+- `keydiff`: raw anchor, per-KV-head token selection, compact cache positions
+- `keydiff_abspos`: raw anchor, per-KV-head token selection, absolute cache positions
 - `keydiff_shared_sw`: raw anchor, shared token positions, 25% recent-token sliding-window reserve
 - `sink`: sink baseline
 - `full`: no-eviction baseline
@@ -148,10 +150,13 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 23. The KEYDIFF implementation now supports both raw-key and normalized-key anchors. The next run will determine whether the paper's stated raw-key variant restores performance relative to the failing normalized/shared-index variant.
 24. The cache-position handling now uses absolute `position_ids` for RoPE and compact `cache_position` for Transformers causal-mask/cache bookkeeping after eviction.
 25. A run with eager attention showed that backend is invalid for this Qwen setup because even full KV collapsed to repeated exclamation marks.
-26. The next run makes shared retained token positions the main KEYDIFF score and records raw per-head selection as a diagnostic variant.
+26. The next run restores raw per-KV-head KEYDIFF as the main score because that matches the paper's computation more closely than shared retained token positions.
 27. The first retry after the eager-mask patch hit a setup timeout while installing optional metric packages. Fixed by removing those package installs from `environment/setup.sh` and adding metric fallbacks in `eval/longbench_metrics.py`.
 28. The runner now defaults back to SDPA. The next run isolates the shared-token KEYDIFF change while keeping the full-KV baseline on the previously coherent attention backend.
 29. `scripts/run.sh` now passes `--attn_implementation sdpa` explicitly for every runner invocation, and reference scoring now includes the KEYDIFF-variants experiment emitted by `eval/update_scores.py`.
+30. The engine now exposes `--cache_position_mode {compact,absolute}` so the next GPU job can test whether Transformers cache-position convention is responsible for the KEYDIFF collapse after cache compaction.
+31. The committed scripts now use `data/downloads/Qwen2.5-1.5B-Instruct` instead of a direct shared-cache path. `scripts/download.sh` fetches that model path on a fresh clone, while the local workspace uses a symlink into the existing shared cache.
+32. `scripts/reproduce.sh`, `scripts/method.sh`, and `scripts/baseline.sh` now run SDPA explicitly and use no-eviction full KV rather than relying on a large budget to avoid eviction.
 
 ## Deviations from Paper
 

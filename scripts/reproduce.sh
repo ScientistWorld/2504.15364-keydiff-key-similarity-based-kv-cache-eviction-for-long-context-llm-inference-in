@@ -18,7 +18,7 @@ export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
-MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 DATA_DIR="/home/user/data/longbench_raw/data"
 TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
 MAX_EXAMPLES=10
@@ -49,11 +49,12 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "full" \
     --eviction "keydiff" \
-    --large_budget
+    --attn_implementation "sdpa" \
+    --no_eviction
 
 # KEYDIFF 8K budget
 echo ""
-echo "--- KEYDIFF 8K budget (raw anchor, shared token positions) ---"
+echo "--- KEYDIFF 8K budget (raw anchor, per-KV-head token positions) ---"
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -64,12 +65,12 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
     --eviction "keydiff" \
-    --keydiff_anchor_mode "raw" \
-    --keydiff_shared_token_indices
+    --attn_implementation "sdpa" \
+    --keydiff_anchor_mode "raw"
 
 # KEYDIFF 6K budget
 echo ""
-echo "--- KEYDIFF 6K budget (raw anchor, shared token positions) ---"
+echo "--- KEYDIFF 6K budget (raw anchor, per-KV-head token positions) ---"
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 6144 \
@@ -80,8 +81,8 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff_6k" \
     --eviction "keydiff" \
-    --keydiff_anchor_mode "raw" \
-    --keydiff_shared_token_indices
+    --attn_implementation "sdpa" \
+    --keydiff_anchor_mode "raw"
 
 # Sink 8K baseline
 echo ""
@@ -96,6 +97,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "sink" \
     --eviction "sink" \
+    --attn_implementation "sdpa" \
     --sink_tokens 4
 
 # Compute scores

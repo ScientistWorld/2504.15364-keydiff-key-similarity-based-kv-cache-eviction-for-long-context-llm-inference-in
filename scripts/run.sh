@@ -11,7 +11,7 @@ export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export CUDA_MODULE_LOADING=LAZY
 
-MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
 ATTN_IMPL="sdpa"
 MAX_EXAMPLES=3
@@ -26,6 +26,7 @@ rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
       /home/user/logs/task_keydiff_sw_*_results.json \
+      /home/user/logs/task_keydiff_abspos_*_results.json \
       /home/user/logs/task_keydiff_per_head_*_results.json \
       /home/user/logs/task_keydiff_shared_sw_*_results.json \
       /home/user/logs/task_sink_*_results.json \
@@ -33,6 +34,7 @@ rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/keydiff_scores.json \
       /home/user/logs/keydiff_6k_scores.json \
       /home/user/logs/keydiff_sw_scores.json \
+      /home/user/logs/keydiff_abspos_scores.json \
       /home/user/logs/keydiff_per_head_scores.json \
       /home/user/logs/keydiff_shared_sw_scores.json \
       /home/user/logs/sink_scores.json
@@ -91,7 +93,7 @@ python3.12 /home/user/method/runner.py \
 
 # ======= KEYDIFF 8K Budget =======
 echo ""
-echo "========== KEYDIFF 8K Budget (raw anchor, shared token positions) =========="
+echo "========== KEYDIFF 8K Budget (raw anchor, per-KV-head token positions) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -103,12 +105,11 @@ python3.12 /home/user/method/runner.py \
     --output_prefix "keydiff" \
     --eviction "keydiff" \
     --keydiff_anchor_mode "raw" \
-    --attn_implementation "$ATTN_IMPL" \
-    --keydiff_shared_token_indices
+    --attn_implementation "$ATTN_IMPL"
 
-# ======= KEYDIFF 8K Per-head diagnostic =======
+# ======= KEYDIFF 8K Absolute cache_position diagnostic =======
 echo ""
-echo "========== KEYDIFF 8K Budget (raw anchor, per-head diagnostic) =========="
+echo "========== KEYDIFF 8K Budget (absolute cache_position diagnostic) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -117,10 +118,11 @@ python3.12 /home/user/method/runner.py \
     --max_new_tokens $MAX_NEW_TOKENS \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_per_head" \
+    --output_prefix "keydiff_abspos" \
     --eviction "keydiff" \
     --attn_implementation "$ATTN_IMPL" \
-    --keydiff_anchor_mode "raw"
+    --keydiff_anchor_mode "raw" \
+    --cache_position_mode "absolute"
 
 # ======= KEYDIFF 8K with sliding window =======
 echo ""

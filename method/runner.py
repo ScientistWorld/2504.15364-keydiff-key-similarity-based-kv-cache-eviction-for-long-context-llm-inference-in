@@ -155,7 +155,7 @@ def run_task(
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=str, default="/home/user/shared/models/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model", type=str, default="/home/user/data/downloads/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--budget", type=int, default=8192)
     parser.add_argument("--block_size", type=int, default=128)
     parser.add_argument("--max_examples", type=int, default=None)
@@ -174,6 +174,9 @@ def main():
     parser.add_argument("--attn_implementation", type=str, default="sdpa",
         choices=["eager", "sdpa", "flash_attention_2"],
         help="Attention backend. SDPA matches the coherent full-KV baseline in this environment.")
+    parser.add_argument("--cache_position_mode", type=str, default="compact",
+        choices=["compact", "absolute"],
+        help="Transformers cache_position convention after eviction; RoPE position_ids always remain absolute.")
     parser.add_argument("--eviction", type=str, default="keydiff",
         choices=["keydiff", "sink"],
         help="Eviction policy: 'keydiff' (KEYDIFF) or 'sink' (StreamingLLM/Sink)")
@@ -204,6 +207,7 @@ def main():
     print(f"  Data dir: {args.data_dir}")
     print(f"  Output prefix: {args.output_prefix}")
     print(f"  Attention implementation: {args.attn_implementation}")
+    print(f"  Cache position mode: {args.cache_position_mode}")
 
     # For full KV baseline: use large budget (32K) so eviction never triggers on our 8K inputs
     # This avoids the OOM issue while still using block-wise processing like KEYDIFF
@@ -223,6 +227,7 @@ def main():
         keydiff_anchor_mode=args.keydiff_anchor_mode,
         keydiff_shared_token_indices=args.keydiff_shared_token_indices,
         attn_implementation=args.attn_implementation,
+        cache_position_mode=args.cache_position_mode,
     )
     if args.input_length is not None:
         engine.max_input_length = args.input_length

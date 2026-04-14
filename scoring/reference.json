@@ -175,7 +175,7 @@
       }
     },
     "proxy_longbench_qwen25_1p5b_keydiff_variants": {
-      "description": "Local substitute-model proxy diagnostics for KEYDIFF implementation choices on Qwen2.5-1.5B-Instruct: raw shared-token KEYDIFF, per-KV-head selection, and KEYDIFF with the paper's sliding-window extension.",
+      "description": "Local substitute-model proxy diagnostics for KEYDIFF implementation choices on Qwen2.5-1.5B-Instruct: raw per-KV-head KEYDIFF, absolute cache-position handling, and KEYDIFF with the paper's sliding-window extension.",
       "weight": 0.05,
       "primary_metric": "average",
       "metrics": {
@@ -200,6 +200,12 @@
           "kv_cache_reduction_pct": 75.0
         },
         "keydiff_8k_per_head_selection_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 8.78,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0
+        },
+        "keydiff_8k_absolute_cache_positions_qwen25_1.5b": {
           "type": "proposed",
           "average": 8.78,
           "cache_budget_tokens": 8192,

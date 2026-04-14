@@ -67,6 +67,7 @@ def summarize_method(prefix: str) -> dict:
         "keydiff_6k": 6144,
         "keydiff_norm": 8192,
         "keydiff_sw": 8192,
+        "keydiff_abspos": 8192,
         "keydiff_per_head": 8192,
         "keydiff_shared_sw": 8192,
         "sink": 8192,
@@ -98,6 +99,7 @@ def main():
     keydiff_6k = summarize_method("keydiff_6k")
     keydiff_norm = summarize_method("keydiff_norm")
     keydiff_sw = summarize_method("keydiff_sw")
+    keydiff_abspos = summarize_method("keydiff_abspos")
     keydiff_per_head = summarize_method("keydiff_per_head")
     keydiff_shared_sw = summarize_method("keydiff_shared_sw")
     sink_8k = summarize_method("sink")
@@ -145,6 +147,7 @@ def main():
     if (
         keydiff_norm["task_scores"]
         or keydiff_sw["task_scores"]
+        or keydiff_abspos["task_scores"]
         or keydiff_per_head["task_scores"]
         or keydiff_shared_sw["task_scores"]
     ):
@@ -166,6 +169,12 @@ def main():
                 "average": keydiff_sw["average"],
                 "cache_budget_tokens": keydiff_sw["cache_budget"],
                 "kv_cache_reduction_pct": keydiff_sw["kv_cache_reduction_pct"],
+            }
+        if keydiff_abspos["task_scores"]:
+            results["keydiff_8k_absolute_cache_positions_qwen25_1.5b"] = {
+                "average": keydiff_abspos["average"],
+                "cache_budget_tokens": keydiff_abspos["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_abspos["kv_cache_reduction_pct"],
             }
         if keydiff_per_head["task_scores"]:
             results["keydiff_8k_per_head_selection_qwen25_1.5b"] = {
@@ -191,6 +200,7 @@ def main():
         ("keydiff_6k", keydiff_6k),
         ("keydiff_norm", keydiff_norm),
         ("keydiff_sw", keydiff_sw),
+        ("keydiff_abspos", keydiff_abspos),
         ("keydiff_per_head", keydiff_per_head),
         ("keydiff_shared_sw", keydiff_shared_sw),
         ("sink", sink_8k),

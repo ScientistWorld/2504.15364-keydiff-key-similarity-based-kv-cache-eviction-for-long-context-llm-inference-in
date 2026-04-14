@@ -13,7 +13,7 @@ export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
-MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+MODEL="${MODEL:-/home/user/data/downloads/Qwen2.5-1.5B-Instruct}"
 BUDGET="${BUDGET:-8192}"
 BLOCK_SIZE="${BLOCK_SIZE:-128}"
 MAX_EXAMPLES="${MAX_EXAMPLES:-5}"
@@ -44,7 +44,8 @@ python3.12 /home/user/method/runner.py \
     --max_new_tokens "$MAX_NEW_TOKENS" \
     --eviction "keydiff" \
     --output_prefix "full" \
-    --large_budget \
+    --attn_implementation "sdpa" \
+    --no_eviction \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR"
 
@@ -58,6 +59,7 @@ python3.12 /home/user/method/runner.py \
     --max_examples "$MAX_EXAMPLES" \
     --max_new_tokens "$MAX_NEW_TOKENS" \
     --eviction "sink" \
+    --attn_implementation "sdpa" \
     --sink_tokens 4 \
     --output_prefix "sink" \
     --tasks "$TASKS" \

@@ -146,7 +146,7 @@ def run_synthetic_baseline(
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=str, default="/home/user/shared/models/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model", type=str, default="/home/user/data/downloads/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--budget", type=int, default=8192)
     parser.add_argument("--block_size", type=int, default=128)
     parser.add_argument("--max_examples", type=int, default=5)

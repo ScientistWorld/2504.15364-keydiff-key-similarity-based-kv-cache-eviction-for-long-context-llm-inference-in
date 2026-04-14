@@ -14,7 +14,7 @@ cd /home/user
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 
-MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
 
 mkdir -p /home/user/logs

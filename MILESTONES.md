@@ -35,5 +35,10 @@
 - Added the scored KEYDIFF-variants diagnostic experiment to `scoring/reference.json` so `python3.12 validate.py --compare` passes before submission.
 - Prepared the next GPU test job to compare full KV, KEYDIFF 8K, per-head KEYDIFF, KEYDIFF with sliding-window reserve, and Sink 8K on the focused LongBench proxy.
 
+### [2026-04-14 23:05] - method_runs
+- Restored the main scored KEYDIFF path to the paper-closer per-KV-head token selection instead of shared retained positions.
+- Added an absolute `cache_position` diagnostic while keeping compact cache positions as the default implementation convention.
+- Switched scripts to use the reproducible `data/downloads/Qwen2.5-1.5B-Instruct` model path, with a local symlink into the shared cache and a real fetch in `scripts/download.sh`.
+
 ## Stop Justification
 - Not stopped; another GPU diagnostic job is being submitted to reach `core_claim`.
