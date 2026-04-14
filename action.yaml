@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: pending
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun the focused long-context benchmark after fixing KEYDIFF token eviction to use shared token indices across KV heads and the normalized-key anchor from Equation 8. Goal: verify whether the method now approaches the sane full-KV baseline."
+notes: ""
