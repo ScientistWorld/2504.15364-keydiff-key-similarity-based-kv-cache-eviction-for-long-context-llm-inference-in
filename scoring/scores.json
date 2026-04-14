@@ -3,12 +3,12 @@
     "proxy_longbench_qwen25_1p5b_8k_vs_full": {
       "results": {
         "full_kv_qwen25_1.5b": {
-          "average": 0.0,
+          "average": 19.53,
           "cache_budget_tokens": 32768,
           "kv_cache_reduction_pct": 0.0
         },
         "keydiff_8k_qwen25_1.5b": {
-          "average": 0.0,
+          "average": 18.18,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         }
@@ -17,12 +17,12 @@
     "proxy_longbench_qwen25_1p5b_baselines": {
       "results": {
         "full_kv_qwen25_1.5b": {
-          "average": 0.0,
+          "average": 19.53,
           "cache_budget_tokens": 32768,
           "kv_cache_reduction_pct": 0.0
         },
         "sink_8k_qwen25_1.5b": {
-          "average": 0.0,
+          "average": 10.91,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         }
@@ -31,17 +31,17 @@
     "proxy_longbench_qwen25_1p5b_keydiff_variants": {
       "results": {
         "keydiff_8k_qwen25_1.5b": {
-          "average": 0.0,
+          "average": 18.18,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         },
-        "keydiff_8k_per_head_selection_qwen25_1.5b": {
-          "average": 0.0,
+        "keydiff_8k_absolute_cache_positions_qwen25_1.5b": {
+          "average": 8.89,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         },
         "keydiff_8k_shared_sliding_window_qwen25_1.5b": {
-          "average": 0.0,
+          "average": 17.91,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         }

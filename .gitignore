@@ -186,3 +186,6 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Auto-added by swarm
+data/
