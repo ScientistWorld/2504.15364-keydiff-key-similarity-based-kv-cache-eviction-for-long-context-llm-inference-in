@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry focused LongBench proxy diagnostic under SDPA. The eager-attention run made even full KV degenerate; this run keeps the coherent SDPA baseline and tests shared-token KEYDIFF 8K, per-head diagnostic, shared sliding-window KEYDIFF, Sink 8K, and full KV."
+notes: "Run focused LongBench proxy diagnostic under SDPA after restoring paper-closer per-KV-head KEYDIFF. Compares full KV, KEYDIFF 8K compact cache_position, KEYDIFF 8K absolute cache_position, shared sliding-window KEYDIFF, and Sink 8K."
