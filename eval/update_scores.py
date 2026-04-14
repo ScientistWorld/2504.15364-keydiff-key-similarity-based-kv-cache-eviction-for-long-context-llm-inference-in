@@ -80,6 +80,11 @@ def summarize_method(prefix: str) -> dict:
         "task_scores": task_scores,
         "average": average,
         "cache_budget": cache_budget,
+        "kv_cache_reduction_pct": (
+            round(100.0 * (1.0 - cache_budget / 32768.0), 2)
+            if cache_budget is not None
+            else None
+        ),
         "block_size": block_size,
     }
 
@@ -101,11 +106,13 @@ def main():
             results["full_kv_qwen25_1.5b"] = {
                 "average": full["average"],
                 "cache_budget_tokens": full["cache_budget"],
+                "kv_cache_reduction_pct": full["kv_cache_reduction_pct"],
             }
         if keydiff_8k["task_scores"]:
             results["keydiff_8k_qwen25_1.5b"] = {
                 "average": keydiff_8k["average"],
                 "cache_budget_tokens": keydiff_8k["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_8k["kv_cache_reduction_pct"],
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_8k_vs_full"] = {"results": results}
 
@@ -115,16 +122,19 @@ def main():
             results["full_kv_qwen25_1.5b"] = {
                 "average": full["average"],
                 "cache_budget_tokens": full["cache_budget"],
+                "kv_cache_reduction_pct": full["kv_cache_reduction_pct"],
             }
         if keydiff_6k["task_scores"]:
             results["keydiff_6k_qwen25_1.5b"] = {
                 "average": keydiff_6k["average"],
                 "cache_budget_tokens": keydiff_6k["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_6k["kv_cache_reduction_pct"],
             }
         if sink_8k["task_scores"]:
             results["sink_8k_qwen25_1.5b"] = {
                 "average": sink_8k["average"],
                 "cache_budget_tokens": sink_8k["cache_budget"],
+                "kv_cache_reduction_pct": sink_8k["kv_cache_reduction_pct"],
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_baselines"] = {"results": results}
 
@@ -134,16 +144,19 @@ def main():
             results["keydiff_8k_qwen25_1.5b"] = {
                 "average": keydiff_8k["average"],
                 "cache_budget_tokens": keydiff_8k["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_8k["kv_cache_reduction_pct"],
             }
         if keydiff_norm["task_scores"]:
             results["keydiff_8k_normalized_anchor_qwen25_1.5b"] = {
                 "average": keydiff_norm["average"],
                 "cache_budget_tokens": keydiff_norm["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_norm["kv_cache_reduction_pct"],
             }
         if keydiff_sw["task_scores"]:
             results["keydiff_8k_sliding_window_qwen25_1.5b"] = {
                 "average": keydiff_sw["average"],
                 "cache_budget_tokens": keydiff_sw["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_sw["kv_cache_reduction_pct"],
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_keydiff_variants"] = {"results": results}
 

@@ -12,28 +12,36 @@
         "cache_budget_tokens": {
           "higher_is_better": false,
           "coefficient": -0.15
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.25
         }
       },
       "results": {
         "keydiff_2k_llama32_3b": {
           "type": "proposed",
           "average": 38.14,
-          "cache_budget_tokens": 2048
+          "cache_budget_tokens": 2048,
+          "kv_cache_reduction_pct": 75.0
         },
         "keydiff_4k_llama32_3b": {
           "type": "proposed",
           "average": 43.67,
-          "cache_budget_tokens": 4096
+          "cache_budget_tokens": 4096,
+          "kv_cache_reduction_pct": 50.0
         },
         "keydiff_6k_llama32_3b": {
           "type": "proposed",
           "average": 45.27,
-          "cache_budget_tokens": 6144
+          "cache_budget_tokens": 6144,
+          "kv_cache_reduction_pct": 33.0
         },
         "keydiff_8k_llama32_3b": {
           "type": "proposed",
           "average": 45.78,
-          "cache_budget_tokens": 8192
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 23.0
         }
       }
     },
@@ -45,32 +53,52 @@
         "average": {
           "higher_is_better": true,
           "coefficient": 1.0
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.25
+        },
+        "cache_budget_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.15
         }
       },
       "results": {
         "full_kv_llama32_3b": {
           "type": "baseline",
-          "average": 45.87
+          "average": 45.87,
+          "kv_cache_reduction_pct": 0.0,
+          "cache_budget_tokens": 32768
         },
         "h2o_8k_llama32_3b": {
           "type": "baseline",
-          "average": 33.46
+          "average": 33.46,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
         },
         "tova_8k_llama32_3b": {
           "type": "baseline",
-          "average": 43.21
+          "average": 43.21,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
         },
         "sink_8k_llama32_3b": {
           "type": "baseline",
-          "average": 41.97
+          "average": 41.97,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
         },
         "snapkv_8k_llama32_3b": {
           "type": "baseline",
-          "average": 44.96
+          "average": 44.96,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
         },
         "keydiff_8k_llama32_3b": {
           "type": "proposed",
-          "average": 45.78
+          "average": 45.78,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
         }
       }
     },
@@ -86,18 +114,24 @@
         "cache_budget_tokens": {
           "higher_is_better": false,
           "coefficient": -0.15
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.25
         }
       },
       "results": {
         "full_kv_qwen25_1.5b": {
           "type": "baseline",
           "average": 11.79,
-          "cache_budget_tokens": 32768
+          "cache_budget_tokens": 32768,
+          "kv_cache_reduction_pct": 0.0
         },
         "keydiff_8k_qwen25_1.5b": {
           "type": "proposed",
           "average": 8.78,
-          "cache_budget_tokens": 8192
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0
         }
       }
     },
@@ -113,23 +147,30 @@
         "cache_budget_tokens": {
           "higher_is_better": false,
           "coefficient": -0.15
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.25
         }
       },
       "results": {
         "full_kv_qwen25_1.5b": {
           "type": "baseline",
           "average": 11.79,
-          "cache_budget_tokens": 32768
+          "cache_budget_tokens": 32768,
+          "kv_cache_reduction_pct": 0.0
         },
         "keydiff_6k_qwen25_1.5b": {
           "type": "proposed",
           "average": 7.2,
-          "cache_budget_tokens": 6144
+          "cache_budget_tokens": 6144,
+          "kv_cache_reduction_pct": 81.25
         },
         "sink_8k_qwen25_1.5b": {
           "type": "baseline",
           "average": 8.02,
-          "cache_budget_tokens": 8192
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0
         }
       }
     }

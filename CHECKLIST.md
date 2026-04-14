@@ -12,6 +12,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py`
 - [ ] `scoring/scores.json` — reproduced numbers (must match reference.json experiment/metric structure; pending refreshed GPU run)
+- [x] Explicit cache-reduction constraint metric included in reference and score generation
 - [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
 - [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
 - [ ] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)

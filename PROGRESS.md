@@ -66,8 +66,11 @@ The code now passes absolute `position_ids` and compact `cache_position` separat
 
 - `keydiff`: raw anchor, per-head selection, no sliding window
 - `keydiff_6k`: raw anchor, per-head selection, tighter 6K cache budget
+- `keydiff_sw`: raw anchor, per-head selection, 25% recent-token sliding-window reserve
 - `sink`: sink baseline
 - `full`: no-eviction baseline
+
+The scoring contract now includes both quality (`average`) and explicit cache constraints (`cache_budget_tokens`, `kv_cache_reduction_pct`). This prevents future agents from improving the score only by relaxing the memory budget.
 
 ## Reproduced Results (Qwen2.5-1.5B-Instruct, invalidated pre-audit run)
 

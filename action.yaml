@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Smoke plus focused LongBench proxy rerun after fixing KEYDIFF cache-position handling: absolute RoPE position_ids with compact cache_position, then full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K."
+notes: "Smoke plus focused LongBench proxy rerun after fixing KEYDIFF cache-position handling and adding cache-reduction scoring: full KV, raw KEYDIFF 8K, raw KEYDIFF 6K, sliding-window KEYDIFF 8K, and Sink 8K."
