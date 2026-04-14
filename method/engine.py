@@ -14,6 +14,34 @@ from typing import Tuple, List, Union
 from keydiff import keydiff_evict
 
 
+def _forward_with_positions(
+    model,
+    input_ids,
+    past_key_values,
+    use_cache,
+    position_ids,
+    cache_position,
+):
+    """Call a causal LM with absolute RoPE positions and compact cache slots."""
+    kwargs = {
+        "input_ids": input_ids,
+        "past_key_values": past_key_values,
+        "use_cache": use_cache,
+        "position_ids": position_ids,
+    }
+    # Recent transformers models use cache_position for cache updates and
+    # causal-mask construction. After eviction, cache slots are compact even
+    # though RoPE position_ids must remain absolute.
+    kwargs["cache_position"] = cache_position
+    try:
+        return model(**kwargs)
+    except TypeError as exc:
+        if "cache_position" not in str(exc):
+            raise
+        kwargs.pop("cache_position", None)
+        return model(**kwargs)
+
+
 def sink_evict(
     keys: torch.Tensor,
     values: torch.Tensor,
@@ -242,11 +270,27 @@ class KEYDIFFEngine:
         for block_start in range(0, prompt_len, self.block_size):
             block_end = min(block_start + self.block_size, prompt_len)
             block_ids = all_input_ids[:, block_start:block_end]
+            position_ids = torch.arange(
+                block_start,
+                block_end,
+                device=block_ids.device,
+                dtype=torch.long,
+            ).unsqueeze(0)
+            cache_start = self._cache_seq_len(past_key_values)
+            cache_position = torch.arange(
+                cache_start,
+                cache_start + block_ids.shape[1],
+                device=block_ids.device,
+                dtype=torch.long,
+            )
 
-            outputs = self.model(
+            outputs = _forward_with_positions(
+                self.model,
                 input_ids=block_ids,
                 past_key_values=past_key_values,
                 use_cache=True,
+                position_ids=position_ids,
+                cache_position=cache_position,
             )
             past_key_values = outputs.past_key_values
             next_token_logits = outputs.logits[:, -1, :]
@@ -272,10 +316,24 @@ class KEYDIFFEngine:
             if next_token == self.tokenizer.eos_token_id:
                 break
 
-            outputs = self.model(
+            position_ids = torch.tensor(
+                [[prompt_len + len(generated_ids) - 1]],
+                device=next_token_tensor.device,
+                dtype=torch.long,
+            )
+            cache_start = self._cache_seq_len(past_key_values)
+            cache_position = torch.tensor(
+                [cache_start],
+                device=next_token_tensor.device,
+                dtype=torch.long,
+            )
+            outputs = _forward_with_positions(
+                self.model,
                 input_ids=next_token_tensor,
                 past_key_values=past_key_values,
                 use_cache=True,
+                position_ids=position_ids,
+                cache_position=cache_position,
             )
             past_key_values = outputs.past_key_values
 

@@ -3,7 +3,7 @@
 ## What Works
 
 - **KEYDIFF method**: Implemented in `method/keydiff.py` using anchor-based cosine similarity (paper's efficient variant, Equation 8). Operates on per-KV-head dimension for GQA models. Algorithm: compute mean of keys as anchor, compute cosine similarity between each key and anchor, keep N tokens with lowest similarity (most distinctive).
-- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. The engine now preserves retained-token chronological order, avoids re-feeding the last prompt token during generation, and preserves DynamicCache position bookkeeping after eviction.
+- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. The engine now preserves retained-token chronological order, avoids re-feeding the last prompt token during generation, and separates absolute RoPE `position_ids` from compact `cache_position` after eviction so the causal mask remains valid.
 - **Sink eviction**: Implemented in `method/engine.py` as `sink_evict()`. Keeps first N sink tokens + recent tokens, mimicking StreamingLLM.
 - **No-eviction baseline**: `generate_no_eviction()` now uses the same block-wise inference path as KEYDIFF, but with eviction disabled, making the baseline comparison fairer.
 - **Runner**: `method/runner.py` now saves raw predictions plus LongBench answer metadata and scores them with the official LongBench metric implementations vendored into `eval/longbench_metrics.py`. It now also uses official LongBench prompt templates, official per-task generation limits, model-context-length-aware truncation, and chat templating for instruct models.
@@ -50,10 +50,11 @@ Representative observations:
 
 ## Current Method Correction In Progress
 
-The paper text clarifies two details that the failing variant violated:
+The paper text and installed Qwen2 implementation clarify details that the failing variant violated:
 
 - The reported LongBench experiments use the efficient KEYDIFF variant with an anchor computed from **unnormalized cached keys** (`mu(K)` is stated to work as well and is what they use subsequently).
 - The paper is evaluated on GQA models; per-KV-head eviction is therefore a plausible implementation, whereas forcing all KV heads to keep identical token positions appears to degrade the cache badly in practice.
+- Transformers uses `cache_position` to build the causal mask. After eviction, cache slots are compact, but RoPE positions must remain absolute. Passing absolute values as `cache_position` can unmask future tokens inside the current block, which is a likely cause of the repetitive generations seen in the latest KEYDIFF run.
 
 The code has therefore been updated so KEYDIFF is configurable across:
 
@@ -61,11 +62,10 @@ The code has therefore been updated so KEYDIFF is configurable across:
 - per-KV-head token selection vs shared token positions across KV heads
 - optional sliding-window reserve
 
-The next GPU run is set up to compare:
+The code now passes absolute `position_ids` and compact `cache_position` separately. The next GPU run is set up to compare:
 
 - `keydiff`: raw anchor, per-head selection, no sliding window
-- `keydiff_norm`: normalized anchor, per-head selection
-- `keydiff_sw`: raw anchor, per-head selection, 12.5% sliding window
+- `keydiff_6k`: raw anchor, per-head selection, tighter 6K cache budget
 - `sink`: sink baseline
 - `full`: no-eviction baseline
 
@@ -140,6 +140,7 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 21. The first honest long-context run showed that full KV is sensible but KEYDIFF is still broken relative to the paper's claim.
 22. A follow-up audit of the first honest run showed the shared-token-position change across KV heads was likely the wrong direction for GQA models; the implementation is now configurable so the paper-closer raw-anchor per-head variant can be re-evaluated directly.
 23. The KEYDIFF implementation now supports both raw-key and normalized-key anchors. The next run will determine whether the paper's stated raw-key variant restores performance relative to the failing normalized/shared-index variant.
+24. The cache-position handling now uses absolute `position_ids` for RoPE and compact `cache_position` for Transformers causal-mask/cache bookkeeping after eviction.
 
 ## Deviations from Paper
 

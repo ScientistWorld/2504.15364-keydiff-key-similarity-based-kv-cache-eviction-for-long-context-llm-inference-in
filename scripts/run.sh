@@ -24,14 +24,10 @@ mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
-      /home/user/logs/task_keydiff_norm_*_results.json \
-      /home/user/logs/task_keydiff_sw_*_results.json \
       /home/user/logs/task_sink_*_results.json \
       /home/user/logs/full_scores.json \
       /home/user/logs/keydiff_scores.json \
       /home/user/logs/keydiff_6k_scores.json \
-      /home/user/logs/keydiff_norm_scores.json \
-      /home/user/logs/keydiff_sw_scores.json \
       /home/user/logs/sink_scores.json
 
 echo "=========================================="
@@ -96,36 +92,20 @@ python3.12 /home/user/method/runner.py \
     --eviction "keydiff" \
     --keydiff_anchor_mode "raw"
 
-# ======= KEYDIFF 8K Normalized-Anchor Variant =======
+# ======= KEYDIFF 6K Budget =======
 echo ""
-echo "========== KEYDIFF 8K Variant (normalized anchor) =========="
+echo "========== KEYDIFF 6K Budget (raw anchor, per-head selection) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget 8192 \
+    --budget 6144 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_norm" \
+    --output_prefix "keydiff_6k" \
     --eviction "keydiff" \
-    --keydiff_anchor_mode "normalized"
-
-# ======= KEYDIFF 8K Sliding-Window Variant =======
-echo ""
-echo "========== KEYDIFF 8K Variant (12.5% sliding window) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_sw" \
-    --eviction "keydiff" \
-    --keydiff_anchor_mode "raw" \
-    --recent_window_pct 0.125
+    --keydiff_anchor_mode "raw"
 
 # ======= Sink 8K Budget =======
 echo ""
