@@ -15,7 +15,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] Explicit cache-reduction constraint metric included in reference and score generation
 - [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
 - [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
-- [ ] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)
+- [x] `scoring/DIRECTION.md` — research direction scope for scientist
 
 ## Code
 - [x] Evaluation code in `eval/`

@@ -67,6 +67,8 @@ def summarize_method(prefix: str) -> dict:
         "keydiff_6k": 6144,
         "keydiff_norm": 8192,
         "keydiff_sw": 8192,
+        "keydiff_per_head": 8192,
+        "keydiff_shared_sw": 8192,
         "sink": 8192,
     }
     cache_budget = default_budgets.get(prefix)
@@ -96,6 +98,8 @@ def main():
     keydiff_6k = summarize_method("keydiff_6k")
     keydiff_norm = summarize_method("keydiff_norm")
     keydiff_sw = summarize_method("keydiff_sw")
+    keydiff_per_head = summarize_method("keydiff_per_head")
+    keydiff_shared_sw = summarize_method("keydiff_shared_sw")
     sink_8k = summarize_method("sink")
 
     scores = {"experiments": {}}
@@ -138,7 +142,12 @@ def main():
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_baselines"] = {"results": results}
 
-    if keydiff_norm["task_scores"] or keydiff_sw["task_scores"]:
+    if (
+        keydiff_norm["task_scores"]
+        or keydiff_sw["task_scores"]
+        or keydiff_per_head["task_scores"]
+        or keydiff_shared_sw["task_scores"]
+    ):
         results = {}
         if keydiff_8k["task_scores"]:
             results["keydiff_8k_qwen25_1.5b"] = {
@@ -158,6 +167,18 @@ def main():
                 "cache_budget_tokens": keydiff_sw["cache_budget"],
                 "kv_cache_reduction_pct": keydiff_sw["kv_cache_reduction_pct"],
             }
+        if keydiff_per_head["task_scores"]:
+            results["keydiff_8k_per_head_selection_qwen25_1.5b"] = {
+                "average": keydiff_per_head["average"],
+                "cache_budget_tokens": keydiff_per_head["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_per_head["kv_cache_reduction_pct"],
+            }
+        if keydiff_shared_sw["task_scores"]:
+            results["keydiff_8k_shared_sliding_window_qwen25_1.5b"] = {
+                "average": keydiff_shared_sw["average"],
+                "cache_budget_tokens": keydiff_shared_sw["cache_budget"],
+                "kv_cache_reduction_pct": keydiff_shared_sw["kv_cache_reduction_pct"],
+            }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_keydiff_variants"] = {"results": results}
 
     with open("/home/user/scoring/scores.json", "w") as handle:
@@ -170,6 +191,8 @@ def main():
         ("keydiff_6k", keydiff_6k),
         ("keydiff_norm", keydiff_norm),
         ("keydiff_sw", keydiff_sw),
+        ("keydiff_per_head", keydiff_per_head),
+        ("keydiff_shared_sw", keydiff_shared_sw),
         ("sink", sink_8k),
     ]:
         print(

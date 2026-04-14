@@ -15,5 +15,10 @@
 - Added `kv_cache_reduction_pct` as an explicit memory constraint metric in reference and reproduced scoring.
 - Expanded the next GPU run to include KEYDIFF with the paper's sliding-window extension in addition to raw KEYDIFF, 6K KEYDIFF, Sink, and full KV.
 
+### [2026-04-14 20:38] - method_runs
+- Current raw-anchor KEYDIFF diagnostics still showed collapse on early tasks, so `core_claim` remains unclaimed.
+- Added an eager-attention option to materialize causal masks after cache compaction.
+- Prepared a focused GPU job comparing shared-token KEYDIFF, per-head KEYDIFF diagnostic, shared-token sliding-window KEYDIFF, Sink, and full KV on the local LongBench proxy.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Not stopped; another GPU diagnostic job is being submitted to reach `core_claim`.

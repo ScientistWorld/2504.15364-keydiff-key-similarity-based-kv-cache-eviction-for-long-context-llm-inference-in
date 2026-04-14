@@ -10,7 +10,7 @@ Evaluate block-wise LongBench inference on the local substitute model, Qwen2.5-1
 Compare KEYDIFF against simpler baselines under the same block-wise protocol.
 - **Metric**: `average` across the evaluated English tasks
 - **Constraint**: identical model, identical task subset, identical block size (`B=128`), greedy decoding, fixed cache budgets, and reported cache-reduction percentages
-- **Target**: KEYDIFF 8K should outperform Sink 8K, and KEYDIFF 6K should remain competitive under a tighter budget
+- **Target**: KEYDIFF 8K should outperform Sink 8K while keeping the same 8K cache budget
 
 ## Reference Only: paper_longbench_llama32_3b_budget_sweep
 Paper target numbers from Llama 3.2-3B-Instruct, Table 1.

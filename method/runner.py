@@ -171,6 +171,9 @@ def main():
     parser.add_argument("--data_dir", type=str, default="/home/user/data/longbench_raw/data")
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--output_prefix", type=str, default="keydiff")
+    parser.add_argument("--attn_implementation", type=str, default="eager",
+        choices=["eager", "sdpa", "flash_attention_2"],
+        help="Attention backend. Eager materializes the causal mask after cache eviction.")
     parser.add_argument("--eviction", type=str, default="keydiff",
         choices=["keydiff", "sink"],
         help="Eviction policy: 'keydiff' (KEYDIFF) or 'sink' (StreamingLLM/Sink)")
@@ -200,6 +203,7 @@ def main():
         print(f"  Sink tokens: {args.sink_tokens}")
     print(f"  Data dir: {args.data_dir}")
     print(f"  Output prefix: {args.output_prefix}")
+    print(f"  Attention implementation: {args.attn_implementation}")
 
     # For full KV baseline: use large budget (32K) so eviction never triggers on our 8K inputs
     # This avoids the OOM issue while still using block-wise processing like KEYDIFF
@@ -218,6 +222,7 @@ def main():
         sink_tokens=args.sink_tokens,
         keydiff_anchor_mode=args.keydiff_anchor_mode,
         keydiff_shared_token_indices=args.keydiff_shared_token_indices,
+        attn_implementation=args.attn_implementation,
     )
     if args.input_length is not None:
         engine.max_input_length = args.input_length

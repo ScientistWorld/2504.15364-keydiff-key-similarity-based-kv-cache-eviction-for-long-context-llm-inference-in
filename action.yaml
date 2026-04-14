@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Smoke plus focused LongBench proxy rerun after fixing KEYDIFF cache-position handling and adding cache-reduction scoring: full KV, raw KEYDIFF 8K, raw KEYDIFF 6K, sliding-window KEYDIFF 8K, and Sink 8K."
+notes: "Focused LongBench proxy diagnostic after KEYDIFF collapse: force eager attention masks, score shared-token KEYDIFF 8K, per-head diagnostic, shared sliding-window KEYDIFF, Sink 8K, and full KV."

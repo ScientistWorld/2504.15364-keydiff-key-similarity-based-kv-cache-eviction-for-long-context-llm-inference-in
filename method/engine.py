@@ -127,6 +127,7 @@ class KEYDIFFEngine:
         sink_tokens: int = 4,
         keydiff_anchor_mode: str = "raw",
         keydiff_shared_token_indices: bool = False,
+        attn_implementation: str = "eager",
     ):
         self.model_name = model_name
         self.budget = budget
@@ -139,13 +140,15 @@ class KEYDIFFEngine:
         self.sink_tokens = sink_tokens
         self.keydiff_anchor_mode = keydiff_anchor_mode
         self.keydiff_shared_token_indices = keydiff_shared_token_indices
+        self.attn_implementation = attn_implementation
 
-        print(f"Loading model {model_name}...")
+        print(f"Loading model {model_name} with attention={attn_implementation}...")
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
             torch_dtype=torch_dtype,
             device_map=device,
             trust_remote_code=True,
+            attn_implementation=attn_implementation,
         )
         self.model.eval()
 
@@ -370,6 +373,7 @@ def create_engine(
     sink_tokens: int = 4,
     keydiff_anchor_mode: str = "raw",
     keydiff_shared_token_indices: bool = False,
+    attn_implementation: str = "eager",
 ) -> KEYDIFFEngine:
     """Factory function to create a KEYDIFF engine."""
     return KEYDIFFEngine(
@@ -382,4 +386,5 @@ def create_engine(
         sink_tokens=sink_tokens,
         keydiff_anchor_mode=keydiff_anchor_mode,
         keydiff_shared_token_indices=keydiff_shared_token_indices,
+        attn_implementation=attn_implementation,
     )

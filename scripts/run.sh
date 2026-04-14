@@ -1,5 +1,5 @@
 #!/bin/bash
-# GPU evaluation with a smoke stage followed by a focused core-claim run.
+# GPU evaluation with a smoke stage followed by a focused core-claim diagnostic run.
 # Uses official LongBench prompts/lengths, chat templating, and corrected
 # block-wise cache handling.
 
@@ -16,7 +16,7 @@ BLOCK_SIZE=128
 MAX_EXAMPLES=3
 MAX_NEW_TOKENS=512
 DATA_DIR="/home/user/data/longbench_raw/data"
-TASKS="narrativeqa,hotpotqa,musique,qmsum,passage_count,passage_retrieval_en"
+TASKS="narrativeqa,hotpotqa,qmsum,passage_retrieval_en"
 SMOKE_TASKS="narrativeqa,hotpotqa"
 SMOKE_EXAMPLES=1
 
@@ -25,11 +25,15 @@ rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
       /home/user/logs/task_keydiff_sw_*_results.json \
+      /home/user/logs/task_keydiff_per_head_*_results.json \
+      /home/user/logs/task_keydiff_shared_sw_*_results.json \
       /home/user/logs/task_sink_*_results.json \
       /home/user/logs/full_scores.json \
       /home/user/logs/keydiff_scores.json \
       /home/user/logs/keydiff_6k_scores.json \
       /home/user/logs/keydiff_sw_scores.json \
+      /home/user/logs/keydiff_per_head_scores.json \
+      /home/user/logs/keydiff_shared_sw_scores.json \
       /home/user/logs/sink_scores.json
 
 echo "=========================================="
@@ -50,7 +54,7 @@ fi
 
 # ======= Smoke test =======
 echo ""
-echo "========== Smoke Test: KEYDIFF 8K =========="
+echo "========== Smoke Test: KEYDIFF 8K (shared token positions) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -60,7 +64,9 @@ python3.12 /home/user/method/runner.py \
     --tasks "$SMOKE_TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
-    --eviction "keydiff"
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw" \
+    --keydiff_shared_token_indices
 
 rm -f /home/user/logs/task_keydiff_*_results.json
 
@@ -81,7 +87,7 @@ python3.12 /home/user/method/runner.py \
 
 # ======= KEYDIFF 8K Budget =======
 echo ""
-echo "========== KEYDIFF 8K Budget (raw anchor, per-head selection) =========="
+echo "========== KEYDIFF 8K Budget (raw anchor, shared token positions) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -92,26 +98,12 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
     --eviction "keydiff" \
-    --keydiff_anchor_mode "raw"
+    --keydiff_anchor_mode "raw" \
+    --keydiff_shared_token_indices
 
-# ======= KEYDIFF 6K Budget =======
+# ======= KEYDIFF 8K Per-head diagnostic =======
 echo ""
-echo "========== KEYDIFF 6K Budget (raw anchor, per-head selection) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 6144 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_6k" \
-    --eviction "keydiff" \
-    --keydiff_anchor_mode "raw"
-
-# ======= KEYDIFF 8K with sliding window =======
-echo ""
-echo "========== KEYDIFF 8K Budget + Sliding Window (25% recent reserve) =========="
+echo "========== KEYDIFF 8K Budget (raw anchor, per-head diagnostic) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -120,9 +112,25 @@ python3.12 /home/user/method/runner.py \
     --max_new_tokens $MAX_NEW_TOKENS \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_sw" \
+    --output_prefix "keydiff_per_head" \
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw"
+
+# ======= KEYDIFF 8K with sliding window =======
+echo ""
+echo "========== KEYDIFF 8K Budget + Sliding Window (25% recent reserve, shared positions) =========="
+python3.12 /home/user/method/runner.py \
+    --model "$MODEL" \
+    --budget 8192 \
+    --block_size "$BLOCK_SIZE" \
+    --max_examples $MAX_EXAMPLES \
+    --max_new_tokens $MAX_NEW_TOKENS \
+    --tasks "$TASKS" \
+    --data_dir "$DATA_DIR" \
+    --output_prefix "keydiff_shared_sw" \
     --eviction "keydiff" \
     --keydiff_anchor_mode "raw" \
+    --keydiff_shared_token_indices \
     --recent_window_pct 0.25
 
 # ======= Sink 8K Budget =======

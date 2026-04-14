@@ -22,6 +22,7 @@ MAX_EXAMPLES="${MAX_EXAMPLES:-5}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-512}"
 TASKS="${TASKS:-narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa}"
 DATA_DIR="/home/user/data/longbench_raw/data"
+KEYDIFF_SHARED_TOKEN_INDICES="${KEYDIFF_SHARED_TOKEN_INDICES:-1}"
 
 mkdir -p /home/user/logs /home/user/scoring
 
@@ -50,7 +51,9 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "$OUTPUT_PREFIX" \
-    --eviction "keydiff"
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw" \
+    $([ "$KEYDIFF_SHARED_TOKEN_INDICES" = "1" ] && echo "--keydiff_shared_token_indices")
 
 echo ""
 echo "Calling evaluate.sh..."

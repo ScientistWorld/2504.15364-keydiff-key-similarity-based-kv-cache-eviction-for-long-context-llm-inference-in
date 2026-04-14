@@ -53,7 +53,7 @@ python3.12 /home/user/method/runner.py \
 
 # KEYDIFF 8K budget
 echo ""
-echo "--- KEYDIFF 8K budget ---"
+echo "--- KEYDIFF 8K budget (raw anchor, shared token positions) ---"
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 8192 \
@@ -63,11 +63,13 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff" \
-    --eviction "keydiff"
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw" \
+    --keydiff_shared_token_indices
 
 # KEYDIFF 6K budget
 echo ""
-echo "--- KEYDIFF 6K budget ---"
+echo "--- KEYDIFF 6K budget (raw anchor, shared token positions) ---"
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 6144 \
@@ -77,7 +79,9 @@ python3.12 /home/user/method/runner.py \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff_6k" \
-    --eviction "keydiff"
+    --eviction "keydiff" \
+    --keydiff_anchor_mode "raw" \
+    --keydiff_shared_token_indices
 
 # Sink 8K baseline
 echo ""

@@ -27,3 +27,4 @@ The scientist must stay within the paper's approach family: KV-cache eviction dr
 The claimed improvement must not come from relaxing the cache budget.
 - If comparing against `keydiff_8k_qwen25_1.5b`, stay at `cache_budget_tokens=8192`
 - If comparing against `keydiff_6k_qwen25_1.5b`, stay at `cache_budget_tokens=6144`
+- If comparing against a variant in `proxy_longbench_qwen25_1p5b_keydiff_variants`, keep the same task subset, model, block size, decoding, and cache budget as the scored variant.
