@@ -836,6 +836,22 @@ The paper reports the following key reference points on LongBench (average score
 - **Working time**: 0m | **GPU**: 0.0h
 - **Jobs**: 42 total (33 completed, 6 failed)
 
+### Iteration 4: gpt-5.4
+- **Milestone**: `method_runs` | **Status**: done
+- **GPU**: 0.0h
+- **Jobs**: 42 total (33 completed, 6 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-14 20:20] - method_runs
+- KEYDIFF eviction and block-wise LongBench runner execute end-to-end in prior GPU jobs.
+- Latest honest long-context run showed full KV is coherent but KEYDIFF collapsed, so `core_claim` is not yet supported.
+- Patched the inference engine to keep absolute RoPE `position_ids` while using compact `cache_position` for causal-mask/cache bookkeeping after eviction.
+- Next submitted job will re-run full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K on the focused Qwen2.5-1.5B LongBench proxy.
+
+</details>
+
 
 ---
 
@@ -844,4 +860,4 @@ The paper reports the following key reference points on LongBench (average score
 **Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `method_runs`.

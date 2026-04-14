@@ -11,4 +11,4 @@
 - Next submitted job will re-run full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K on the focused Qwen2.5-1.5B LongBench proxy.
 
 ## Stop Justification
-- Not stopped; continuing toward `core_claim`.
+- Completed at milestone `method_runs`.
