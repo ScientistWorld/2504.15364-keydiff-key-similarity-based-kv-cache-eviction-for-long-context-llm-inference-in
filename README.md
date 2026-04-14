@@ -831,6 +831,11 @@ The paper reports the following key reference points on LongBench (average score
 
 </details>
 
+### Iteration 4: gpt-5.4
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 0m | **GPU**: 0.0h
+- **Jobs**: 42 total (33 completed, 6 failed)
+
 
 ---
 
