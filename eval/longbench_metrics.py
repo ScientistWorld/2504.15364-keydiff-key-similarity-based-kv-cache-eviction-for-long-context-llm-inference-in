@@ -8,10 +8,22 @@ offline on compute nodes without depending on the external repository.
 import re
 import string
 from collections import Counter
+from difflib import SequenceMatcher
 
-import jieba
-from fuzzywuzzy import fuzz
-from rouge import Rouge
+try:
+    import jieba
+except ImportError:
+    jieba = None
+
+try:
+    from fuzzywuzzy import fuzz
+except ImportError:
+    fuzz = None
+
+try:
+    from rouge import Rouge
+except ImportError:
+    Rouge = None
 
 
 def normalize_answer(text: str) -> str:
@@ -72,7 +84,9 @@ def code_sim_score(prediction, ground_truth, **kwargs):
         if ("`" not in line) and ("#" not in line) and ("//" not in line):
             candidate = line
             break
-    return fuzz.ratio(candidate, ground_truth) / 100.0
+    if fuzz is not None:
+        return fuzz.ratio(candidate, ground_truth) / 100.0
+    return SequenceMatcher(None, candidate, ground_truth).ratio()
 
 
 def classification_score(prediction, ground_truth, **kwargs):
@@ -89,17 +103,29 @@ def classification_score(prediction, ground_truth, **kwargs):
 
 
 def rouge_score(prediction, ground_truth, **kwargs):
-    rouge = Rouge()
-    try:
-        scores = rouge.get_scores([prediction], [ground_truth], avg=True)
-    except Exception:
+    if Rouge is not None:
+        rouge = Rouge()
+        try:
+            scores = rouge.get_scores([prediction], [ground_truth], avg=True)
+        except Exception:
+            return 0.0
+        return scores["rouge-l"]["f"]
+
+    prediction_tokens = prediction.split()
+    ground_truth_tokens = ground_truth.split()
+    if not prediction_tokens or not ground_truth_tokens:
         return 0.0
-    return scores["rouge-l"]["f"]
+    lcs = _lcs_length(prediction_tokens, ground_truth_tokens)
+    precision = lcs / len(prediction_tokens)
+    recall = lcs / len(ground_truth_tokens)
+    if precision + recall == 0:
+        return 0.0
+    return (2 * precision * recall) / (precision + recall)
 
 
 def rouge_zh_score(prediction, ground_truth, **kwargs):
-    prediction = " ".join(list(jieba.cut(prediction, cut_all=False)))
-    ground_truth = " ".join(list(jieba.cut(ground_truth, cut_all=False)))
+    prediction = " ".join(_zh_tokens(prediction))
+    ground_truth = " ".join(_zh_tokens(ground_truth))
     return rouge_score(prediction, ground_truth)
 
 
@@ -120,13 +146,32 @@ def qa_f1_score(prediction, ground_truth, **kwargs):
 
 
 def qa_f1_zh_score(prediction, ground_truth, **kwargs):
-    prediction_tokens = list(jieba.cut(prediction, cut_all=False))
-    ground_truth_tokens = list(jieba.cut(ground_truth, cut_all=False))
+    prediction_tokens = _zh_tokens(prediction)
+    ground_truth_tokens = _zh_tokens(ground_truth)
     prediction_tokens = [normalize_zh_answer(token) for token in prediction_tokens]
     ground_truth_tokens = [normalize_zh_answer(token) for token in ground_truth_tokens]
     prediction_tokens = [token for token in prediction_tokens if token]
     ground_truth_tokens = [token for token in ground_truth_tokens if token]
     return f1_score(prediction_tokens, ground_truth_tokens)
+
+
+def _zh_tokens(text: str):
+    if jieba is not None:
+        return list(jieba.cut(text, cut_all=False))
+    return list(text)
+
+
+def _lcs_length(a, b) -> int:
+    previous = [0] * (len(b) + 1)
+    for token_a in a:
+        current = [0]
+        for j, token_b in enumerate(b, start=1):
+            if token_a == token_b:
+                current.append(previous[j - 1] + 1)
+            else:
+                current.append(max(previous[j], current[-1]))
+        previous = current
+    return previous[-1]
 
 
 DATASET_TO_METRIC = {
@@ -173,4 +218,3 @@ def score_prediction(dataset: str, prediction: str, answers, all_classes=None) -
             ),
         )
     return float(best)
-

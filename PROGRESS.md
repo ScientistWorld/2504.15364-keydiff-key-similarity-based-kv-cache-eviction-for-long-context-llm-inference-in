@@ -10,6 +10,7 @@
 - **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency).
 - **Real LongBench data**: 34 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
 - **Evaluation**: `eval/update_scores.py` is now the single canonical scorer, and `python3.12 validate.py --compare` passes.
+- **Metric dependencies**: `eval/longbench_metrics.py` includes stdlib fallbacks for ROUGE-L, fuzzy code similarity, and Chinese tokenization so compute setup does not need to install optional metric packages.
 - **Reference numbers**: `scoring/reference.json` now separates paper Table 1 targets from local Qwen proxy experiments so the workspace validates cleanly and the deviation is explicit.
 - **Model**: Qwen2.5-1.5B-Instruct available in `/home/user/shared/models/`.
 - **Container**: `environment/container.def` with CUDA 12.1 runtime, Python 3.12, correct PYTHONPATH for pre-installed packages.
@@ -147,6 +148,7 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 24. The cache-position handling now uses absolute `position_ids` for RoPE and compact `cache_position` for Transformers causal-mask/cache bookkeeping after eviction.
 25. The runner now defaults to eager attention to avoid SDPA causal-mask elision after cache compaction.
 26. The next run makes shared retained token positions the main KEYDIFF score and records raw per-head selection as a diagnostic variant.
+27. The first retry after the eager-mask patch hit a setup timeout while installing optional metric packages. Fixed by removing those package installs from `environment/setup.sh` and adding metric fallbacks in `eval/longbench_metrics.py`.
 
 ## Deviations from Paper
 

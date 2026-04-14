@@ -20,5 +20,10 @@
 - Added an eager-attention option to materialize causal masks after cache compaction.
 - Prepared a focused GPU job comparing shared-token KEYDIFF, per-head KEYDIFF diagnostic, shared-token sliding-window KEYDIFF, Sink, and full KV on the local LongBench proxy.
 
+### [2026-04-14 21:04] - method_runs
+- Environment setup timed out while installing optional metric dependencies before the job could start.
+- Removed optional package installs from `environment/setup.sh` and added stdlib metric fallbacks so evaluation imports offline without `rouge`, `jieba`, or `fuzzywuzzy`.
+- Re-submitting the same focused GPU diagnostic job.
+
 ## Stop Justification
 - Not stopped; another GPU diagnostic job is being submitted to reach `core_claim`.
