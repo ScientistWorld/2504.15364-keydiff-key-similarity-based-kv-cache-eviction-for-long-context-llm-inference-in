@@ -1,5 +1,5 @@
 #!/bin/bash
-# GPU evaluation with a smoke stage followed by a focused core-claim diagnostic run.
+# GPU evaluation with a smoke stage followed by an expanded core-claim-plus run.
 # Uses official LongBench prompts/lengths, chat templating, and corrected
 # block-wise cache handling.
 
@@ -14,10 +14,10 @@ export CUDA_MODULE_LOADING=LAZY
 MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
 ATTN_IMPL="sdpa"
-MAX_EXAMPLES=3
+MAX_EXAMPLES=5
 MAX_NEW_TOKENS=512
 DATA_DIR="/home/user/data/longbench_raw/data"
-TASKS="narrativeqa,hotpotqa,qmsum,passage_retrieval_en"
+TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
 SMOKE_TASKS="narrativeqa,hotpotqa"
 SMOKE_EXAMPLES=1
 
@@ -107,22 +107,21 @@ python3.12 /home/user/method/runner.py \
     --keydiff_anchor_mode "raw" \
     --attn_implementation "$ATTN_IMPL"
 
-# ======= KEYDIFF 8K Absolute cache_position diagnostic =======
+# ======= KEYDIFF 6K Budget =======
 echo ""
-echo "========== KEYDIFF 8K Budget (absolute cache_position diagnostic) =========="
+echo "========== KEYDIFF 6K Budget (raw anchor, per-KV-head token positions) =========="
 python3.12 /home/user/method/runner.py \
     --model "$MODEL" \
-    --budget 8192 \
+    --budget 6144 \
     --block_size "$BLOCK_SIZE" \
     --max_examples $MAX_EXAMPLES \
     --max_new_tokens $MAX_NEW_TOKENS \
     --tasks "$TASKS" \
     --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_abspos" \
+    --output_prefix "keydiff_6k" \
     --eviction "keydiff" \
     --attn_implementation "$ATTN_IMPL" \
-    --keydiff_anchor_mode "raw" \
-    --cache_position_mode "absolute"
+    --keydiff_anchor_mode "raw"
 
 # ======= KEYDIFF 8K with sliding window =======
 echo ""

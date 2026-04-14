@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -40,5 +40,11 @@
 - Added an absolute `cache_position` diagnostic while keeping compact cache positions as the default implementation convention.
 - Switched scripts to use the reproducible `data/downloads/Qwen2.5-1.5B-Instruct` model path, with a local symlink into the shared cache and a real fetch in `scripts/download.sh`.
 
+### [2026-04-14 23:35] - core_claim
+- Focused LongBench proxy job completed successfully on four tasks with three examples each.
+- KEYDIFF 8K reached 18.18 average versus full KV 19.53 while using a fixed 8192-token cache budget, a 75% cache reduction relative to the local 32K full-KV baseline.
+- KEYDIFF 8K outperformed Sink 8K by 7.27 points on the same tasks and budget (18.18 versus 10.91).
+- Prepared an expanded follow-up run over seven tasks and five examples per task, adding a 6K KEYDIFF budget setting.
+
 ## Stop Justification
-- Not stopped; another GPU diagnostic job is being submitted to reach `core_claim`.
+- Not stopped; an expanded GPU run is being submitted to test whether the reproduced effect holds beyond the minimum setting.

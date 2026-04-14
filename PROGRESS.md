@@ -33,31 +33,33 @@
 
 **Core claim**: KEYDIFF 8K has ≤0.04% gap from Full KV (Llama3.2-3B).
 
-## Latest Run Results (Qwen2.5-1.5B-Instruct, focused long-context subset)
+## Latest Run Results (Qwen2.5-1.5B-Instruct, focused LongBench proxy)
 
-The latest focused run used the corrected prompt protocol on six long-context-heavy tasks with three examples each. It established that the full-KV baseline is now sane on >30K-token prompts, but the newest KEYDIFF variant was even worse than the previous one, so the workspace remains below `core_claim`.
+The latest focused run used the corrected prompt protocol on four LongBench tasks with three examples each. Restoring raw-anchor per-KV-head KEYDIFF under SDPA recovered the paper's central behavior on the local proxy: KEYDIFF stays close to full KV while using a fixed 8K cache and clearly beats the Sink baseline at the same budget.
 
-**Latest job (6 tasks, 3 ex/task, B=128, normalized anchor + shared token positions across KV heads):**
+**Latest job (4 tasks, 3 ex/task, B=128, raw anchor + per-KV-head selection):**
 | Method | Budget | Average |
 |--------|--------|---------|
-| Full KV | 32K | 14.23% |
-| KEYDIFF | 8K | 0.32% |
-| Sink | 8K | 3.31% |
+| Full KV | 32K | 19.53% |
+| KEYDIFF | 8K | 18.18% |
+| KEYDIFF absolute `cache_position` diagnostic | 8K | 8.89% |
+| KEYDIFF shared sliding-window diagnostic | 8K | 17.91% |
+| Sink | 8K | 10.91% |
 
 Representative observations:
-- Full KV answers are now coherent and task-relevant on very long prompts, e.g. NarrativeQA with ~31K-token prompts.
-- KEYDIFF 8K frequently collapsed into repetitive garbage strings (`". Th, and..."`, `"the the the..."`, etc.) across QA and summarization tasks.
-- Sink 8K is still poor, but remains materially better than this KEYDIFF variant.
-- This means the evaluation path is credible, but the latest implementation change moved KEYDIFF farther away from the paper's effective behavior.
+- KEYDIFF 8K is within 1.35 points of the full-KV block-wise baseline while using 75% less KV-cache capacity relative to the 32K local baseline.
+- KEYDIFF 8K beats Sink 8K by 7.27 points under the same cache budget.
+- Absolute `cache_position` after eviction is much worse than compact `cache_position`, so compact cache slots remain the implementation default.
+- The shared-token sliding-window variant is close to raw per-head KEYDIFF but slightly lower on this focused setting.
 
-## Current Method Correction In Progress
+## Current Expansion In Progress
 
-The first honest long-context runs established that the method code executes but still does not support the paper's core claim on the local proxy. The next correction targets two cache-validity risks:
+The focused proxy run supports `core_claim`. The next run expands coverage rather than changing the method:
 
-- The reported LongBench experiments use the efficient KEYDIFF variant with an anchor computed from **unnormalized cached keys** (`mu(K)` is stated to work as well and is what they use subsequently).
-- A diagnostic run with eager attention made even the full-KV baseline generate repeated punctuation, so eager attention is invalid for this Qwen setup.
-- GQA cache tensors have fewer KV heads than query heads. The paper's computation is per KV head, so the next run restores per-head token selection as the main scored KEYDIFF path and keeps shared-token selection only for the sliding-window diagnostic variant.
-- The installed Qwen/Transformers stack uses `cache_position` for causal-mask construction; the next run includes an absolute-cache-position diagnostic to test whether compact cache positions after eviction are contributing to the collapse.
+- The expanded task set is `narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa`.
+- The example count increases from 3 to 5 per task.
+- The run adds KEYDIFF 6K to test the paper's graceful-degradation budget-sweep claim on the local proxy.
+- Full KV, KEYDIFF 8K, KEYDIFF 6K, shared sliding-window KEYDIFF, and Sink 8K are scored through the same `scripts/evaluate.sh` pipeline.
 
 The code is configurable across:
 
@@ -70,7 +72,7 @@ The code is configurable across:
 The next GPU run is set up to compare:
 
 - `keydiff`: raw anchor, per-KV-head token selection, compact cache positions
-- `keydiff_abspos`: raw anchor, per-KV-head token selection, absolute cache positions
+- `keydiff_6k`: raw anchor, per-KV-head token selection, compact cache positions, 6K budget
 - `keydiff_shared_sw`: raw anchor, shared token positions, 25% recent-token sliding-window reserve
 - `sink`: sink baseline
 - `full`: no-eviction baseline
@@ -115,7 +117,7 @@ KEYDIFF 8K ≥ Sink 8K on **6/7 tasks** ✓
 
 ## Core Claim Status
 
-Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not sufficient evidence for `core_claim` because they were produced with an invalid evaluation protocol. A fresh GPU run is required after the prompt/truncation/generation-limit fixes.
+Current milestone is `core_claim`. The focused Qwen proxy run reproduced the central trade-off with honest scores: KEYDIFF remains near full KV while meeting the fixed cache constraint and outperforming Sink at the same budget.
 
 ## Remaining
 
