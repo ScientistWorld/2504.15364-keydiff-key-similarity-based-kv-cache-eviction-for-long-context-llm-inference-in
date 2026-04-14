@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry focused LongBench proxy diagnostic after setup-timeout fix: setup.sh no longer installs optional metric packages; score shared-token KEYDIFF 8K, per-head diagnostic, shared sliding-window KEYDIFF, Sink 8K, and full KV."
+notes: "Retry focused LongBench proxy diagnostic under SDPA. The eager-attention run made even full KV degenerate; this run keeps the coherent SDPA baseline and tests shared-token KEYDIFF 8K, per-head diagnostic, shared sliding-window KEYDIFF, Sink 8K, and full KV."

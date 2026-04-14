@@ -127,7 +127,7 @@ class KEYDIFFEngine:
         sink_tokens: int = 4,
         keydiff_anchor_mode: str = "raw",
         keydiff_shared_token_indices: bool = False,
-        attn_implementation: str = "eager",
+        attn_implementation: str = "sdpa",
     ):
         self.model_name = model_name
         self.budget = budget
@@ -373,7 +373,7 @@ def create_engine(
     sink_tokens: int = 4,
     keydiff_anchor_mode: str = "raw",
     keydiff_shared_token_indices: bool = False,
-    attn_implementation: str = "eager",
+    attn_implementation: str = "sdpa",
 ) -> KEYDIFFEngine:
     """Factory function to create a KEYDIFF engine."""
     return KEYDIFFEngine(

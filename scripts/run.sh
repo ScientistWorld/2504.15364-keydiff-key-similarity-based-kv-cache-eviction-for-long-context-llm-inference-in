@@ -13,6 +13,7 @@ export CUDA_MODULE_LOADING=LAZY
 
 MODEL="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
+ATTN_IMPL="sdpa"
 MAX_EXAMPLES=3
 MAX_NEW_TOKENS=512
 DATA_DIR="/home/user/data/longbench_raw/data"
@@ -41,6 +42,7 @@ echo "KEYDIFF Smoke + Main Evaluation"
 echo "=========================================="
 echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
+echo "Attention implementation: $ATTN_IMPL"
 echo "Tasks: $TASKS"
 echo "Max examples per task: $MAX_EXAMPLES"
 echo "Max new tokens cap: $MAX_NEW_TOKENS"
@@ -66,6 +68,7 @@ python3.12 /home/user/method/runner.py \
     --output_prefix "keydiff" \
     --eviction "keydiff" \
     --keydiff_anchor_mode "raw" \
+    --attn_implementation "$ATTN_IMPL" \
     --keydiff_shared_token_indices
 
 rm -f /home/user/logs/task_keydiff_*_results.json
@@ -83,6 +86,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "full" \
     --eviction "keydiff" \
+    --attn_implementation "$ATTN_IMPL" \
     --no_eviction
 
 # ======= KEYDIFF 8K Budget =======
@@ -99,6 +103,7 @@ python3.12 /home/user/method/runner.py \
     --output_prefix "keydiff" \
     --eviction "keydiff" \
     --keydiff_anchor_mode "raw" \
+    --attn_implementation "$ATTN_IMPL" \
     --keydiff_shared_token_indices
 
 # ======= KEYDIFF 8K Per-head diagnostic =======
@@ -114,6 +119,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "keydiff_per_head" \
     --eviction "keydiff" \
+    --attn_implementation "$ATTN_IMPL" \
     --keydiff_anchor_mode "raw"
 
 # ======= KEYDIFF 8K with sliding window =======
@@ -130,6 +136,7 @@ python3.12 /home/user/method/runner.py \
     --output_prefix "keydiff_shared_sw" \
     --eviction "keydiff" \
     --keydiff_anchor_mode "raw" \
+    --attn_implementation "$ATTN_IMPL" \
     --keydiff_shared_token_indices \
     --recent_window_pct 0.25
 
@@ -146,6 +153,7 @@ python3.12 /home/user/method/runner.py \
     --data_dir "$DATA_DIR" \
     --output_prefix "sink" \
     --eviction "sink" \
+    --attn_implementation "$ATTN_IMPL" \
     --sink_tokens 4
 
 # ======= Compute Scores =======

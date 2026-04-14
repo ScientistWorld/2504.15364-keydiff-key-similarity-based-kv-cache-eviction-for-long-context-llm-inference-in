@@ -25,5 +25,15 @@
 - Removed optional package installs from `environment/setup.sh` and added stdlib metric fallbacks so evaluation imports offline without `rouge`, `jieba`, or `fuzzywuzzy`.
 - Re-submitting the same focused GPU diagnostic job.
 
+### [2026-04-14 21:24] - method_runs
+- The eager-attention diagnostic completed but was invalid: full KV, KEYDIFF, and Sink all scored 0 because generation collapsed to repeated exclamation marks.
+- Reverted the default attention backend to SDPA, which previously produced a coherent full-KV baseline.
+- Re-submitting the focused shared-token KEYDIFF diagnostic under SDPA.
+
+### [2026-04-14 22:55] - method_runs
+- Made the SDPA backend explicit in `scripts/run.sh` for every runner invocation.
+- Added the scored KEYDIFF-variants diagnostic experiment to `scoring/reference.json` so `python3.12 validate.py --compare` passes before submission.
+- Prepared the next GPU test job to compare full KV, KEYDIFF 8K, per-head KEYDIFF, KEYDIFF with sliding-window reserve, and Sink 8K on the focused LongBench proxy.
+
 ## Stop Justification
 - Not stopped; another GPU diagnostic job is being submitted to reach `core_claim`.

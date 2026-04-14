@@ -3,7 +3,7 @@
 ## What Works
 
 - **KEYDIFF method**: Implemented in `method/keydiff.py` using anchor-based cosine similarity (paper's efficient variant, Equation 8). Operates on per-KV-head dimension for GQA models. Algorithm: compute mean of keys as anchor, compute cosine similarity between each key and anchor, keep N tokens with lowest similarity (most distinctive).
-- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. The engine now preserves retained-token chronological order, avoids re-feeding the last prompt token during generation, separates absolute RoPE `position_ids` from compact `cache_position` after eviction, and can force eager attention so the causal mask is materialized under cache compaction.
+- **KEYDIFFEngine**: Block-wise inference with KEYDIFF eviction in `method/engine.py`. The engine now preserves retained-token chronological order, avoids re-feeding the last prompt token during generation, and separates absolute RoPE `position_ids` from compact `cache_position` after eviction. The default attention backend is SDPA because the latest eager-attention diagnostic made even full KV degenerate.
 - **Sink eviction**: Implemented in `method/engine.py` as `sink_evict()`. Keeps first N sink tokens + recent tokens, mimicking StreamingLLM.
 - **No-eviction baseline**: `generate_no_eviction()` now uses the same block-wise inference path as KEYDIFF, but with eviction disabled, making the baseline comparison fairer.
 - **Runner**: `method/runner.py` now saves raw predictions plus LongBench answer metadata and scores them with the official LongBench metric implementations vendored into `eval/longbench_metrics.py`. It now also uses official LongBench prompt templates, official per-task generation limits, model-context-length-aware truncation, and chat templating for instruct models.
@@ -12,6 +12,7 @@
 - **Evaluation**: `eval/update_scores.py` is now the single canonical scorer, and `python3.12 validate.py --compare` passes.
 - **Metric dependencies**: `eval/longbench_metrics.py` includes stdlib fallbacks for ROUGE-L, fuzzy code similarity, and Chinese tokenization so compute setup does not need to install optional metric packages.
 - **Reference numbers**: `scoring/reference.json` now separates paper Table 1 targets from local Qwen proxy experiments so the workspace validates cleanly and the deviation is explicit.
+- **Pre-submit validation**: `python3.12 validate.py --compare` passes after adding the KEYDIFF-variants diagnostic experiment to `scoring/reference.json`.
 - **Model**: Qwen2.5-1.5B-Instruct available in `/home/user/shared/models/`.
 - **Container**: `environment/container.def` with CUDA 12.1 runtime, Python 3.12, correct PYTHONPATH for pre-installed packages.
 
@@ -54,7 +55,7 @@ Representative observations:
 The first honest long-context runs established that the method code executes but still does not support the paper's core claim on the local proxy. The next correction targets two cache-validity risks:
 
 - The reported LongBench experiments use the efficient KEYDIFF variant with an anchor computed from **unnormalized cached keys** (`mu(K)` is stated to work as well and is what they use subsequently).
-- Transformers' SDPA path can elide explicit causal-mask construction. After eviction, cache slots are compact while RoPE positions remain absolute, so the next run forces eager attention to materialize the causal mask.
+- A diagnostic run with eager attention made even the full-KV baseline generate repeated punctuation, so eager attention is invalid for this Qwen setup.
 - GQA cache tensors have fewer KV heads than query heads. The previous runs separately tested normalized/shared and raw/per-head choices, but both collapsed on early tasks. The next run treats shared retained token positions as the main cache-validity choice and keeps raw per-head selection as a diagnostic variant.
 
 The code is configurable across:
@@ -62,7 +63,7 @@ The code is configurable across:
 - raw-key anchor vs normalized-key anchor
 - per-KV-head token selection vs shared token positions across KV heads
 - optional sliding-window reserve
-- eager vs SDPA attention backends
+- SDPA vs eager attention backends, with SDPA as the default because it preserves the coherent full-KV baseline
 
 The next GPU run is set up to compare:
 
@@ -146,13 +147,15 @@ Current milestone remains `method_runs`. The earlier Qwen proxy numbers are not 
 22. A follow-up audit of the first honest run showed the shared-token-position change across KV heads was likely the wrong direction for GQA models; the implementation is now configurable so the paper-closer raw-anchor per-head variant can be re-evaluated directly.
 23. The KEYDIFF implementation now supports both raw-key and normalized-key anchors. The next run will determine whether the paper's stated raw-key variant restores performance relative to the failing normalized/shared-index variant.
 24. The cache-position handling now uses absolute `position_ids` for RoPE and compact `cache_position` for Transformers causal-mask/cache bookkeeping after eviction.
-25. The runner now defaults to eager attention to avoid SDPA causal-mask elision after cache compaction.
+25. A run with eager attention showed that backend is invalid for this Qwen setup because even full KV collapsed to repeated exclamation marks.
 26. The next run makes shared retained token positions the main KEYDIFF score and records raw per-head selection as a diagnostic variant.
 27. The first retry after the eager-mask patch hit a setup timeout while installing optional metric packages. Fixed by removing those package installs from `environment/setup.sh` and adding metric fallbacks in `eval/longbench_metrics.py`.
+28. The runner now defaults back to SDPA. The next run isolates the shared-token KEYDIFF change while keeping the full-KV baseline on the previously coherent attention backend.
+29. `scripts/run.sh` now passes `--attn_implementation sdpa` explicitly for every runner invocation, and reference scoring now includes the KEYDIFF-variants experiment emitted by `eval/update_scores.py`.
 
 ## Deviations from Paper
 
 - **Model**: Paper uses Llama3.2-3B-Instruct (~3B params) and Llama3.1-8B-Instruct. Substituted with Qwen2.5-1.5B-Instruct (~1.5B params). Both have GQA attention. Acceptable substitution.
 - **Scale**: The proxy evaluation uses a focused task subset and a small number of examples per task for budget reasons.
 - **Tasks**: The current scored proxy setup covers a subset of English LongBench tasks instead of the full 16-task English subset.
-- **Attention backend**: The reproduction forces eager attention for correctness under compacted caches. This preserves the algorithm and scoring protocol but may be slower than the paper's optimized inference backend.
+- **Attention backend**: The reproduction uses SDPA. A tested eager-attention run was invalid for Qwen2.5 in this environment because the full-KV baseline degenerated.

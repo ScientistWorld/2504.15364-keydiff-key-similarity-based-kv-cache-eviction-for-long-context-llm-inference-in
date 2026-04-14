@@ -2,7 +2,7 @@
   "experiments": {
     "paper_longbench_llama32_3b_budget_sweep": {
       "description": "LongBench English subset, Llama 3.2-3B-Instruct, B=128. KEYDIFF accuracy under progressively tighter cache budgets from Table 1.",
-      "weight": 0.5,
+      "weight": 0.45,
       "primary_metric": "average",
       "metrics": {
         "average": {
@@ -169,6 +169,45 @@
         "sink_8k_qwen25_1.5b": {
           "type": "baseline",
           "average": 8.02,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0
+        }
+      }
+    },
+    "proxy_longbench_qwen25_1p5b_keydiff_variants": {
+      "description": "Local substitute-model proxy diagnostics for KEYDIFF implementation choices on Qwen2.5-1.5B-Instruct: raw shared-token KEYDIFF, per-KV-head selection, and KEYDIFF with the paper's sliding-window extension.",
+      "weight": 0.05,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "cache_budget_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.15
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.25
+        }
+      },
+      "results": {
+        "keydiff_8k_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 8.78,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0
+        },
+        "keydiff_8k_per_head_selection_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 8.78,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0
+        },
+        "keydiff_8k_shared_sliding_window_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 8.78,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         }

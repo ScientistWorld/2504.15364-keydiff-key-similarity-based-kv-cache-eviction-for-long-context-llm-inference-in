@@ -171,9 +171,9 @@ def main():
     parser.add_argument("--data_dir", type=str, default="/home/user/data/longbench_raw/data")
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--output_prefix", type=str, default="keydiff")
-    parser.add_argument("--attn_implementation", type=str, default="eager",
+    parser.add_argument("--attn_implementation", type=str, default="sdpa",
         choices=["eager", "sdpa", "flash_attention_2"],
-        help="Attention backend. Eager materializes the causal mask after cache eviction.")
+        help="Attention backend. SDPA matches the coherent full-KV baseline in this environment.")
     parser.add_argument("--eviction", type=str, default="keydiff",
         choices=["keydiff", "sink"],
         help="Eviction policy: 'keydiff' (KEYDIFF) or 'sink' (StreamingLLM/Sink)")
