@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -57,5 +57,11 @@
 - Fixed reusable-script hygiene before the next job: stale optional-variant logs are removed before scoring, `scripts/reproduce.sh` calls the canonical evaluator, and the default reproduction size matches the lean seven-task protocol.
 - Tracked the small data loader/procedural data files while keeping the fetched LongBench extraction gitignored and reproducible through `scripts/download.sh`.
 
+### [2026-04-15 00:43] - core_claim_plus
+- Lean seven-task expansion completed successfully in 5 minutes.
+- Full KV scored 35.35, KEYDIFF 8K scored 33.53 with 75% KV-cache reduction, KEYDIFF 6K scored 34.41 with 81.25% KV-cache reduction, and Sink 8K scored 21.70.
+- This extends the core claim beyond the minimum setting: KEYDIFF remains near full KV across seven tasks and outperforms Sink by 11.83 points at the same 8K budget.
+- Prepared a broader all-supported-English-task follow-up run with the same four-way comparison to push coverage further.
+
 ## Stop Justification
-- Not stopped; an expanded GPU run is being submitted to test whether the reproduced effect holds beyond the minimum setting.
+- Not stopped; a broader GPU run is being submitted to test whether the reproduced effect holds across all supported English LongBench tasks.

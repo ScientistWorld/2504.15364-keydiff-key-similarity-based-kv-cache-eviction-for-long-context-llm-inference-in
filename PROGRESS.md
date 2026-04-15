@@ -54,12 +54,23 @@ Representative observations:
 
 ## Current Expansion In Progress
 
-The focused proxy run supports `core_claim`. A seven-task, five-example expansion was attempted, but the job exceeded the one-hour window after completing the full-KV pass and before producing KEYDIFF scores. The next submitted run keeps the same expansion intent but reduces the per-task example count so it can finish:
+The focused proxy run supports `core_claim`. A seven-task, five-example expansion was attempted, but the job exceeded the one-hour window after completing the full-KV pass and before producing KEYDIFF scores. A reduced two-example expansion then completed successfully:
 
 - The expanded task set is `narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa`.
 - The example count is 2 per task to fit the scheduler time limit.
 - The run adds KEYDIFF 6K to test the paper's graceful-degradation budget-sweep claim on the local proxy.
 - Full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K are scored through the same `scripts/evaluate.sh` pipeline.
+
+Completed seven-task scores:
+
+| Method | Budget | KV reduction | Average |
+|--------|--------|--------------|---------|
+| Full KV | 32K | 0.00% | 35.35 |
+| KEYDIFF | 8K | 75.00% | 33.53 |
+| KEYDIFF | 6K | 81.25% | 34.41 |
+| Sink | 8K | 75.00% | 21.70 |
+
+This supports `core_claim_plus`: the KEYDIFF 8K gap from full KV is 1.82 points on the expanded setting, and KEYDIFF 8K beats Sink 8K by 11.83 points under the same cache budget. The next submitted job expands coverage to all supported English LongBench tasks while keeping two examples per task.
 
 ## Continuation Audit
 

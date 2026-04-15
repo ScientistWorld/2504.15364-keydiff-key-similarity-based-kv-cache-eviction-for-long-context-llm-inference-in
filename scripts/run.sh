@@ -1,5 +1,5 @@
 #!/bin/bash
-# GPU evaluation for a lean core-claim-plus run.
+# GPU evaluation for a broad core-claim-plus run.
 # Uses official LongBench prompts/lengths, chat templating, and corrected
 # block-wise cache handling.
 
@@ -17,7 +17,7 @@ ATTN_IMPL="sdpa"
 MAX_EXAMPLES=2
 MAX_NEW_TOKENS=512
 DATA_DIR="/home/user/data/longbench_raw/data"
-TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
+TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py"
 
 mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \
@@ -40,7 +40,7 @@ rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/sink_scores.json
 
 echo "=========================================="
-echo "KEYDIFF Lean Budget-Sweep Evaluation"
+echo "KEYDIFF Broad Budget-Sweep Evaluation"
 echo "=========================================="
 echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
