@@ -203,3 +203,6 @@ core.[0-9]*
 data/synthetic_*.json
 data/synthetic_manifest.json
 data/synthetic_longbench.py
+
+# Auto-added by swarm
+data/
