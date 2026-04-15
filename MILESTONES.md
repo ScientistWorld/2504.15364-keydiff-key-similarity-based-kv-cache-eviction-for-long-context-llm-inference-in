@@ -79,5 +79,11 @@
 - Confirmed standalone evaluation and `python3.12 validate.py --compare` pass after documentation and scoring-rubric cleanup.
 - Fixed gym-readiness issues: tracked the reusable LongBench loader, removed stale throwaway files, cleaned method-agnostic documentation, and aligned `scoring/EXPERIMENTS.md` with the scored experiments.
 
+### [2026-04-15 02:15] - secondary_claims
+- Re-audited the continuation state with two subagents and local checks.
+- Confirmed the implemented method is the paper's KEYDIFF computation: block-wise inference, mean-key anchor, cosine similarity scoring, and lowest-similarity KV retention.
+- Regenerated `scoring/scores.json` from the checked-in LongBench proxy result files and confirmed `python3.12 validate.py --compare` passes.
+- Submitting a CPU-only packaging validation job to verify container imports, syntax, score regeneration, and scoring validation without spending GPU budget.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

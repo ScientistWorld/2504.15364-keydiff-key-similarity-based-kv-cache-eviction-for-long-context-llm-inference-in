@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: secondary_claims
-notes: "Final verification passed; gym is usable with a documented Qwen2.5-1.5B LongBench proxy limitation."
+notes: "CPU-only packaging validation: runtime imports, syntax checks, score regeneration from existing result files, and validate.py --compare."

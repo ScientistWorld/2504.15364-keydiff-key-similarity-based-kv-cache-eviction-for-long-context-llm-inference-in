@@ -92,6 +92,14 @@ The continuing-agent audit restored `core_claim` from the completed focused run:
 - `scoring/scores.json` contains measured values from the completed GPU job, not copied paper values, and `python3.12 validate.py --compare` passes.
 - Script hygiene was tightened before resubmission so stale diagnostic outputs cannot silently re-enter the score file.
 
+The 2026-04-15 continuation audit reconfirmed the same state with two subagents and local checks:
+
+- The paper requires the named KEYDIFF algorithm, specifically mean-anchor cosine scoring with lowest-similarity KV retention under block-wise inference.
+- The current implementation still matches that computation directly.
+- `scripts/evaluate.sh` regenerated the current `scoring/scores.json` from existing per-example result files.
+- Local syntax checks and `python3.12 validate.py --compare` passed.
+- A CPU-only packaging validation job is being submitted to verify the same checks inside the scheduled container path.
+
 The code is configurable across:
 
 - raw-key anchor vs normalized-key anchor
