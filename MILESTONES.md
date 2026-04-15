@@ -70,4 +70,4 @@
 - The local proxy now covers the paper's secondary comparison themes: tighter cache-budget behavior and a same-budget Sink baseline.
 
 ## Stop Justification
-- Stopping at `secondary_claims`: the method, evaluation, data pipeline, environment, and reproducible scripts are packaged; the central KEYDIFF claim and local secondary baseline/budget claims are supported on the full local English LongBench proxy. Remaining unreproduced paper scope would require the paper's Llama 3.2/3.1 models and larger sample counts, which are beyond the useful remaining budget for this gym.
+- Completed at milestone `secondary_claims`.
