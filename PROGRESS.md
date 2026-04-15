@@ -54,12 +54,12 @@ Representative observations:
 
 ## Current Expansion In Progress
 
-The focused proxy run supports `core_claim`. The next run expands coverage rather than changing the method:
+The focused proxy run supports `core_claim`. A seven-task, five-example expansion was attempted, but the job exceeded the one-hour window after completing the full-KV pass and before producing KEYDIFF scores. The next submitted run keeps the same expansion intent but reduces the per-task example count so it can finish:
 
 - The expanded task set is `narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa`.
-- The example count increases from 3 to 5 per task.
+- The example count is 2 per task to fit the scheduler time limit.
 - The run adds KEYDIFF 6K to test the paper's graceful-degradation budget-sweep claim on the local proxy.
-- Full KV, KEYDIFF 8K, KEYDIFF 6K, shared sliding-window KEYDIFF, and Sink 8K are scored through the same `scripts/evaluate.sh` pipeline.
+- Full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K are scored through the same `scripts/evaluate.sh` pipeline.
 
 The code is configurable across:
 
@@ -73,7 +73,6 @@ The next GPU run is set up to compare:
 
 - `keydiff`: raw anchor, per-KV-head token selection, compact cache positions
 - `keydiff_6k`: raw anchor, per-KV-head token selection, compact cache positions, 6K budget
-- `keydiff_shared_sw`: raw anchor, shared token positions, 25% recent-token sliding-window reserve
 - `sink`: sink baseline
 - `full`: no-eviction baseline
 

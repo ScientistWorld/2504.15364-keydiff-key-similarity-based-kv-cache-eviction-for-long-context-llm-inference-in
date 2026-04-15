@@ -46,5 +46,10 @@
 - KEYDIFF 8K outperformed Sink 8K by 7.27 points on the same tasks and budget (18.18 versus 10.91).
 - Prepared an expanded follow-up run over seven tasks and five examples per task, adding a 6K KEYDIFF budget setting.
 
+### [2026-04-15 00:30] - core_claim
+- The seven-task, five-example expansion exceeded the one-hour job window after finishing the full-KV pass and before producing KEYDIFF scores.
+- Reduced the next submitted run to two examples per task while keeping seven tasks, full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K.
+- Tightened `scoring/TARGETS.md` so local targets correspond to experiments the scorer can write to `scores.json`.
+
 ## Stop Justification
 - Not stopped; an expanded GPU run is being submitted to test whether the reproduced effect holds beyond the minimum setting.

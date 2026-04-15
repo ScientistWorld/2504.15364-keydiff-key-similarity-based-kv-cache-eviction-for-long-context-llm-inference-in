@@ -1,5 +1,5 @@
 #!/bin/bash
-# GPU evaluation with a smoke stage followed by an expanded core-claim-plus run.
+# GPU evaluation for a lean core-claim-plus run.
 # Uses official LongBench prompts/lengths, chat templating, and corrected
 # block-wise cache handling.
 
@@ -14,33 +14,23 @@ export CUDA_MODULE_LOADING=LAZY
 MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 BLOCK_SIZE=128
 ATTN_IMPL="sdpa"
-MAX_EXAMPLES=5
+MAX_EXAMPLES=2
 MAX_NEW_TOKENS=512
 DATA_DIR="/home/user/data/longbench_raw/data"
 TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
-SMOKE_TASKS="narrativeqa,hotpotqa"
-SMOKE_EXAMPLES=1
 
 mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
-      /home/user/logs/task_keydiff_sw_*_results.json \
-      /home/user/logs/task_keydiff_abspos_*_results.json \
-      /home/user/logs/task_keydiff_per_head_*_results.json \
-      /home/user/logs/task_keydiff_shared_sw_*_results.json \
       /home/user/logs/task_sink_*_results.json \
       /home/user/logs/full_scores.json \
       /home/user/logs/keydiff_scores.json \
       /home/user/logs/keydiff_6k_scores.json \
-      /home/user/logs/keydiff_sw_scores.json \
-      /home/user/logs/keydiff_abspos_scores.json \
-      /home/user/logs/keydiff_per_head_scores.json \
-      /home/user/logs/keydiff_shared_sw_scores.json \
       /home/user/logs/sink_scores.json
 
 echo "=========================================="
-echo "KEYDIFF Smoke + Main Evaluation"
+echo "KEYDIFF Lean Budget-Sweep Evaluation"
 echo "=========================================="
 echo "Model: $MODEL"
 echo "Block size: $BLOCK_SIZE"
@@ -55,25 +45,6 @@ if [ ! -d "$DATA_DIR" ]; then
     echo "ERROR: LongBench data not found at $DATA_DIR"
     exit 1
 fi
-
-# ======= Smoke test =======
-echo ""
-echo "========== Smoke Test: KEYDIFF 8K (shared token positions) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $SMOKE_EXAMPLES \
-    --max_new_tokens 32 \
-    --tasks "$SMOKE_TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff" \
-    --eviction "keydiff" \
-    --keydiff_anchor_mode "raw" \
-    --attn_implementation "$ATTN_IMPL" \
-    --keydiff_shared_token_indices
-
-rm -f /home/user/logs/task_keydiff_*_results.json
 
 # ======= Full KV (block-wise, no eviction) =======
 echo ""
@@ -122,24 +93,6 @@ python3.12 /home/user/method/runner.py \
     --eviction "keydiff" \
     --attn_implementation "$ATTN_IMPL" \
     --keydiff_anchor_mode "raw"
-
-# ======= KEYDIFF 8K with sliding window =======
-echo ""
-echo "========== KEYDIFF 8K Budget + Sliding Window (25% recent reserve, shared positions) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_shared_sw" \
-    --eviction "keydiff" \
-    --keydiff_anchor_mode "raw" \
-    --attn_implementation "$ATTN_IMPL" \
-    --keydiff_shared_token_indices \
-    --recent_window_pct 0.25
 
 # ======= Sink 8K Budget =======
 echo ""

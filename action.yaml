@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Expand the successful core-claim proxy run to seven LongBench tasks with five examples each. Compares full KV, KEYDIFF 8K, KEYDIFF 6K, shared sliding-window KEYDIFF, and Sink 8K under SDPA."
+notes: "Run a lean seven-task LongBench proxy expansion with two examples per task. Compares full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K under SDPA; reduced from the timed-out five-example expansion."
