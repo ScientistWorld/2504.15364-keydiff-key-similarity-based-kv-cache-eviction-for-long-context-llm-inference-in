@@ -103,7 +103,7 @@
       }
     },
     "proxy_longbench_qwen25_1p5b_8k_vs_full": {
-      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, English LongBench subset, block size 128, KEYDIFF 8K versus a block-wise full-KV baseline.",
+      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, block size 128, KEYDIFF 8K versus a block-wise full-KV baseline.",
       "weight": 0.1,
       "primary_metric": "average",
       "metrics": {
@@ -136,7 +136,7 @@
       }
     },
     "proxy_longbench_qwen25_1p5b_baselines": {
-      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, English LongBench subset, comparing KEYDIFF 6K and Sink 8K against the full-KV block-wise baseline.",
+      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, comparing KEYDIFF 6K and Sink 8K against the full-KV block-wise baseline.",
       "weight": 0.1,
       "primary_metric": "average",
       "metrics": {

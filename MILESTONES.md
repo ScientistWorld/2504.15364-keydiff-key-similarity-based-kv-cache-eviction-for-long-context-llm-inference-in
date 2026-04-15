@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -63,5 +63,11 @@
 - This extends the core claim beyond the minimum setting: KEYDIFF remains near full KV across seven tasks and outperforms Sink by 11.83 points at the same 8K budget.
 - Prepared a broader all-supported-English-task follow-up run with the same four-way comparison to push coverage further.
 
+### [2026-04-15 00:56] - secondary_claims
+- Broad run over all 16 supported English LongBench tasks completed successfully in 8 minutes.
+- Full KV scored 27.40, KEYDIFF 8K scored 25.93 with 75% KV-cache reduction, KEYDIFF 6K scored 25.98 with 81.25% KV-cache reduction, and Sink 8K scored 18.38.
+- This preserves the core quality-versus-memory trade-off across the full local task set: KEYDIFF 8K is within 1.47 points of full KV and beats Sink 8K by 7.55 points.
+- The local proxy now covers the paper's secondary comparison themes: tighter cache-budget behavior and a same-budget Sink baseline.
+
 ## Stop Justification
-- Not stopped; a broader GPU run is being submitted to test whether the reproduced effect holds across all supported English LongBench tasks.
+- Stopping at `secondary_claims`: the method, evaluation, data pipeline, environment, and reproducible scripts are packaged; the central KEYDIFF claim and local secondary baseline/budget claims are supported on the full local English LongBench proxy. Remaining unreproduced paper scope would require the paper's Llama 3.2/3.1 models and larger sample counts, which are beyond the useful remaining budget for this gym.

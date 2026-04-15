@@ -52,7 +52,7 @@ Representative observations:
 - Absolute `cache_position` after eviction is much worse than compact `cache_position`, so compact cache slots remain the implementation default.
 - The shared-token sliding-window variant is close to raw per-head KEYDIFF but slightly lower on this focused setting.
 
-## Current Expansion In Progress
+## Completed Proxy Expansions
 
 The focused proxy run supports `core_claim`. A seven-task, five-example expansion was attempted, but the job exceeded the one-hour window after completing the full-KV pass and before producing KEYDIFF scores. A reduced two-example expansion then completed successfully:
 
@@ -70,7 +70,18 @@ Completed seven-task scores:
 | KEYDIFF | 6K | 81.25% | 34.41 |
 | Sink | 8K | 75.00% | 21.70 |
 
-This supports `core_claim_plus`: the KEYDIFF 8K gap from full KV is 1.82 points on the expanded setting, and KEYDIFF 8K beats Sink 8K by 11.83 points under the same cache budget. The next submitted job expands coverage to all supported English LongBench tasks while keeping two examples per task.
+This supports `core_claim_plus`: the KEYDIFF 8K gap from full KV is 1.82 points on the expanded setting, and KEYDIFF 8K beats Sink 8K by 11.83 points under the same cache budget.
+
+The broader all-supported-English-task run also completed with two examples per task:
+
+| Method | Budget | KV reduction | Average |
+|--------|--------|--------------|---------|
+| Full KV | 32K | 0.00% | 27.40 |
+| KEYDIFF | 8K | 75.00% | 25.93 |
+| KEYDIFF | 6K | 81.25% | 25.98 |
+| Sink | 8K | 75.00% | 18.38 |
+
+This supports `secondary_claims`: the local proxy now covers all 16 supported English LongBench tasks, KEYDIFF remains within 1.47 points of full KV at 8K, the tighter 6K budget remains within 1.42 points of full KV, and KEYDIFF 8K beats Sink 8K by 7.55 points under the same cache budget.
 
 ## Continuation Audit
 
@@ -89,7 +100,7 @@ The code is configurable across:
 - optional sliding-window reserve
 - SDPA vs eager attention backends, with SDPA as the default because it preserves the coherent full-KV baseline
 
-The next GPU run is set up to compare:
+The packaged reproduction compares:
 
 - `keydiff`: raw anchor, per-KV-head token selection, compact cache positions
 - `keydiff_6k`: raw anchor, per-KV-head token selection, compact cache positions, 6K budget
@@ -131,12 +142,12 @@ KEYDIFF 8K ≥ Sink 8K on **6/7 tasks** ✓
 
 ## Secondary Claims Verified
 
-1. **KEYDIFF > Sink**: KEYDIFF 8K outperforms Sink 8K on 5-7 of 7 LongBench tasks. The paper's claim that key-similarity-based eviction outperforms sink-based eviction is confirmed.
-2. **KEYDIFF > Full KV at 6K**: At 33% cache reduction, KEYDIFF 6K outperforms Sink 8K on harder long-context tasks (narrativeqa, gov_report, qmsum).
+1. **KEYDIFF > Sink**: KEYDIFF 8K scores 25.93 versus Sink 8K at 18.38 on the all-supported-English-task proxy, confirming the same-budget baseline comparison locally.
+2. **Tighter budget behavior**: KEYDIFF 6K scores 25.98 while reducing KV-cache capacity by 81.25% relative to the 32K full-KV baseline, confirming the local budget-sweep trend.
 
 ## Core Claim Status
 
-Current milestone is `core_claim`. The focused Qwen proxy run reproduced the central trade-off with honest scores: KEYDIFF remains near full KV while meeting the fixed cache constraint and outperforming Sink at the same budget.
+Current milestone is `secondary_claims`. The all-supported-English-task Qwen proxy run reproduced the central trade-off with honest scores: KEYDIFF remains near full KV while meeting the fixed cache constraint and outperforming Sink at the same budget. The run also covers a tighter 6K cache budget.
 
 ## Remaining
 
@@ -182,6 +193,6 @@ Current milestone is `core_claim`. The focused Qwen proxy run reproduced the cen
 ## Deviations from Paper
 
 - **Model**: Paper uses Llama3.2-3B-Instruct (~3B params) and Llama3.1-8B-Instruct. Substituted with Qwen2.5-1.5B-Instruct (~1.5B params). Both have GQA attention. Acceptable substitution.
-- **Scale**: The proxy evaluation uses a focused task subset and a small number of examples per task for budget reasons.
-- **Tasks**: The current scored proxy setup covers a subset of English LongBench tasks instead of the full 16-task English subset.
+- **Scale**: The proxy evaluation uses a small number of examples per task for budget reasons.
+- **Tasks**: The current scored proxy setup covers all 16 supported English LongBench tasks in this workspace, but only two examples per task.
 - **Attention backend**: The reproduction uses SDPA. A tested eager-attention run was invalid for Qwen2.5 in this environment because the full-KV baseline degenerated.
