@@ -205,4 +205,6 @@ data/synthetic_manifest.json
 data/synthetic_longbench.py
 
 # Auto-added by swarm
-data/
+# Keep reusable data loaders/source files tracked. Fetched benchmark/model
+# artifacts remain ignored by the data/downloads, data/longbench_raw, and
+# data/hf_cache rules above.

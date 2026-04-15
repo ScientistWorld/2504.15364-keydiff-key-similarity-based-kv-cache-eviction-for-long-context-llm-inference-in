@@ -11,19 +11,22 @@
 set -e
 cd /home/user
 
+if ! command -v huggingface-cli >/dev/null 2>&1; then
+    echo "ERROR: huggingface-cli is required. Run environment/setup.sh before scripts/download.sh." >&2
+    exit 1
+fi
+
 # Download LongBench dataset (data.zip). Public fetched data lives under
 # data/downloads/ so a fresh clone can be repopulated by this script.
 LONGDATA_DIR="/home/user/data/downloads/longbench"
 if [ ! -f "$LONGDATA_DIR/data.zip" ]; then
     echo "Downloading LongBench data..."
     mkdir -p "$LONGDATA_DIR"
-    python3 -c "
-import os
-os.makedirs('/home/user/data/hf_cache', exist_ok=True)
-from huggingface_hub import hf_hub_download
-path = hf_hub_download('THUDM/LongBench', 'data.zip', repo_type='dataset', local_dir='/home/user/data/downloads/longbench')
-print(f'Downloaded to: {path}')
-"
+    HF_HOME="${HF_HOME:-/home/user/data/hf_cache}" \
+        huggingface-cli download zai-org/LongBench data.zip \
+        --repo-type dataset \
+        --local-dir "$LONGDATA_DIR" \
+        --local-dir-use-symlinks False
     echo "Extracting LongBench data..."
     cd "$LONGDATA_DIR"
     unzip -o data.zip -d .
@@ -41,22 +44,13 @@ fi
 # Download the open-weight instruction model used by the reproduction.
 # Compute nodes have no internet, so runner.py always points at this local path.
 MODEL_DIR="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
-if [ ! -f "$MODEL_DIR/model.safetensors" ]; then
+if [ ! -f "$MODEL_DIR/config.json" ] || ! ls "$MODEL_DIR"/*.safetensors >/dev/null 2>&1; then
     echo "Downloading Qwen2.5-1.5B-Instruct model..."
     mkdir -p "$MODEL_DIR"
-    python3 - <<'PY'
-from pathlib import Path
-from huggingface_hub import snapshot_download
-
-target = Path("/home/user/data/downloads/Qwen2.5-1.5B-Instruct")
-target.mkdir(parents=True, exist_ok=True)
-path = snapshot_download(
-    repo_id="Qwen/Qwen2.5-1.5B-Instruct",
-    local_dir=str(target),
-    local_dir_use_symlinks=False,
-)
-print(f"Downloaded model to: {path}")
-PY
+    HF_HOME="${HF_HOME:-/home/user/data/hf_cache}" \
+        huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
+        --local-dir "$MODEL_DIR" \
+        --local-dir-use-symlinks False
 else
     echo "Qwen2.5-1.5B-Instruct model already exists at $MODEL_DIR"
 fi
