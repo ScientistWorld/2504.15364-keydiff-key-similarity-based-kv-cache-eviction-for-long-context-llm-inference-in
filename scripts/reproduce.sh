@@ -21,11 +21,29 @@ export CUDA_MODULE_LOADING=LAZY
 MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
 DATA_DIR="/home/user/data/longbench_raw/data"
 TASKS="narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa"
-MAX_EXAMPLES=10
+MAX_EXAMPLES="${MAX_EXAMPLES:-2}"
 MAX_NEW_TOKENS=512
 BLOCK_SIZE=128
 
 mkdir -p /home/user/logs /home/user/scoring
+rm -f /home/user/logs/task_full_*_results.json \
+      /home/user/logs/task_keydiff_*_results.json \
+      /home/user/logs/task_keydiff_6k_*_results.json \
+      /home/user/logs/task_keydiff_norm_*_results.json \
+      /home/user/logs/task_keydiff_sw_*_results.json \
+      /home/user/logs/task_keydiff_abspos_*_results.json \
+      /home/user/logs/task_keydiff_per_head_*_results.json \
+      /home/user/logs/task_keydiff_shared_sw_*_results.json \
+      /home/user/logs/task_sink_*_results.json \
+      /home/user/logs/full_scores.json \
+      /home/user/logs/keydiff_scores.json \
+      /home/user/logs/keydiff_6k_scores.json \
+      /home/user/logs/keydiff_norm_scores.json \
+      /home/user/logs/keydiff_sw_scores.json \
+      /home/user/logs/keydiff_abspos_scores.json \
+      /home/user/logs/keydiff_per_head_scores.json \
+      /home/user/logs/keydiff_shared_sw_scores.json \
+      /home/user/logs/sink_scores.json
 
 echo "=========================================="
 echo "KEYDIFF Reproduction - End to End"
@@ -103,7 +121,7 @@ python3.12 /home/user/method/runner.py \
 # Compute scores
 echo ""
 echo "--- Computing scores ---"
-python3.12 /home/user/eval/update_scores.py
+bash /home/user/scripts/evaluate.sh
 
 echo ""
 echo "=========================================="

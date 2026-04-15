@@ -23,10 +23,20 @@ mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \
       /home/user/logs/task_keydiff_*_results.json \
       /home/user/logs/task_keydiff_6k_*_results.json \
+      /home/user/logs/task_keydiff_norm_*_results.json \
+      /home/user/logs/task_keydiff_sw_*_results.json \
+      /home/user/logs/task_keydiff_abspos_*_results.json \
+      /home/user/logs/task_keydiff_per_head_*_results.json \
+      /home/user/logs/task_keydiff_shared_sw_*_results.json \
       /home/user/logs/task_sink_*_results.json \
       /home/user/logs/full_scores.json \
       /home/user/logs/keydiff_scores.json \
       /home/user/logs/keydiff_6k_scores.json \
+      /home/user/logs/keydiff_norm_scores.json \
+      /home/user/logs/keydiff_sw_scores.json \
+      /home/user/logs/keydiff_abspos_scores.json \
+      /home/user/logs/keydiff_per_head_scores.json \
+      /home/user/logs/keydiff_shared_sw_scores.json \
       /home/user/logs/sink_scores.json
 
 echo "=========================================="

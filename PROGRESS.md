@@ -61,6 +61,15 @@ The focused proxy run supports `core_claim`. A seven-task, five-example expansio
 - The run adds KEYDIFF 6K to test the paper's graceful-degradation budget-sweep claim on the local proxy.
 - Full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K are scored through the same `scripts/evaluate.sh` pipeline.
 
+## Continuation Audit
+
+The continuing-agent audit restored `core_claim` from the completed focused run:
+
+- `method/` implements KEYDIFF directly rather than a surrogate: block-wise inference computes a mean-key anchor, ranks cached KV entries by cosine similarity to the anchor, and keeps the lowest-similarity entries under the cache budget.
+- `eval/` does not import from `method/`; it reads result JSON files and computes LongBench metrics independently.
+- `scoring/scores.json` contains measured values from the completed GPU job, not copied paper values, and `python3.12 validate.py --compare` passes.
+- Script hygiene was tightened before resubmission so stale diagnostic outputs cannot silently re-enter the score file.
+
 The code is configurable across:
 
 - raw-key anchor vs normalized-key anchor

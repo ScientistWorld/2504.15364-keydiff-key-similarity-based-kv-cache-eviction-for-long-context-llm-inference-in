@@ -51,5 +51,11 @@
 - Reduced the next submitted run to two examples per task while keeping seven tasks, full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K.
 - Tightened `scoring/TARGETS.md` so local targets correspond to experiments the scorer can write to `scores.json`.
 
+### [2026-04-15 00:34] - core_claim
+- Continuation audit confirmed the implementation is the paper's KEYDIFF computation: mean-key anchor, cosine similarity, and lowest-similarity KV retention inside a block-wise causal-LM cache.
+- Confirmed `eval/` remains independent from `method/` and `python3.12 validate.py --compare` passes on the checked-in completed run.
+- Fixed reusable-script hygiene before the next job: stale optional-variant logs are removed before scoring, `scripts/reproduce.sh` calls the canonical evaluator, and the default reproduction size matches the lean seven-task protocol.
+- Tracked the small data loader/procedural data files while keeping the fetched LongBench extraction gitignored and reproducible through `scripts/download.sh`.
+
 ## Stop Justification
 - Not stopped; an expanded GPU run is being submitted to test whether the reproduced effect holds beyond the minimum setting.
