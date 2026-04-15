@@ -208,3 +208,6 @@ data/synthetic_longbench.py
 # Keep reusable data loaders/source files tracked. Fetched benchmark/model
 # artifacts remain ignored by the data/downloads, data/longbench_raw, and
 # data/hf_cache rules above.
+
+# Auto-added by swarm
+data/
