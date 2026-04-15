@@ -11,8 +11,9 @@
 set -e
 cd /home/user
 
-# Download LongBench dataset (data.zip)
-LONGDATA_DIR="/home/user/data/longbench_raw"
+# Download LongBench dataset (data.zip). Public fetched data lives under
+# data/downloads/ so a fresh clone can be repopulated by this script.
+LONGDATA_DIR="/home/user/data/downloads/longbench"
 if [ ! -f "$LONGDATA_DIR/data.zip" ]; then
     echo "Downloading LongBench data..."
     mkdir -p "$LONGDATA_DIR"
@@ -20,7 +21,7 @@ if [ ! -f "$LONGDATA_DIR/data.zip" ]; then
 import os
 os.makedirs('/home/user/data/hf_cache', exist_ok=True)
 from huggingface_hub import hf_hub_download
-path = hf_hub_download('THUDM/LongBench', 'data.zip', repo_type='dataset', local_dir='/home/user/data/longbench_raw')
+path = hf_hub_download('THUDM/LongBench', 'data.zip', repo_type='dataset', local_dir='/home/user/data/downloads/longbench')
 print(f'Downloaded to: {path}')
 "
     echo "Extracting LongBench data..."
@@ -29,6 +30,12 @@ print(f'Downloaded to: {path}')
     cd /home/user
 else
     echo "LongBench data already exists at $LONGDATA_DIR"
+    if [ ! -d "$LONGDATA_DIR/data" ]; then
+        echo "Extracting LongBench data..."
+        cd "$LONGDATA_DIR"
+        unzip -o data.zip -d .
+        cd /home/user
+    fi
 fi
 
 # Download the open-weight instruction model used by the reproduction.
@@ -57,15 +64,15 @@ fi
 # Verify
 echo ""
 echo "=== Verification ==="
-echo "LongBench tasks: $(ls /home/user/data/longbench_raw/data/*.jsonl 2>/dev/null | wc -l) task files"
-echo "Sample: narrativeqa has $(wc -l < /home/user/data/longbench_raw/data/narrativeqa.jsonl) examples"
+echo "LongBench tasks: $(ls /home/user/data/downloads/longbench/data/*.jsonl 2>/dev/null | wc -l) task files"
+echo "Sample: narrativeqa has $(wc -l < /home/user/data/downloads/longbench/data/narrativeqa.jsonl) examples"
 echo "Model files: $(ls "$MODEL_DIR" | wc -l) files in $MODEL_DIR"
 
 echo ""
 echo "Download complete!"
 echo ""
 echo "Available data:"
-ls -lh /home/user/data/longbench_raw/data/ | head -20
+ls -lh /home/user/data/downloads/longbench/data/ | head -20
 echo ""
 echo "Available model files:"
 ls -lh "$MODEL_DIR" | head -20

@@ -7,7 +7,7 @@ The local reproducible benchmark is constrained to Qwen2.5-1.5B-Instruct because
 - No substitution with a larger model when claiming improvement on the local proxy experiments
 
 ## Data
-The scientist must evaluate on the local copy of LongBench test data in `data/longbench_raw/data/`.
+The scientist must evaluate on the local copy of LongBench test data in `data/downloads/longbench/data/`.
 - Use only the English LongBench tasks included by this environment
 - Do not add external retrieval, extra supervision, or auxiliary datasets
 

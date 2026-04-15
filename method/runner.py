@@ -72,7 +72,7 @@ def run_task(
     max_new_tokens: int = 128,
     max_examples: Optional[int] = None,
     verbose: bool = False,
-    data_dir: str = "/home/user/data/longbench_raw/data",
+    data_dir: str = "/home/user/data/downloads/longbench/data",
     no_eviction: bool = False,
     input_length: Optional[int] = None,
 ) -> List[Dict]:
@@ -168,7 +168,7 @@ def main():
         help="Force all KV heads to keep the same token positions")
     parser.add_argument("--tasks", type=str,
         default="narrativeqa,hotpotqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py")
-    parser.add_argument("--data_dir", type=str, default="/home/user/data/longbench_raw/data")
+    parser.add_argument("--data_dir", type=str, default="/home/user/data/downloads/longbench/data")
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--output_prefix", type=str, default="keydiff")
     parser.add_argument("--attn_implementation", type=str, default="sdpa",

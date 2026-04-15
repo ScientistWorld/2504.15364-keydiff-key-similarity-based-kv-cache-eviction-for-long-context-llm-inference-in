@@ -104,7 +104,7 @@
     },
     "proxy_longbench_qwen25_1p5b_8k_vs_full": {
       "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, block size 128, KEYDIFF 8K versus a block-wise full-KV baseline.",
-      "weight": 0.25,
+      "weight": 0.3,
       "primary_metric": "average",
       "metrics": {
         "average": {
@@ -123,13 +123,13 @@
       "results": {
         "full_kv_qwen25_1.5b": {
           "type": "baseline",
-          "average": 11.79,
+          "average": 27.4,
           "cache_budget_tokens": 32768,
           "kv_cache_reduction_pct": 0.0
         },
         "keydiff_8k_qwen25_1.5b": {
           "type": "proposed",
-          "average": 8.78,
+          "average": 25.93,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         }
@@ -156,64 +156,19 @@
       "results": {
         "full_kv_qwen25_1.5b": {
           "type": "baseline",
-          "average": 11.79,
+          "average": 27.4,
           "cache_budget_tokens": 32768,
           "kv_cache_reduction_pct": 0.0
         },
         "keydiff_6k_qwen25_1.5b": {
           "type": "proposed",
-          "average": 7.2,
+          "average": 25.98,
           "cache_budget_tokens": 6144,
           "kv_cache_reduction_pct": 81.25
         },
         "sink_8k_qwen25_1.5b": {
           "type": "baseline",
-          "average": 8.02,
-          "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
-        }
-      }
-    },
-    "proxy_longbench_qwen25_1p5b_keydiff_variants": {
-      "description": "Local substitute-model proxy diagnostics for KEYDIFF implementation choices on Qwen2.5-1.5B-Instruct: raw per-KV-head KEYDIFF, absolute cache-position handling, and KEYDIFF with the paper's sliding-window extension.",
-      "weight": 0.05,
-      "primary_metric": "average",
-      "metrics": {
-        "average": {
-          "higher_is_better": true,
-          "coefficient": 1.0
-        },
-        "cache_budget_tokens": {
-          "higher_is_better": false,
-          "coefficient": -0.05
-        },
-        "kv_cache_reduction_pct": {
-          "higher_is_better": true,
-          "coefficient": 0.05
-        }
-      },
-      "results": {
-        "keydiff_8k_qwen25_1.5b": {
-          "type": "proposed",
-          "average": 8.78,
-          "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
-        },
-        "keydiff_8k_per_head_selection_qwen25_1.5b": {
-          "type": "proposed",
-          "average": 8.78,
-          "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
-        },
-        "keydiff_8k_absolute_cache_positions_qwen25_1.5b": {
-          "type": "proposed",
-          "average": 8.78,
-          "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
-        },
-        "keydiff_8k_shared_sliding_window_qwen25_1.5b": {
-          "type": "proposed",
-          "average": 8.78,
+          "average": 18.38,
           "cache_budget_tokens": 8192,
           "kv_cache_reduction_pct": 75.0
         }

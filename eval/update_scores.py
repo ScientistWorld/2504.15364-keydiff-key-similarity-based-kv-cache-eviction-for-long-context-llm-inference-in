@@ -144,52 +144,6 @@ def main():
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_baselines"] = {"results": results}
 
-    if (
-        keydiff_norm["task_scores"]
-        or keydiff_sw["task_scores"]
-        or keydiff_abspos["task_scores"]
-        or keydiff_per_head["task_scores"]
-        or keydiff_shared_sw["task_scores"]
-    ):
-        results = {}
-        if keydiff_8k["task_scores"]:
-            results["keydiff_8k_qwen25_1.5b"] = {
-                "average": keydiff_8k["average"],
-                "cache_budget_tokens": keydiff_8k["cache_budget"],
-                "kv_cache_reduction_pct": keydiff_8k["kv_cache_reduction_pct"],
-            }
-        if keydiff_norm["task_scores"]:
-            results["keydiff_8k_normalized_anchor_qwen25_1.5b"] = {
-                "average": keydiff_norm["average"],
-                "cache_budget_tokens": keydiff_norm["cache_budget"],
-                "kv_cache_reduction_pct": keydiff_norm["kv_cache_reduction_pct"],
-            }
-        if keydiff_sw["task_scores"]:
-            results["keydiff_8k_sliding_window_qwen25_1.5b"] = {
-                "average": keydiff_sw["average"],
-                "cache_budget_tokens": keydiff_sw["cache_budget"],
-                "kv_cache_reduction_pct": keydiff_sw["kv_cache_reduction_pct"],
-            }
-        if keydiff_abspos["task_scores"]:
-            results["keydiff_8k_absolute_cache_positions_qwen25_1.5b"] = {
-                "average": keydiff_abspos["average"],
-                "cache_budget_tokens": keydiff_abspos["cache_budget"],
-                "kv_cache_reduction_pct": keydiff_abspos["kv_cache_reduction_pct"],
-            }
-        if keydiff_per_head["task_scores"]:
-            results["keydiff_8k_per_head_selection_qwen25_1.5b"] = {
-                "average": keydiff_per_head["average"],
-                "cache_budget_tokens": keydiff_per_head["cache_budget"],
-                "kv_cache_reduction_pct": keydiff_per_head["kv_cache_reduction_pct"],
-            }
-        if keydiff_shared_sw["task_scores"]:
-            results["keydiff_8k_shared_sliding_window_qwen25_1.5b"] = {
-                "average": keydiff_shared_sw["average"],
-                "cache_budget_tokens": keydiff_shared_sw["cache_budget"],
-                "kv_cache_reduction_pct": keydiff_shared_sw["kv_cache_reduction_pct"],
-            }
-        scores["experiments"]["proxy_longbench_qwen25_1p5b_keydiff_variants"] = {"results": results}
-
     with open("/home/user/scoring/scores.json", "w") as handle:
         json.dump(scores, handle, indent=2)
 

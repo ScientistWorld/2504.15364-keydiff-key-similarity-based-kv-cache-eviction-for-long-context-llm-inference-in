@@ -31,7 +31,7 @@ python3.12 /home/user/method/runner.py \
     --max_examples 1 \
     --max_new_tokens 10 \
     --tasks "narrativeqa" \
-    --data_dir "/home/user/data/longbench_raw/data" \
+    --data_dir "/home/user/data/downloads/longbench/data" \
     --output_prefix "diag_small" \
     --eviction "keydiff" \
     2>&1
@@ -45,7 +45,7 @@ python3.12 /home/user/method/runner.py \
     --max_examples 1 \
     --max_new_tokens 10 \
     --tasks "narrativeqa" \
-    --data_dir "/home/user/data/longbench_raw/data" \
+    --data_dir "/home/user/data/downloads/longbench/data" \
     --output_prefix "diag_med" \
     --eviction "keydiff" \
     --input_length 2048 \
@@ -60,7 +60,7 @@ python3.12 /home/user/method/runner.py \
     --max_examples 1 \
     --max_new_tokens 10 \
     --tasks "narrativeqa" \
-    --data_dir "/home/user/data/longbench_raw/data" \
+    --data_dir "/home/user/data/downloads/longbench/data" \
     --output_prefix "diag_long" \
     --eviction "keydiff" \
     --input_length 4096 \

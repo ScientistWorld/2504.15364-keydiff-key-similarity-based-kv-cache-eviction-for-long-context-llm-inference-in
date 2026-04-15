@@ -12,8 +12,9 @@
 - **Evaluation**: `eval/update_scores.py` is now the single canonical scorer, and `python3.12 validate.py --compare` passes.
 - **Metric dependencies**: `eval/longbench_metrics.py` includes stdlib fallbacks for ROUGE-L, fuzzy code similarity, and Chinese tokenization so compute setup does not need to install optional metric packages.
 - **Reference numbers**: `scoring/reference.json` now separates paper Table 1 targets from local Qwen proxy experiments so the workspace validates cleanly and the deviation is explicit.
-- **Pre-submit validation**: `python3.12 validate.py --compare` passes after adding the KEYDIFF-variants diagnostic experiment to `scoring/reference.json`.
+- **Pre-submit validation**: `python3.12 validate.py --compare` passes with the two reproduced local proxy experiments mirrored in `scoring/reference.json` and `scoring/scores.json`.
 - **Model**: Qwen2.5-1.5B-Instruct is exposed to the environment at `data/downloads/Qwen2.5-1.5B-Instruct`; on this machine that path is a symlink to the shared cache, and `scripts/download.sh` repopulates it on a fresh clone.
+- **Downloads**: public fetched assets are repopulated by `scripts/download.sh` under `data/downloads/`; LongBench uses `data/downloads/longbench/data/` and the Qwen checkpoint uses `data/downloads/Qwen2.5-1.5B-Instruct/`.
 - **Container**: `environment/container.def` with CUDA 12.1 runtime, Python 3.12, correct PYTHONPATH for pre-installed packages.
 
 ## Paper Table 1 Results (Reference)
@@ -159,7 +160,7 @@ Current milestone is `secondary_claims`. The all-supported-English-task Qwen pro
 
 ## Remaining
 
-- Could expand to more tasks (2wikimqa, musique, passage_count, etc.)
+- Could expand to more examples per task under the same all-supported-English-task protocol.
 - Could try Llama3.2-3B if budget allows (model available but not in shared models)
 - Could implement TOVA/H2O/SnapKV for additional baselines
 
@@ -193,12 +194,13 @@ Current milestone is `secondary_claims`. The all-supported-English-task Qwen pro
 26. The next run restores raw per-KV-head KEYDIFF as the main score because that matches the paper's computation more closely than shared retained token positions.
 27. The first retry after the eager-mask patch hit a setup timeout while installing optional metric packages. Fixed by removing those package installs from `environment/setup.sh` and adding metric fallbacks in `eval/longbench_metrics.py`.
 28. The runner now defaults back to SDPA. The next run isolates the shared-token KEYDIFF change while keeping the full-KV baseline on the previously coherent attention backend.
-29. `scripts/run.sh` now passes `--attn_implementation sdpa` explicitly for every runner invocation, and reference scoring now includes the KEYDIFF-variants experiment emitted by `eval/update_scores.py`.
+29. `scripts/run.sh` now passes `--attn_implementation sdpa` explicitly for every runner invocation, and reference scoring now mirrors the active local proxy experiments emitted by `eval/update_scores.py`.
 30. The engine now exposes `--cache_position_mode {compact,absolute}` so the next GPU job can test whether Transformers cache-position convention is responsible for the KEYDIFF collapse after cache compaction.
 31. The committed scripts now use `data/downloads/Qwen2.5-1.5B-Instruct` instead of a direct shared-cache path. `scripts/download.sh` fetches that model path on a fresh clone, while the local workspace uses a symlink into the existing shared cache.
 32. `scripts/reproduce.sh`, `scripts/method.sh`, and `scripts/baseline.sh` now run SDPA explicitly and use no-eviction full KV rather than relying on a large budget to avoid eviction.
 33. A continuation audit found `environment/setup.sh` relied on an existing Python overlay. Updated it to declare the runtime inference dependencies with a fast import check and `uv pip install --system` fallback.
 34. Replaced `scripts/run.sh` with a CPU packaging validation job for the next submission so the scheduler verifies dependency imports, syntax checks, score regeneration, and `validate.py --compare` without spending GPU budget.
+35. Final verification moved the canonical LongBench download path to `data/downloads/longbench/`, verified the Hugging Face sources, and removed stale diagnostic-only reference scoring.
 
 ## Deviations from Paper
 

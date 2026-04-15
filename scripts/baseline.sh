@@ -19,7 +19,7 @@ BLOCK_SIZE="${BLOCK_SIZE:-128}"
 MAX_EXAMPLES="${MAX_EXAMPLES:-5}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-512}"
 TASKS="${TASKS:-narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa}"
-DATA_DIR="/home/user/data/longbench_raw/data"
+DATA_DIR="/home/user/data/downloads/longbench/data"
 
 mkdir -p /home/user/logs /home/user/scoring
 
