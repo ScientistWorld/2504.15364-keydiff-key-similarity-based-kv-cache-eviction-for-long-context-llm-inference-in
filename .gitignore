@@ -192,3 +192,10 @@ Thumbs.db
 
 # Core dumps
 core.*
+
+# Auto-added by swarm
+environment/overlay.img
+data/
+protocol.md
+*.egg-info
+core.[0-9]*
