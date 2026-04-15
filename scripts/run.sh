@@ -1,129 +1,46 @@
 #!/bin/bash
-# GPU evaluation for a broad core-claim-plus run.
-# Uses official LongBench prompts/lengths, chat templating, and corrected
-# block-wise cache handling.
+# CPU packaging validation job.
+#
+# This job does not rerun GPU inference. It verifies that the container setup
+# installs/imports the runtime packages and that the checked-in result files
+# still satisfy the benchmark scoring contract.
 
 set -e
 
 cd /home/user
 export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
-export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
-export CUDA_MODULE_LOADING=LAZY
 
-MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
-BLOCK_SIZE=128
-ATTN_IMPL="sdpa"
-MAX_EXAMPLES=2
-MAX_NEW_TOKENS=512
-DATA_DIR="/home/user/data/longbench_raw/data"
-TASKS="narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py"
+echo "=== Runtime imports ==="
+python3.12 - <<'PY'
+import torch
+import transformers
+import huggingface_hub
+import safetensors
+import numpy
+import tqdm
 
-mkdir -p /home/user/logs /home/user/scoring
-rm -f /home/user/logs/task_full_*_results.json \
-      /home/user/logs/task_keydiff_*_results.json \
-      /home/user/logs/task_keydiff_6k_*_results.json \
-      /home/user/logs/task_keydiff_norm_*_results.json \
-      /home/user/logs/task_keydiff_sw_*_results.json \
-      /home/user/logs/task_keydiff_abspos_*_results.json \
-      /home/user/logs/task_keydiff_per_head_*_results.json \
-      /home/user/logs/task_keydiff_shared_sw_*_results.json \
-      /home/user/logs/task_sink_*_results.json \
-      /home/user/logs/full_scores.json \
-      /home/user/logs/keydiff_scores.json \
-      /home/user/logs/keydiff_6k_scores.json \
-      /home/user/logs/keydiff_norm_scores.json \
-      /home/user/logs/keydiff_sw_scores.json \
-      /home/user/logs/keydiff_abspos_scores.json \
-      /home/user/logs/keydiff_per_head_scores.json \
-      /home/user/logs/keydiff_shared_sw_scores.json \
-      /home/user/logs/sink_scores.json
+print("torch", torch.__version__)
+print("transformers", transformers.__version__)
+print("huggingface_hub", huggingface_hub.__version__)
+print("safetensors", safetensors.__version__)
+print("numpy", numpy.__version__)
+print("tqdm", tqdm.__version__)
+PY
 
-echo "=========================================="
-echo "KEYDIFF Broad Budget-Sweep Evaluation"
-echo "=========================================="
-echo "Model: $MODEL"
-echo "Block size: $BLOCK_SIZE"
-echo "Attention implementation: $ATTN_IMPL"
-echo "Tasks: $TASKS"
-echo "Max examples per task: $MAX_EXAMPLES"
-echo "Max new tokens cap: $MAX_NEW_TOKENS"
-echo "=========================================="
-
-# Verify data
-if [ ! -d "$DATA_DIR" ]; then
-    echo "ERROR: LongBench data not found at $DATA_DIR"
-    exit 1
-fi
-
-# ======= Full KV (block-wise, no eviction) =======
 echo ""
-echo "========== Full KV (block-wise, no eviction) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 32768 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "full" \
-    --eviction "keydiff" \
-    --attn_implementation "$ATTN_IMPL" \
-    --no_eviction
+echo "=== Syntax checks ==="
+bash -n environment/setup.sh scripts/evaluate.sh scripts/download.sh scripts/reproduce.sh scripts/method.sh scripts/baseline.sh
+python3.12 -m py_compile \
+    method/keydiff.py \
+    method/engine.py \
+    method/runner.py \
+    eval/update_scores.py \
+    eval/longbench_metrics.py
 
-# ======= KEYDIFF 8K Budget =======
 echo ""
-echo "========== KEYDIFF 8K Budget (raw anchor, per-KV-head token positions) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff" \
-    --eviction "keydiff" \
-    --keydiff_anchor_mode "raw" \
-    --attn_implementation "$ATTN_IMPL"
-
-# ======= KEYDIFF 6K Budget =======
-echo ""
-echo "========== KEYDIFF 6K Budget (raw anchor, per-KV-head token positions) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 6144 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "keydiff_6k" \
-    --eviction "keydiff" \
-    --attn_implementation "$ATTN_IMPL" \
-    --keydiff_anchor_mode "raw"
-
-# ======= Sink 8K Budget =======
-echo ""
-echo "========== Sink 8K Budget (4 sink tokens) =========="
-python3.12 /home/user/method/runner.py \
-    --model "$MODEL" \
-    --budget 8192 \
-    --block_size "$BLOCK_SIZE" \
-    --max_examples $MAX_EXAMPLES \
-    --max_new_tokens $MAX_NEW_TOKENS \
-    --tasks "$TASKS" \
-    --data_dir "$DATA_DIR" \
-    --output_prefix "sink" \
-    --eviction "sink" \
-    --attn_implementation "$ATTN_IMPL" \
-    --sink_tokens 4
-
-# ======= Compute Scores =======
-echo ""
-echo "========== Computing Scores =========="
+echo "=== Score validation ==="
 bash /home/user/scripts/evaluate.sh
+python3.12 /home/user/validate.py --compare
 
 echo ""
-echo "GPU evaluation complete!"
+echo "CPU packaging validation complete."

@@ -1,6 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: secondary_claims
-notes: "Completed the KEYDIFF reproduction gym. All-supported-English-task proxy run supports the core trade-off plus same-budget Sink and tighter-budget secondary claims; remaining exact-paper scale would require paper Llama models/larger sample counts beyond the useful remaining budget."
+notes: "CPU packaging validation after making setup.sh self-contained: verify dependency imports, syntax checks, score regeneration, and validate.py --compare without consuming GPU budget."

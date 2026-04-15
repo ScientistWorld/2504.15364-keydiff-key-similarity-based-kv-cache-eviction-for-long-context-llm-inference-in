@@ -1,10 +1,34 @@
 #!/bin/bash
 # Setup script — runs at job startup inside the container.
 #
-# Runtime dependencies are provided by the base environment and workspace
-# overlay. Evaluation metrics include stdlib fallbacks, so this script stays
-# fast and avoids job-startup timeouts from optional package installs.
+# Evaluation metrics include stdlib fallbacks, so this script installs only
+# the packages needed for local model loading and inference.
 
 set -e
+
+python3.12 - <<'PY' && { echo "Dependencies already installed."; exit 0; }
+import importlib
+
+for name in [
+    "torch",
+    "transformers",
+    "huggingface_hub",
+    "safetensors",
+    "numpy",
+    "tqdm",
+]:
+    importlib.import_module(name)
+PY
+
+echo "Installing Python runtime dependencies..."
+uv pip install --system \
+    "torch==2.5.1" \
+    "transformers==4.46.3" \
+    "accelerate==1.1.1" \
+    "huggingface-hub==0.26.5" \
+    "safetensors==0.4.5" \
+    "numpy==1.26.4" \
+    "tqdm==4.67.1" \
+    "sentencepiece==0.2.0"
 
 echo "Setup complete."

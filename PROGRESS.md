@@ -189,6 +189,8 @@ Current milestone is `secondary_claims`. The all-supported-English-task Qwen pro
 30. The engine now exposes `--cache_position_mode {compact,absolute}` so the next GPU job can test whether Transformers cache-position convention is responsible for the KEYDIFF collapse after cache compaction.
 31. The committed scripts now use `data/downloads/Qwen2.5-1.5B-Instruct` instead of a direct shared-cache path. `scripts/download.sh` fetches that model path on a fresh clone, while the local workspace uses a symlink into the existing shared cache.
 32. `scripts/reproduce.sh`, `scripts/method.sh`, and `scripts/baseline.sh` now run SDPA explicitly and use no-eviction full KV rather than relying on a large budget to avoid eviction.
+33. A continuation audit found `environment/setup.sh` relied on an existing Python overlay. Updated it to declare the runtime inference dependencies with a fast import check and `uv pip install --system` fallback.
+34. Replaced `scripts/run.sh` with a CPU packaging validation job for the next submission so the scheduler verifies dependency imports, syntax checks, score regeneration, and `validate.py --compare` without spending GPU budget.
 
 ## Deviations from Paper
 

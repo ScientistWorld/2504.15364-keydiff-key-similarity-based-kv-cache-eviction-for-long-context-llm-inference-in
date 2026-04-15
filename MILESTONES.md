@@ -69,5 +69,10 @@
 - This preserves the core quality-versus-memory trade-off across the full local task set: KEYDIFF 8K is within 1.47 points of full KV and beats Sink 8K by 7.55 points.
 - The local proxy now covers the paper's secondary comparison themes: tighter cache-budget behavior and a same-budget Sink baseline.
 
+### [2026-04-15 01:15] - secondary_claims
+- Audited the completed proxy reproduction and kept the milestone at `secondary_claims`.
+- Added explicit dependency installation to `environment/setup.sh` so the container does not rely silently on a pre-existing Python overlay.
+- Prepared a CPU-only packaging validation job that checks runtime imports, syntax, score regeneration, and `validate.py --compare` without consuming GPU budget.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.
