@@ -74,5 +74,10 @@
 - Added explicit dependency installation to `environment/setup.sh` so the container does not rely silently on a pre-existing Python overlay.
 - Prepared a CPU-only packaging validation job that checks runtime imports, syntax, score regeneration, and `validate.py --compare` without consuming GPU budget.
 
+### [2026-04-15 02:10] - secondary_claims
+- Completed final verification of the workspace without downgrading the milestone.
+- Confirmed standalone evaluation and `python3.12 validate.py --compare` pass after documentation and scoring-rubric cleanup.
+- Fixed gym-readiness issues: tracked the reusable LongBench loader, removed stale throwaway files, cleaned method-agnostic documentation, and aligned `scoring/EXPERIMENTS.md` with the scored experiments.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

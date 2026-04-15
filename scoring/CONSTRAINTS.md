@@ -18,13 +18,13 @@ The scientist must evaluate on the local copy of LongBench test data in `data/lo
 - Official LongBench metrics as implemented in `eval/longbench_metrics.py`
 
 ## Method Family
-The scientist must stay within the paper's approach family: KV-cache eviction driven by key geometry.
-- Eviction decisions may not depend on materialized attention scores
-- The method must operate during block-wise inference under a hard cache budget
-- The method must preserve chronological cache order for retained tokens
+The scientist must stay within the paper's problem family: training-free KV-cache eviction during block-wise long-context inference.
+- Eviction decisions must be made while respecting the hard cache budget after each block
+- Methods must not fine-tune or modify the language model
+- Methods must preserve a valid causal-cache ordering for retained tokens
 
 ## Resource Constraint
 The claimed improvement must not come from relaxing the cache budget.
-- If comparing against `keydiff_8k_qwen25_1.5b`, stay at `cache_budget_tokens=8192`
-- If comparing against `keydiff_6k_qwen25_1.5b`, stay at `cache_budget_tokens=6144`
-- If comparing against a variant in `proxy_longbench_qwen25_1p5b_keydiff_variants`, keep the same task subset, model, block size, decoding, and cache budget as the scored variant.
+- If comparing against the scored 8K budgeted method, stay at `cache_budget_tokens=8192`
+- If comparing against the scored 6K budgeted method, stay at `cache_budget_tokens=6144`
+- Keep the same task subset, model, block size, decoding, and cache budget as the scored result being compared.

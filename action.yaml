@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: secondary_claims
-notes: "CPU packaging validation after making setup.sh self-contained: verify dependency imports, syntax checks, score regeneration, and validate.py --compare without consuming GPU budget."
+notes: "Final verification passed; gym is usable with a documented Qwen2.5-1.5B LongBench proxy limitation."

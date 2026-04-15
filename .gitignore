@@ -195,7 +195,11 @@ core.*
 
 # Auto-added by swarm
 environment/overlay.img
-data/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Unused early synthetic artifacts; the active benchmark uses LongBench.
+data/synthetic_*.json
+data/synthetic_manifest.json
+data/synthetic_longbench.py
