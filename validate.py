@@ -462,17 +462,25 @@ def main():
                         for e in ref_data.get("experiments", {}).values())
         print(f"  reference.json — OK ({n_exp} experiments, {n_methods} methods)")
 
-    # 2. Scoring: scores.json
+    # 2. Scoring: scores.json (and scores_train.json / scores_test.json if
+    # present — those are produced by the designer iteration; earlier
+    # iterations don't create them and are not checked for them).
     if not args.reference_only:
-        scores_path = SCORING_DIR / "scores.json"
-        if not scores_path.exists():
-            print("  scores.json — not found (skipping)")
-        else:
+        for filename in ("scores.json", "scores_train.json", "scores_test.json"):
+            scores_path = SCORING_DIR / filename
+            if not scores_path.exists():
+                # scores.json absence is surfaced; the designer-produced
+                # split files are silently skipped when missing so earlier
+                # iterations don't get spurious noise.
+                if filename == "scores.json":
+                    print(f"  {filename} — not found (skipping)")
+                continue
+
             scores_data = json.loads(scores_path.read_text())
             scores_errors = validate_scores(scores_data, ref_data)
 
             if scores_errors:
-                print(f"  scores.json — {len(scores_errors)} error(s):")
+                print(f"  {filename} — {len(scores_errors)} error(s):")
                 for e in scores_errors:
                     print(f"    ✗ {e}")
                 ok = False
@@ -480,10 +488,32 @@ def main():
                 n_exp = len(scores_data)
                 n_methods = sum(len(m) for m in scores_data.values()
                                 if isinstance(m, dict))
-                print(f"  scores.json — OK ({n_exp} experiments, {n_methods} methods)")
+                print(f"  {filename} — OK ({n_exp} experiments, {n_methods} methods)")
 
-            if args.compare and not scores_errors:
+            if args.compare and not scores_errors and filename == "scores.json":
                 compare_scores(scores_data, ref_data)
+
+        # 2b. Designer-produced shell entry points: if the designer wrote a
+        # scores_train.json / scores_test.json, a matching evaluate_train.sh /
+        # evaluate_test.sh must also exist alongside scripts/evaluate.sh. Only
+        # checked when the corresponding score file is present, so pre-designer
+        # iterations don't get flagged.
+        scripts_dir = WORKSPACE_DIR / "scripts"
+        for score_name, script_name in (
+            ("scores_train.json", "evaluate_train.sh"),
+            ("scores_test.json", "evaluate_test.sh"),
+        ):
+            if not (SCORING_DIR / score_name).exists():
+                continue
+            script_path = scripts_dir / script_name
+            if not script_path.exists():
+                print(
+                    f"  ✗ scripts/{script_name} missing "
+                    f"(required when scoring/{score_name} is present)"
+                )
+                ok = False
+            else:
+                print(f"  scripts/{script_name} — OK")
 
     # 3. Import separation
     print("\n── Structure ──")
