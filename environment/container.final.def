@@ -33,120 +33,115 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 
 
-    # --- Frozen environment (109 packages) ---
-    # Sources: 0 both, 103 overlay-only, 6 setup-only
+    # --- Frozen environment (104 packages) ---
+    # Sources: 7 both, 96 overlay-only, 1 setup-only
     pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
     export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
     uv pip install --system \
-        '0' \  # setup
-        'absl_py==2.4.0' \  # overlay
-        'accelerate==1.13.0' \  # overlay
-        'aiohappyeyeballs==2.6.1' \  # overlay
-        'aiohttp==3.13.5' \  # overlay
-        'aiosignal==1.4.0' \  # overlay
-        'already' \  # setup
-        'annotated_doc==0.0.4' \  # overlay
-        'anyio==4.13.0' \  # overlay
-        'astunparse==1.6.3' \  # overlay
-        'attrs==26.1.0' \  # overlay
-        'certifi==2026.2.25' \  # overlay
-        'charset_normalizer==3.4.7' \  # overlay
-        'click==8.3.2' \  # overlay
-        'cuda_bindings==13.2.0' \  # overlay
-        'cuda_pathfinder==1.5.1' \  # overlay
-        'cuda_toolkit==13.0.2' \  # overlay
-        'datasets==4.8.4' \  # overlay
-        'dill==0.4.1' \  # overlay
-        'echo' \  # setup
-        'exit' \  # setup
-        'filelock==3.25.2' \  # overlay
-        'flatbuffers==25.12.19' \  # overlay
-        'frozenlist==1.8.0' \  # overlay
-        'fsspec==2026.2.0' \  # overlay
-        'gast==0.7.0' \  # overlay
-        'google_pasta==0.2.0' \  # overlay
-        'grpcio==1.80.0' \  # overlay
-        'h11==0.16.0' \  # overlay
-        'h5py==3.16.0' \  # overlay
-        'hf_xet==1.4.3' \  # overlay
-        'httpcore==1.0.9' \  # overlay
-        'httpx==0.28.1' \  # overlay
-        'huggingface_hub==0.36.2' \  # overlay
-        'idna==3.11' \  # overlay
-        'installed.' \  # setup
-        'jinja2==3.1.6' \  # overlay
-        'joblib==1.5.3' \  # overlay
-        'kagglehub==1.0.0' \  # overlay
-        'kagglesdk==0.1.16' \  # overlay
-        'keras==3.14.0' \  # overlay
-        'keras_hub==0.27.1' \  # overlay
-        'keras_nlp==0.27.1' \  # overlay
-        'libclang==18.1.1' \  # overlay
-        'markdown==3.10.2' \  # overlay
-        'markdown_it_py==4.0.0' \  # overlay
-        'markupsafe==3.0.3' \  # overlay
-        'mdurl==0.1.2' \  # overlay
-        'ml_dtypes==0.5.4' \  # overlay
-        'mpmath==1.3.0' \  # overlay
-        'multidict==6.7.1' \  # overlay
-        'multipledispatch==1.0.0' \  # overlay
-        'multiprocess==0.70.19' \  # overlay
-        'namex==0.1.0' \  # overlay
-        'networkx==3.6.1' \  # overlay
-        'numpy==2.4.4' \  # overlay
-        'nvidia_cublas_cu12==12.1.3.1' \  # overlay
-        'nvidia_cuda_cupti_cu12==12.1.105' \  # overlay
-        'nvidia_cuda_nvrtc_cu12==12.1.105' \  # overlay
-        'nvidia_cuda_runtime_cu12==12.1.105' \  # overlay
-        'nvidia_cudnn_cu12==9.1.0.70' \  # overlay
-        'nvidia_cufft_cu12==11.0.2.54' \  # overlay
-        'nvidia_curand_cu12==10.3.2.106' \  # overlay
-        'nvidia_cusolver_cu12==11.4.5.107' \  # overlay
-        'nvidia_cusparse_cu12==12.1.0.106' \  # overlay
-        'nvidia_nccl_cu12==2.21.5' \  # overlay
-        'nvidia_nvjitlink_cu12==12.9.86' \  # overlay
-        'nvidia_nvtx_cu12==12.1.105' \  # overlay
-        'opt_einsum==3.4.0' \  # overlay
-        'optree==0.19.0' \  # overlay
-        'packaging==26.0' \  # overlay
-        'pandas==3.0.2' \  # overlay
-        'pillow==12.2.0' \  # overlay
-        'propcache==0.4.1' \  # overlay
-        'protobuf==7.34.1' \  # overlay
-        'psutil==7.2.2' \  # overlay
-        'pyarrow==23.0.1' \  # overlay
-        'pygments==2.20.0' \  # overlay
-        'python3.12' \  # setup
-        'python_dateutil==2.9.0.post0' \  # overlay
-        'pyyaml==6.0.3' \  # overlay
-        'regex==2026.4.4' \  # overlay
-        'requests==2.33.1' \  # overlay
-        'rich==14.3.3' \  # overlay
-        'safetensors==0.7.0' \  # overlay
-        'scikit_learn==1.8.0' \  # overlay
-        'scipy==1.17.1' \  # overlay
-        'setuptools==70.2.0' \  # overlay
-        'shellingham==1.5.4' \  # overlay
-        'six==1.17.0' \  # overlay
-        'sympy==1.14.0' \  # overlay
-        'tensorboard==2.20.0' \  # overlay
-        'tensorboard_data_server==0.7.2' \  # overlay
-        'tensorflow_text==2.20.1' \  # overlay
-        'termcolor==3.3.0' \  # overlay
-        'threadpoolctl==3.6.0' \  # overlay
-        'tokenizers==0.21.4' \  # overlay
-        'torch==2.5.1+cu121' \  # overlay
-        'tqdm==4.67.3' \  # overlay
-        'transformers==4.51.3' \  # overlay
-        'triton==3.1.0' \  # overlay
-        'typer==0.24.1' \  # overlay
-        'typing_extensions==4.15.0' \  # overlay
-        'urllib3==2.6.3' \  # overlay
-        'werkzeug==3.1.8' \  # overlay
-        'wheel==0.46.3' \  # overlay
-        'wrapt==2.1.2' \  # overlay
-        'xxhash==3.6.0' \  # overlay
-        'yarl==1.23.0'  # overlay
+        'absl_py==2.4.0' \
+        'accelerate==1.13.0' \
+        'aiohappyeyeballs==2.6.1' \
+        'aiohttp==3.13.5' \
+        'aiosignal==1.4.0' \
+        'annotated_doc==0.0.4' \
+        'anyio==4.13.0' \
+        'astunparse==1.6.3' \
+        'attrs==26.1.0' \
+        'certifi==2026.2.25' \
+        'charset_normalizer==3.4.7' \
+        'click==8.3.2' \
+        'cuda_bindings==13.2.0' \
+        'cuda_pathfinder==1.5.1' \
+        'cuda_toolkit==13.0.2' \
+        'datasets==4.8.4' \
+        'dill==0.4.1' \
+        'filelock==3.25.2' \
+        'flatbuffers==25.12.19' \
+        'frozenlist==1.8.0' \
+        'fsspec==2026.2.0' \
+        'gast==0.7.0' \
+        'google_pasta==0.2.0' \
+        'grpcio==1.80.0' \
+        'h11==0.16.0' \
+        'h5py==3.16.0' \
+        'hf_xet==1.4.3' \
+        'httpcore==1.0.9' \
+        'httpx==0.28.1' \
+        'huggingface_hub==0.36.2' \
+        'idna==3.11' \
+        'jinja2==3.1.6' \
+        'joblib==1.5.3' \
+        'kagglehub==1.0.0' \
+        'kagglesdk==0.1.16' \
+        'keras==3.14.0' \
+        'keras_hub==0.27.1' \
+        'keras_nlp==0.27.1' \
+        'libclang==18.1.1' \
+        'markdown==3.10.2' \
+        'markdown_it_py==4.0.0' \
+        'markupsafe==3.0.3' \
+        'mdurl==0.1.2' \
+        'ml_dtypes==0.5.4' \
+        'mpmath==1.3.0' \
+        'multidict==6.7.1' \
+        'multipledispatch==1.0.0' \
+        'multiprocess==0.70.19' \
+        'namex==0.1.0' \
+        'networkx==3.6.1' \
+        'numpy==2.4.4' \
+        'nvidia_cublas_cu12==12.1.3.1' \
+        'nvidia_cuda_cupti_cu12==12.1.105' \
+        'nvidia_cuda_nvrtc_cu12==12.1.105' \
+        'nvidia_cuda_runtime_cu12==12.1.105' \
+        'nvidia_cudnn_cu12==9.1.0.70' \
+        'nvidia_cufft_cu12==11.0.2.54' \
+        'nvidia_curand_cu12==10.3.2.106' \
+        'nvidia_cusolver_cu12==11.4.5.107' \
+        'nvidia_cusparse_cu12==12.1.0.106' \
+        'nvidia_nccl_cu12==2.21.5' \
+        'nvidia_nvjitlink_cu12==12.9.86' \
+        'nvidia_nvtx_cu12==12.1.105' \
+        'opt_einsum==3.4.0' \
+        'optree==0.19.0' \
+        'packaging==26.0' \
+        'pandas==3.0.2' \
+        'pillow==12.2.0' \
+        'propcache==0.4.1' \
+        'protobuf==7.34.1' \
+        'psutil==7.2.2' \
+        'pyarrow==23.0.1' \
+        'pygments==2.20.0' \
+        'python_dateutil==2.9.0.post0' \
+        'pyyaml==6.0.3' \
+        'regex==2026.4.4' \
+        'requests==2.33.1' \
+        'rich==14.3.3' \
+        'safetensors==0.7.0' \
+        'scikit_learn==1.8.0' \
+        'scipy==1.17.1' \
+        'sentencepiece==0.2.0' \
+        'setuptools==70.2.0' \
+        'shellingham==1.5.4' \
+        'six==1.17.0' \
+        'sympy==1.14.0' \
+        'tensorboard==2.20.0' \
+        'tensorboard_data_server==0.7.2' \
+        'tensorflow_text==2.20.1' \
+        'termcolor==3.3.0' \
+        'threadpoolctl==3.6.0' \
+        'tokenizers==0.21.4' \
+        'torch==2.5.1+cu121' \
+        'tqdm==4.67.3' \
+        'transformers==4.51.3' \
+        'triton==3.1.0' \
+        'typer==0.24.1' \
+        'typing_extensions==4.15.0' \
+        'urllib3==2.6.3' \
+        'werkzeug==3.1.8' \
+        'wheel==0.46.3' \
+        'wrapt==2.1.2' \
+        'xxhash==3.6.0' \
+        'yarl==1.23.0'
 
 %environment
     export HOME=/home/user
