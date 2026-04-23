@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Resubmit after environment rewrite: switched to Docker Hub ubuntu:22.04 base with CUDA apt install and simplified setup.sh to stock python3 + uv dependency install; then run CPU evaluate_{train,test}.sh rescore."
+notes: "Resubmit CPU-only train/test rescore with minimal ubuntu:22.04 + python3 container, no-op setup.sh, and evaluate_{train,test}.sh/run.sh switched to python3 for log-based scoring."

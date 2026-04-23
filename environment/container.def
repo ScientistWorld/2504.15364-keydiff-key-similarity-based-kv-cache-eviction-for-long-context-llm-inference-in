@@ -6,9 +6,9 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 #
-# Uses the scheduler's known-good portable pattern: Ubuntu 22.04 from Docker Hub,
-# CUDA installed from NVIDIA's apt repository, and Python packages installed at
-# job startup from setup.sh.
+# Uses a minimal portable Ubuntu 22.04 base for CPU-only scoring jobs. This
+# evaluation pass only rescales existing JSON result files, so the container
+# needs stock Python but no additional runtime packages.
 
 Bootstrap: docker
 From: ubuntu:22.04
@@ -18,12 +18,7 @@ From: ubuntu:22.04
     export DEBIAN_FRONTEND=noninteractive
 
     apt-get update && apt-get install -y --no-install-recommends \
-        wget gnupg curl ca-certificates python3 python3-pip python3-dev && \
-    wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb && \
-    dpkg -i cuda-keyring_1.1-1_all.deb && \
-    rm cuda-keyring_1.1-1_all.deb && \
-    apt-get update && apt-get install -y --no-install-recommends \
-        cuda-toolkit-12-4 && \
+        curl ca-certificates python3 python3-pip python3-dev && \
     rm -rf /var/lib/apt/lists/*
 
 %environment
@@ -32,6 +27,3 @@ From: ubuntu:22.04
     export PATH="/usr/bin:$PATH"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
-    export CUDA_HOME=/usr/local/cuda
-    export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH}"
-    export CUDA_MODULE_LOADING=LAZY

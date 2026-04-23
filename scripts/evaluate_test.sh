@@ -11,7 +11,7 @@ cd /home/user
 mkdir -p scoring
 
 echo "=== Computing test-slice scores from result files ==="
-python3.12 /home/user/eval/test/update_scores.py
+python3 /home/user/eval/test/update_scores.py
 
 echo ""
 echo "=== Reading scoring/scores_test.json ==="
@@ -22,4 +22,4 @@ else
 fi
 
 echo ""
-echo "Done. Run: python3.12 validate.py --compare"
+echo "Done. Run: python3 validate.py --compare"

@@ -17,7 +17,7 @@ bash /home/user/scripts/evaluate_test.sh
 
 echo ""
 echo "=== Validation ==="
-python3.12 /home/user/validate.py
+python3 /home/user/validate.py
 
 echo ""
 echo "CPU evaluation complete."
