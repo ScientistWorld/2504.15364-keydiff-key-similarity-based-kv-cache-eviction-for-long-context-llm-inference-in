@@ -118,6 +118,21 @@
         "kv_cache_reduction_pct": {
           "higher_is_better": true,
           "coefficient": 0.05
+        },
+        "task_score_std": {
+          "higher_is_better": false,
+          "coefficient": -0.15,
+          "description": "Standard deviation of per-task F1/scores — catches methods that overfit to a subset of tasks while performing poorly on others."
+        },
+        "min_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Minimum per-task score — penalizes methods that fail catastrophically on any single task."
+        },
+        "retrieval_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Average score on passage_retrieval_en and passage_count — probes the paper's core claim: KV eviction should preserve retrieval-critical tokens."
         }
       },
       "results": {
@@ -151,6 +166,21 @@
         "kv_cache_reduction_pct": {
           "higher_is_better": true,
           "coefficient": 0.05
+        },
+        "task_score_std": {
+          "higher_is_better": false,
+          "coefficient": -0.15,
+          "description": "Standard deviation of per-task F1/scores — catches methods that overfit to a subset of tasks while performing poorly on others."
+        },
+        "min_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Minimum per-task score — penalizes methods that fail catastrophically on any single task."
+        },
+        "retrieval_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Average score on passage_retrieval_en and passage_count — probes the paper's core claim: KV eviction should preserve retrieval-critical tokens."
         }
       },
       "results": {

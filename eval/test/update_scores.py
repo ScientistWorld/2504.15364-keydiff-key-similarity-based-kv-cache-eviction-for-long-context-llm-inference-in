@@ -299,6 +299,28 @@ def _first_present(items: Iterable[List[dict]]) -> dict | None:
     return None
 
 
+def _compute_extended_metrics(task_scores: Dict[str, float]) -> dict:
+    """Compute anti-shortcut metrics beyond simple average."""
+    import statistics
+
+    scores = list(task_scores.values())
+    # task_score_std: standard deviation of per-task scores (already in percentage [0,100])
+    # higher std = method performs unevenly across tasks (anti-shortcut signal)
+    score_std = round(statistics.stdev(scores), 2) if len(scores) > 1 else 0.0
+    min_score = min(scores) if scores else 0.0
+
+    # Retrieval tasks probe the paper's core claim about preserving important tokens
+    retrieval_tasks = {"passage_retrieval_en", "passage_count"}
+    retrieval_scores = [task_scores[t] for t in retrieval_tasks if t in task_scores]
+    retrieval_avg = round(sum(retrieval_scores) / len(retrieval_scores), 2) if retrieval_scores else 0.0
+
+    return {
+        "task_score_std": score_std,
+        "min_task_score": min_score,
+        "retrieval_task_score": retrieval_avg,
+    }
+
+
 def summarize_method(prefix: str) -> dict:
     task_results = load_method_results(prefix)
     task_scores = {task: compute_task_score(examples) for task, examples in task_results.items()}
@@ -315,6 +337,9 @@ def summarize_method(prefix: str) -> dict:
     if example:
         cache_budget = example.get("cache_budget", cache_budget)
         block_size = example.get("block_size", block_size)
+
+    extended = _compute_extended_metrics(task_scores)
+
     return {
         "task_scores": task_scores,
         "average": average,
@@ -325,6 +350,9 @@ def summarize_method(prefix: str) -> dict:
             else None
         ),
         "block_size": block_size,
+        "task_score_std": extended["task_score_std"],
+        "min_task_score": extended["min_task_score"],
+        "retrieval_task_score": extended["retrieval_task_score"],
     }
 
 
@@ -345,12 +373,18 @@ def main():
                 "average": full["average"],
                 "cache_budget_tokens": full["cache_budget"],
                 "kv_cache_reduction_pct": full["kv_cache_reduction_pct"],
+                "task_score_std": full["task_score_std"],
+                "min_task_score": full["min_task_score"],
+                "retrieval_task_score": full["retrieval_task_score"],
             }
         if keydiff_8k["task_scores"]:
             results["keydiff_8k_qwen25_1.5b"] = {
                 "average": keydiff_8k["average"],
                 "cache_budget_tokens": keydiff_8k["cache_budget"],
                 "kv_cache_reduction_pct": keydiff_8k["kv_cache_reduction_pct"],
+                "task_score_std": keydiff_8k["task_score_std"],
+                "min_task_score": keydiff_8k["min_task_score"],
+                "retrieval_task_score": keydiff_8k["retrieval_task_score"],
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_8k_vs_full"] = {"results": results}
 
@@ -361,18 +395,27 @@ def main():
                 "average": full["average"],
                 "cache_budget_tokens": full["cache_budget"],
                 "kv_cache_reduction_pct": full["kv_cache_reduction_pct"],
+                "task_score_std": full["task_score_std"],
+                "min_task_score": full["min_task_score"],
+                "retrieval_task_score": full["retrieval_task_score"],
             }
         if keydiff_6k["task_scores"]:
             results["keydiff_6k_qwen25_1.5b"] = {
                 "average": keydiff_6k["average"],
                 "cache_budget_tokens": keydiff_6k["cache_budget"],
                 "kv_cache_reduction_pct": keydiff_6k["kv_cache_reduction_pct"],
+                "task_score_std": keydiff_6k["task_score_std"],
+                "min_task_score": keydiff_6k["min_task_score"],
+                "retrieval_task_score": keydiff_6k["retrieval_task_score"],
             }
         if sink_8k["task_scores"]:
             results["sink_8k_qwen25_1.5b"] = {
                 "average": sink_8k["average"],
                 "cache_budget_tokens": sink_8k["cache_budget"],
                 "kv_cache_reduction_pct": sink_8k["kv_cache_reduction_pct"],
+                "task_score_std": sink_8k["task_score_std"],
+                "min_task_score": sink_8k["min_task_score"],
+                "retrieval_task_score": sink_8k["retrieval_task_score"],
             }
         scores["experiments"]["proxy_longbench_qwen25_1p5b_baselines"] = {"results": results}
 

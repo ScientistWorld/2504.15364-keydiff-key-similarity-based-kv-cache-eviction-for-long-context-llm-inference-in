@@ -5,12 +5,18 @@
         "full_kv_qwen25_1.5b": {
           "average": 28.23,
           "cache_budget_tokens": 32768,
-          "kv_cache_reduction_pct": 0.0
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 36.95,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         },
         "keydiff_8k_qwen25_1.5b": {
           "average": 26.32,
           "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 38.1,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         }
       }
     },
@@ -19,17 +25,26 @@
         "full_kv_qwen25_1.5b": {
           "average": 28.23,
           "cache_budget_tokens": 32768,
-          "kv_cache_reduction_pct": 0.0
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 36.95,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         },
         "keydiff_6k_qwen25_1.5b": {
           "average": 26.65,
           "cache_budget_tokens": 6144,
-          "kv_cache_reduction_pct": 81.25
+          "kv_cache_reduction_pct": 81.25,
+          "task_score_std": 38.57,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         },
         "sink_8k_qwen25_1.5b": {
           "average": 16.76,
           "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 25.53,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         }
       }
     }
