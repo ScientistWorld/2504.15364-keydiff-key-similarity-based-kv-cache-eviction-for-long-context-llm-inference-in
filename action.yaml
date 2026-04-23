@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "CPU rescore of evaluate_{train,test}.sh after dynamic method discovery and stabilizing degenerate auxiliary metrics; retrieval metric still ties full vs KEYDIFF where frozen retrieval predictions are identical."
+notes: "Resubmit after fixing environment portability: switched container.def to Docker Hub nvidia/cuda and moved Python package installation back to setup.sh; run CPU evaluate_{train,test}.sh rescore."
