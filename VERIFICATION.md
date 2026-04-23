@@ -22,6 +22,8 @@ The gym structure was mostly sound. `eval/` and `data/` do not import from `meth
 ## Final Judgment
 This workspace is ready to serve as a research gym in both improve mode and from-scratch mode. The active scoring experiments match the targets, include both quality and cache-resource metrics, and are difficult enough to distinguish the reproduced method from the same-budget Sink baseline.
 
+The held-out split has now been exercised in a real scheduled job rather than only local checks. That job generated `scoring/scores_train.json` and `scoring/scores_test.json`, and `validate.py` confirmed matching method sets plus non-identical train/test values. The resulting baseline is calibrated enough to expose shortcut behavior on this local proxy: full KV moves from 28.23 to 26.56, KEYDIFF 8K from 26.32 to 25.54, KEYDIFF 6K from 26.65 to 25.31, while Sink 8K shifts from 16.76 to 20.01.
+
 - Milestone: secondary_claims
 - Ready for gym use: yes
 - Confidence: medium

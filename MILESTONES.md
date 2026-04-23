@@ -90,5 +90,11 @@
 - Removed a stale blanket `data/` ignore, restored the reusable LongBench loader to tracked files, and aligned the reproduced local proxy entries in `scoring/reference.json` with `scoring/scores.json`.
 - Re-ran shell syntax checks, Python compile checks, `bash scripts/evaluate.sh`, and `python3.12 validate.py --compare`; all passed.
 
+### [2026-04-23 20:35] - secondary_claims
+- Completed the first real scheduled run of the train/test split scorers and generated `scoring/scores_train.json` plus `scoring/scores_test.json` from the frozen LongBench result logs.
+- The split is method-agnostic and validated on-cluster: `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `validate.py` all passed in the submitted CPU job.
+- Train and test are differentiated without collapse: full KV scored 28.23 train versus 26.56 test, KEYDIFF 8K scored 26.32 train versus 25.54 test, KEYDIFF 6K scored 26.65 train versus 25.31 test, and Sink 8K scored 16.76 train versus 20.01 test.
+- Kept the milestone at `secondary_claims`: the workspace now has a usable anti-shortcut split over the reproduced local proxy, but still does not reach the paper's full benchmark scale.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

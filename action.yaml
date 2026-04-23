@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
-test: false
-notes: "Resubmit CPU-only train/test rescore with minimal ubuntu:22.04 + python3 container, no-op setup.sh, and evaluate_{train,test}.sh/run.sh switched to python3 for log-based scoring."
+milestone: secondary_claims
+notes: "train/test split complete; 12 train metrics and 12 test metrics produced from real scheduled runs; modest train-test gaps for full KV and KEYDIFF, larger sink shift; caveat: retrieval_task_score still ties between full KV and KEYDIFF on the frozen retrieval logs."
