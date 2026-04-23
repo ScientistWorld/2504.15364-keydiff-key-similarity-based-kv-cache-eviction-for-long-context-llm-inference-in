@@ -2,11 +2,11 @@
 # Setup script — runs at job startup inside the container.
 #
 # Evaluation metrics include stdlib fallbacks, so this script installs only
-# the packages needed for local model loading and inference.
+# the Python packages needed for local model loading and inference.
 
 set -e
 
-python3.12 - <<'PY' && { echo "Dependencies already installed."; exit 0; }
+python3 - <<'PY' && { echo "Dependencies already installed."; exit 0; }
 import importlib
 
 for name in [
@@ -20,8 +20,7 @@ for name in [
     importlib.import_module(name)
 PY
 
-python3.12 -m ensurepip --upgrade >/dev/null 2>&1 || true
-python3.12 -m pip install --break-system-packages --upgrade pip uv
+python3 -m pip install --break-system-packages --upgrade pip uv
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 

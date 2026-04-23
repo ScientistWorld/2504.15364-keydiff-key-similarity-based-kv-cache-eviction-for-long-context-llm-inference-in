@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Resubmit CPU evaluate_{train,test}.sh rescore after verified-clean environment logs: container uses Docker Hub nvidia/cuda base and setup.sh completed successfully; previous setup failure appears transient."
+notes: "Resubmit after environment rewrite: switched to Docker Hub ubuntu:22.04 base with CUDA apt install and simplified setup.sh to stock python3 + uv dependency install; then run CPU evaluate_{train,test}.sh rescore."
