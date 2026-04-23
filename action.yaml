@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Resubmit after fixing environment portability: switched container.def to Docker Hub nvidia/cuda and moved Python package installation back to setup.sh; run CPU evaluate_{train,test}.sh rescore."
+notes: "Resubmit CPU evaluate_{train,test}.sh rescore after verified-clean environment logs: container uses Docker Hub nvidia/cuda base and setup.sh completed successfully; previous setup failure appears transient."
