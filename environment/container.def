@@ -6,13 +6,11 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 #
-# Uses nvidia/cuda from NGC registry. CUDA runtime image includes Python 3.10
-# but we install Python 3.12. Python packages (torch, transformers, sympy, numpy)
-# are pre-installed in the workspace overlay at /home/user/lib/python3.12/site-packages/
-# and bind-mounted into the container at runtime.
+# Uses the Docker Hub CUDA runtime image for portability. We install Python 3.12
+# here, while Python packages are installed at job startup from setup.sh.
 
 Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     set -x
@@ -23,51 +21,13 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     printf 'unauthenticated [all]\n' > /etc/apt/sources.list.d/deadsnakes-allow.conf
 
     apt-get update && apt-get install -y --no-install-recommends \
-        software-properties-common curl wget && \
+        software-properties-common curl wget python3-pip && \
     add-apt-repository -y ppa:deadsnakes/ppa && \
     apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev && \
+        python3.12 python3.12-dev python3.12-venv && \
     ln -sf /usr/bin/python3.12 /usr/local/bin/python3 && \
     ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
     rm -rf /var/lib/apt/lists/*
-
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Setup script — runs at job startup inside the container.
-    #
-    # Evaluation metrics include stdlib fallbacks, so this script installs only
-    # the packages needed for local model loading and inference.
-    
-    set -e
-    
-    python3.12 - <<'PY' && { echo "Dependencies already installed."; exit 0; }
-    import importlib
-    
-    for name in [
-        "torch",
-        "transformers",
-        "huggingface_hub",
-        "safetensors",
-        "numpy",
-        "tqdm",
-    ]:
-        importlib.import_module(name)
-    PY
-    
-    echo "Installing Python runtime dependencies..."
-    uv pip install --system \
-        "torch==2.5.1" \
-        "transformers==4.46.3" \
-        "accelerate==1.1.1" \
-        "huggingface-hub==0.26.5" \
-        "safetensors==0.4.5" \
-        "numpy==1.26.4" \
-        "tqdm==4.67.1" \
-        "sentencepiece==0.2.0"
-    
-    echo "Setup complete."
 
 %environment
     export HOME=/home/user

@@ -20,6 +20,11 @@ for name in [
     importlib.import_module(name)
 PY
 
+python3.12 -m ensurepip --upgrade >/dev/null 2>&1 || true
+python3.12 -m pip install --break-system-packages --upgrade pip uv
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
+
 echo "Installing Python runtime dependencies..."
 uv pip install --system \
     "torch==2.5.1" \
