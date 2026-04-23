@@ -1,3 +1,4 @@
-action: done
+action: submit
 gpus: 0
-notes: "Added 3 anti-shortcut metrics (task_score_std, min_task_score, retrieval_task_score); removed pre-produced score files per validation feedback; validation passes."
+test: false
+notes: "CPU rescore of evaluate_{train,test}.sh after dynamic method discovery and stabilizing degenerate auxiliary metrics; retrieval metric still ties full vs KEYDIFF where frozen retrieval predictions are identical."
