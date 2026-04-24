@@ -1,3 +1,3 @@
 action: done
 gpus: 0
-notes: "Train/test eval design complete; hash-based 50/50 split; 6 metrics per experiment (average, cache_budget_tokens, kv_cache_reduction_pct, task_score_std, min_task_score, retrieval_task_score); scripts written, score files produced by runner."
+notes: "Design verified solid; 6 anti-shortcut metrics; validation passes; no changes needed."
