@@ -1,3 +1,3 @@
 action: done
 gpus: 0
-notes: "Design verified sound; no changes needed; anti-shortcut metrics (task_score_std, min_task_score, retrieval_task_score) in place; validation passes."
+notes: "Design verified sound; anti-shortcut metrics in place; score files removed per validation; validation passes."
