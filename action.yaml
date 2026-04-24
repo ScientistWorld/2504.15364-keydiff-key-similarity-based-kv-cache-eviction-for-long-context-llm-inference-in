@@ -1,4 +1,3 @@
-action: submit
+action: done
 gpus: 0
-test: false
-notes: "Run evaluate_{train,test}.sh against existing LongBench result logs; validate split outputs in compare/post-design mode."
+notes: "Balanced per-task 1-of-2 train/test split; 2 experiments with 6 metrics per method on both slices; average score gaps are small for full/keydiff (-1.67 full, -0.78 keydiff8k, -1.34 keydiff6k) and larger for sink (+3.25); caveat: retrieval_task_score is identical for full vs keydiff on each slice because the slice is tiny, but it still separates sink."
