@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 1
 milestone: secondary_claims
 test: false
-notes: "Run broader 8-example-per-task Qwen2.5-1.5B KEYDIFF reproduction (full, KEYDIFF 8K, KEYDIFF 6K, sink), refresh scores.json, then regenerate and validate scores_{train,test}.json from the new logs."
+notes: "Removed shared-path assumptions, made downloads fetch directly into data/downloads, and aligned runner defaults with fresh-clone paths."
