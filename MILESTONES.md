@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 10:10] - core_claim_plus
+- Completed final verification and kept the milestone at `core_claim_plus`.
+- Tightened the gym scoring rubric so the proxy experiments no longer double-count cache budget and no longer score currently non-informative zero-baseline diagnostics.
+- Re-validated the portable package: `scripts/evaluate.sh`, `python3 validate.py`, and `python3 validate.py --compare` all pass, and the verified download sources resolve successfully.
+
 ### [2026-04-24 10:05] - core_claim_plus
 - Audited the surviving run artifacts and confirmed the checked-in `logs/` only preserve the all-task two-example-per-task GPU pass; earlier focused and seven-task runs now survive only in scheduler logs.
 - Fixed the scoring contract so the proxy experiments now emit the declared constraint metrics (`task_score_std`, `min_task_score`, and `retrieval_task_score`) and include the same-budget `keydiff_8k` versus `sink_8k` comparison in the baseline experiment.

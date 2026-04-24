@@ -1,7 +1,7 @@
 # Scientist Constraints
 
 ## Model
-The local reproducible benchmark is constrained to Qwen2.5-1.5B-Instruct because that model is already available in shared storage and fits the budget for repeated block-wise evaluation.
+The local reproducible benchmark is constrained to Qwen2.5-1.5B-Instruct because it fits the available budget for repeated block-wise evaluation and is the model used by the checked-in proxy results.
 - No fine-tuning or weight updates
 - No architecture changes
 - No substitution with a larger model when claiming improvement on the local proxy experiments
