@@ -8,7 +8,7 @@
 #   - LongBench data.zip: ~114 MB
 #   - Qwen2.5-1.5B-Instruct model: ~2.9 GB
 
-set -e
+set -euo pipefail
 cd /home/user
 
 if ! command -v huggingface-cli >/dev/null 2>&1; then
@@ -42,12 +42,8 @@ else
 fi
 
 # Download the open-weight instruction model used by the reproduction.
-# Compute nodes have no internet, so runner.py points at shared storage when
-# available and falls back to this local path otherwise.
 MODEL_DIR="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
-if [ -f /home/user/shared/models/Qwen2.5-1.5B-Instruct/config.json ] && ls /home/user/shared/models/Qwen2.5-1.5B-Instruct/*.safetensors >/dev/null 2>&1; then
-    echo "Shared Qwen2.5-1.5B-Instruct model already available at /home/user/shared/models/Qwen2.5-1.5B-Instruct"
-elif [ ! -f "$MODEL_DIR/config.json" ] || ! ls "$MODEL_DIR"/*.safetensors >/dev/null 2>&1; then
+if [ ! -f "$MODEL_DIR/config.json" ] || ! ls "$MODEL_DIR"/*.safetensors >/dev/null 2>&1; then
     echo "Downloading Qwen2.5-1.5B-Instruct model..."
     mkdir -p "$MODEL_DIR"
     HF_HOME="${HF_HOME:-/home/user/data/hf_cache}" \

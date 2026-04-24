@@ -13,21 +13,13 @@ export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
-if [ -f /home/user/shared/models/Qwen2.5-1.5B-Instruct/config.json ]; then
-    MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
-else
-    MODEL="${MODEL:-/home/user/data/downloads/Qwen2.5-1.5B-Instruct}"
-fi
+MODEL="${MODEL:-/home/user/data/downloads/Qwen2.5-1.5B-Instruct}"
 BUDGET="${BUDGET:-8192}"
 BLOCK_SIZE="${BLOCK_SIZE:-128}"
 MAX_EXAMPLES="${MAX_EXAMPLES:-5}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-512}"
 TASKS="${TASKS:-narrativeqa,hotpotqa,gov_report,qmsum,samsum,multi_news,triviaqa}"
-if [ -d /home/user/data/downloads/longbench/data ]; then
-    DATA_DIR="${DATA_DIR:-/home/user/data/downloads/longbench/data}"
-else
-    DATA_DIR="${DATA_DIR:-/home/user/data/longbench_raw/data}"
-fi
+DATA_DIR="${DATA_DIR:-/home/user/data/downloads/longbench/data}"
 
 mkdir -p /home/user/logs /home/user/scoring
 

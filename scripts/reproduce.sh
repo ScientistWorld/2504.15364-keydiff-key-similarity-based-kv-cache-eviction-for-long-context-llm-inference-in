@@ -18,17 +18,9 @@ export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
-if [ -f /home/user/shared/models/Qwen2.5-1.5B-Instruct/config.json ]; then
-    MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
-else
-    MODEL="${MODEL:-/home/user/data/downloads/Qwen2.5-1.5B-Instruct}"
-fi
+MODEL="${MODEL:-/home/user/data/downloads/Qwen2.5-1.5B-Instruct}"
 
-if [ -d /home/user/data/downloads/longbench/data ]; then
-    DATA_DIR="${DATA_DIR:-/home/user/data/downloads/longbench/data}"
-else
-    DATA_DIR="${DATA_DIR:-/home/user/data/longbench_raw/data}"
-fi
+DATA_DIR="${DATA_DIR:-/home/user/data/downloads/longbench/data}"
 
 TASKS="${TASKS:-narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py}"
 MAX_EXAMPLES="${MAX_EXAMPLES:-8}"
