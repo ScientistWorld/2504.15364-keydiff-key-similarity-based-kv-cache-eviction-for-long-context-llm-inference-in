@@ -1,3 +1,4 @@
-action: done
+action: submit
 gpus: 0
-notes: "Design verified solid; 6 anti-shortcut metrics; validation passes; no changes needed."
+test: false
+notes: "Run evaluate_{train,test}.sh against saved final-method logs; populate scores_{train,test}.json from the split evaluators."
