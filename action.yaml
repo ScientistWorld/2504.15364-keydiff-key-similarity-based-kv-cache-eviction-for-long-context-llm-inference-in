@@ -1,5 +1,5 @@
-action: done
+action: submit
 gpus: 1
-milestone: secondary_claims
+milestone: core_claim_plus
 test: false
-notes: "Removed shared-path assumptions, made downloads fetch directly into data/downloads, and aligned runner defaults with fresh-clone paths."
+notes: "Run the missing broader KEYDIFF reproduction pass on 1 GPU: 8 examples per supported English LongBench task for full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink, then refresh scores.json plus train/test splits from the new logs."
