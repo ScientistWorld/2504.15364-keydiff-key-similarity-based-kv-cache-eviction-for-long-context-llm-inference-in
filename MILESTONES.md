@@ -118,4 +118,4 @@
 - Preparing a fresh GPU submission for the missing broader 8-example-per-task four-way reproduction run.
 
 ## Stop Justification
-- Final verification completed. The workspace is packaged honestly as a local-proxy gym at milestone `core_claim_plus`; broader paper-scale reproduction remains outside the verified scope.
+- Completed at milestone `core_claim_plus`.
