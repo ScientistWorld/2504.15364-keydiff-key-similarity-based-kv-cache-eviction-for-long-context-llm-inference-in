@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 09:55] - core_claim_plus
+- Completed final gym verification and kept the milestone at `core_claim_plus`.
+- Verified that the checked-in workspace is reusable and method-faithful, but only for the local Qwen2.5-1.5B LongBench proxy rather than the paper's broader Llama-scale secondary results.
+- Confirmed the portable environment, download script, standalone evaluators, and train/test split artifacts are in place for future scientist agents.
+
 ### [2026-04-14 20:20] - method_runs
 - KEYDIFF eviction and block-wise LongBench runner execute end-to-end in prior GPU jobs.
 - Latest honest long-context run showed full KV is coherent but KEYDIFF collapsed, so `core_claim` is not yet supported.
@@ -113,4 +118,4 @@
 - Preparing a fresh GPU submission for the missing broader 8-example-per-task four-way reproduction run.
 
 ## Stop Justification
-- Work remains: the broader GPU reproduction run is still pending after the split-only CPU jobs.
+- Final verification completed. The workspace is packaged honestly as a local-proxy gym at milestone `core_claim_plus`; broader paper-scale reproduction remains outside the verified scope.
