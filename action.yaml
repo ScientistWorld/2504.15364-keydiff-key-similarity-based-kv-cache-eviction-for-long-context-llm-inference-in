@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 1
+test: false
 milestone: core_claim_plus
-notes: "Final verification completed; the workspace is ready as a local-proxy KEYDIFF gym with an honest core_claim_plus milestone."
+notes: "Run the broader real-method reproduction pass: all 16 English LongBench tasks, 8 examples per task, four-way full/keydiff_8k/keydiff_6k/sink comparison, then refresh split scorers from the new logs."

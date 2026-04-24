@@ -10,6 +10,7 @@
 - **Data loader**: `data/longbench_loader.py` reads LongBench JSONL directly (no datasets dependency).
 - **Real LongBench data**: 34 JSONL files (~350MB) covering 16 tasks with 200 examples each. Documents average 8K-12K tokens, exceeding 8K cache budget for proper eviction testing.
 - **Evaluation**: `eval/update_scores.py` is now the single canonical scorer, and `python3.12 validate.py --compare` passes.
+- **Scoring contract**: the canonical scorer now writes the declared proxy constraint metrics (`task_score_std`, `min_task_score`, and `retrieval_task_score`) in addition to average/cache metrics, and the baseline-comparison experiment now includes the same-budget `keydiff_8k` versus `sink_8k` pair alongside the tighter `keydiff_6k` point.
 - **Metric dependencies**: `eval/longbench_metrics.py` includes stdlib fallbacks for ROUGE-L, fuzzy code similarity, and Chinese tokenization so compute setup does not need to install optional metric packages.
 - **Reference numbers**: `scoring/reference.json` now separates paper Table 1 targets from local Qwen proxy experiments so the workspace validates cleanly and the deviation is explicit.
 - **Pre-submit validation**: `python3.12 validate.py --compare` passes with the two reproduced local proxy experiments mirrored in `scoring/reference.json` and `scoring/scores.json`.
@@ -21,6 +22,7 @@
 
 - The April 23-24 scheduled jobs did **not** execute the broader 8-example-per-task GPU reproduction pass. They were CPU-only train/test rescoring jobs over the existing April 15 method outputs.
 - The strongest completed method evidence is still the earlier local Qwen proxy reproduction: the focused 4-task run, the 7-task expansion, and the all-task 2-example expansion.
+- The only task-level result artifacts still present in `logs/` are from the all-task, 2-example-per-task GPU run; earlier focused and seven-task expansions are now recoverable only from scheduler stdout logs because later reproductions clean `logs/` before writing fresh results.
 - Because of that, the honest current milestone is `core_claim_plus`, not `secondary_claims`.
 
 ## Paper Table 1 Results (Reference)

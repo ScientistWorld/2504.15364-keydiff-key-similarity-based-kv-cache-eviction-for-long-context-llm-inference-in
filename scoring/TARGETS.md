@@ -10,7 +10,7 @@ Evaluate block-wise LongBench inference on the local substitute model, Qwen2.5-1
 Compare bounded-cache methods and baselines under the same block-wise protocol.
 - **Metric**: `average` across all supported English LongBench tasks in this workspace
 - **Constraint**: identical model, identical task set, identical block size (`B=128`), greedy decoding, fixed cache budgets, and reported cache-reduction percentages
-- **Target**: the 6K budgeted method should remain competitive under a tighter cache budget, and the 8K baseline provides a same-budget comparison for interpreting the primary 8K result
+- **Target**: `keydiff_8k` should outperform `sink_8k` at the same 8K cache budget, and the additional `keydiff_6k` point should remain competitive under the tighter budget
 
 ## Paper Reference Context
 `scoring/reference.json` also records the paper's Llama 3.2-3B-Instruct Table 1 numbers and reference-only context for comparison, but those entries are not local evaluation targets unless a future run actually reproduces them and writes matching entries to `scoring/scores.json`.

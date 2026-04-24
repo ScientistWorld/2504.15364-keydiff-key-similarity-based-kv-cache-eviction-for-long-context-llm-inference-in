@@ -140,18 +140,24 @@
           "type": "baseline",
           "average": 27.4,
           "cache_budget_tokens": 32768,
-          "kv_cache_reduction_pct": 0.0
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 31.44,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         },
         "keydiff_8k_qwen25_1.5b": {
           "type": "proposed",
           "average": 25.93,
           "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 32.22,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         }
       }
     },
     "proxy_longbench_qwen25_1p5b_baselines": {
-      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, comparing KEYDIFF 6K and Sink 8K against the full-KV block-wise baseline.",
+      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, comparing same-budget KEYDIFF 8K versus Sink 8K and including a tighter 6K KEYDIFF point against the same full-KV block-wise baseline.",
       "weight": 0.1,
       "primary_metric": "average",
       "metrics": {
@@ -188,19 +194,37 @@
           "type": "baseline",
           "average": 27.4,
           "cache_budget_tokens": 32768,
-          "kv_cache_reduction_pct": 0.0
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 31.44,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        },
+        "keydiff_8k_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 25.93,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 32.22,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         },
         "keydiff_6k_qwen25_1.5b": {
           "type": "proposed",
           "average": 25.98,
           "cache_budget_tokens": 6144,
-          "kv_cache_reduction_pct": 81.25
+          "kv_cache_reduction_pct": 81.25,
+          "task_score_std": 32.4,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         },
         "sink_8k_qwen25_1.5b": {
           "type": "baseline",
           "average": 18.38,
           "cache_budget_tokens": 8192,
-          "kv_cache_reduction_pct": 75.0
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 20.35,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
         }
       }
     }
