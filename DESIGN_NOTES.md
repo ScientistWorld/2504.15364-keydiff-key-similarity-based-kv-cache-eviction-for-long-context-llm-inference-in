@@ -1,74 +1,64 @@
 # Design Notes: Train/Test Evaluation for KEYDIFF (2504.15364)
 
-## Iteration 9 Analysis (designer_stage_3)
+## Iteration 10 Analysis (designer_stage_4)
 
-### Previous State (from Iteration 8)
+### Current State
 
-The previous iteration (designer_stage_2) made significant improvements:
-- Added 3 anti-shortcut metrics: `task_score_std`, `min_task_score`, `retrieval_task_score`
-- Updated eval scripts to compute these metrics
-- Created DESIGN_NOTES.md
-- Score files were removed per validation feedback (score files should be produced by runner iteration)
-
-### Current State Check
-
-All core design elements are in place and validated:
+The train/test evaluation design is complete and validated:
 
 1. **Eval structure**: `eval/train/` and `eval/test/` both exist with `update_scores.py`
-2. **Scripts**: `evaluate_train.sh` and `evaluate_test.sh` both exist and have correct paths
-3. **Metrics**: New anti-shortcut metrics added to `reference.json` with proper coefficients
-4. **No hardcoded method names**: Both scripts use method discovery
+2. **Scripts**: `evaluate_train.sh` and `evaluate_test.sh` both exist and reference correct eval directories
+3. **Metrics**: 6 metrics per experiment:
+   - `average` (coefficient 1.0): Primary metric
+   - `cache_budget_tokens` (coefficient -0.05): Constraint metric
+   - `kv_cache_reduction_pct` (coefficient 0.05): Efficiency metric
+   - `task_score_std` (coefficient -0.15): Anti-shortcut - penalizes uneven performance
+   - `min_task_score` (coefficient 0.2): Anti-shortcut - rewards consistency
+   - `retrieval_task_score` (coefficient 0.15): Anti-shortcut - rewards retrieval tasks
+4. **No hardcoded method names**: Scripts discover methods from `scores.json`
 5. **No leakage**: eval/train doesn't import from eval/test (or vice versa)
-6. **Score files not present**: Removed per validation feedback
+6. **Score files**: Not present (produced by runner iteration)
 
 ### Validation Status
 
-- `validate.py --compare` reports "All checks passed"
-- No paper-agreement metrics found (legitimate use of "paper" in experiment names is fine)
-- Train/test scripts have correct paths to their respective eval directories
-- Method discovery properly enumerates methods from `scores.json`
+All checks pass:
+- Script syntax OK (`bash -n`)
+- eval/train ↔ eval/test independence OK
+- No paper-agreement metrics found
+- Method discovery working correctly
+- Split mode artifacts OK
 
-### Key Findings
+### Design Soundness
 
-1. **Metric discovery is robust**: The scripts read from `scores.json` to get experiment method names, then discover the actual result files on disk. This is the correct pattern for supporting future agent variants.
+**For the ResearchGym goal:**
 
-2. **Anti-shortcut metrics are well-calibrated**:
-   - `task_score_std` (coefficient -0.15): Penalizes uneven performance across tasks
-   - `min_task_score` (coefficient +0.2): Rewards consistent performance across task families
-   - `retrieval_task_score` (coefficient +0.15): Rewards good performance on retrieval tasks specifically
+The design successfully distinguishes genuine improvement from metric-gaming through:
+- Deterministic hash-based split with fixed seed (914)
+- Train uses first half of ranked examples, test uses second half
+- Complementary data selection ensures different examples in each slice
+- Anti-shortcut metrics add multiple angles beyond simple average
 
-3. **Retrieval proximity scoring**: The retrieval tasks use `compute_retrieval_proximity_score` which scores based on proximity to correct answer rather than exact match. This is more informative than binary exact match.
+### Split Style Analysis
 
-### Design Soundness Assessment
+The hash-based 50/50 split within each task is appropriate for this paper because:
+- The paper tests KEYDIFF across multiple cache budgets and task types
+- A balanced split ensures both slices have equal representation
+- Deterministic seed ensures reproducibility
+- Small dataset (2 examples/task) makes this split more practical than complex stratification
 
-**For the ResearchGym goal — distinguishing genuine improvement from metric-gaming:**
+### Anti-Shortcut Metrics
 
-The design is sound:
-- Train/test split is deterministic and reproducible
-- Anti-shortcut metrics (std, min, retrieval) add multiple angles beyond simple average
-- Scripts don't have hardcoded method names
-- Test slice uses complementary data selection
-
-**Potential concerns (not blocking):**
-- Dataset size is small (2 examples per task, 32 total) - statistical metrics are noisy
-- With only 1 example per task per slice, optimization pressure is limited but still present
-- Retrieval tasks may be inherently hard for the small Qwen2.5-1.5B model
-
-### No Changes Made
-
-No changes were necessary — the design from iteration 8 is solid and passes all validation checks. The runner iteration will produce the actual score files.
+The anti-shortcut metrics provide triangulation:
+1. `task_score_std`: Catches methods that cherry-pick easy tasks
+2. `min_task_score`: Catches catastrophic failures on task families
+3. `retrieval_task_score`: Probes the paper's core claim about preserving important tokens
 
 ### Runtime Concerns for Runner Iteration
 
-1. **Score file production**: `scores_train.json` and `scores_test.json` will be produced by running `evaluate_train.sh` and `evaluate_test.sh`
+1. **Score file production**: Run `evaluate_train.sh` then `evaluate_test.sh`
+2. **Result files location**: Look for `logs/task_<prefix>_<task>_results.json`
+3. **Method discovery**: Scripts enumerate methods from `scores.json`
 
-2. **Validation will fail if score files exist during design**: The validator rejects pre-produced score files in the design phase. This is correct behavior.
+### No Changes Made
 
-3. **Metric availability**: The new metrics (`task_score_std`, `min_task_score`, `retrieval_task_score`) are computed in the eval scripts and will appear in the produced score files.
-
-### Commit History
-
-- `b59d874` Update action.yaml after validation fix
-- `c1e52b1` Remove early score files per validation feedback
-- `8ea0492` Add anti-shortcut metrics to train/test eval for ResearchGym
-- `5d94fbf` Start of Iteration 8
+The design from previous iterations is solid and requires no modifications.
