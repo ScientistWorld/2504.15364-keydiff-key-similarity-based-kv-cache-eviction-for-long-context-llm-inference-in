@@ -101,5 +101,10 @@
 - Rewired the reusable scripts to prefer the shared Qwen checkpoint, fall back cleanly between downloaded and tracked LongBench data paths, and run a broader 8-example-per-task reproduction with the paper-aligned four-way comparison: full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K.
 - Submitting a new GPU job so the checked-in baseline is backed by a stronger real reproduction pass rather than just the post-hoc split scorer.
 
+### [2026-04-24 05:40] - secondary_claims
+- The cluster-scored train/test split passed, but it only re-scored the earlier tiny proxy logs and did not strengthen the underlying reproduction evidence.
+- Switched `scripts/run.sh` back to a GPU method run that executes the broader 8-example-per-task four-way comparison first, then refreshes both `scores.json` and the train/test split from those new method outputs.
+- Submitting that broader real-method job now to replace the seed baseline with a more defensible reproduction pass while keeping the milestone honest until the run returns.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

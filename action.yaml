@@ -1,3 +1,5 @@
-action: done
-gpus: 0
-notes: "hash 50/50 within-task split; 30 train metrics, 30 test metrics; full/keydiff averages differ modestly across slices (28.23->26.56, 26.32->25.54); sink rises on test (16.76->20.01); split validation added and passing."
+action: submit
+gpus: 1
+milestone: secondary_claims
+test: false
+notes: "Run broader 8-example-per-task Qwen2.5-1.5B KEYDIFF reproduction (full, KEYDIFF 8K, KEYDIFF 6K, sink), refresh scores.json, then regenerate and validate scores_{train,test}.json from the new logs."
