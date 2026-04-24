@@ -1,3 +1,4 @@
-action: done
+action: submit
 gpus: 0
-notes: "Design verified sound; anti-shortcut metrics in place; score files removed per validation; validation passes."
+test: false
+notes: "Run evaluate_{train,test}.sh against existing LongBench result logs; validate split outputs in compare/post-design mode."
