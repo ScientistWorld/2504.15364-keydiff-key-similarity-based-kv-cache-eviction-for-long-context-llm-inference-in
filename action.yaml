@@ -1,4 +1,3 @@
 action: done
 gpus: 0
-milestone: secondary_claims
-notes: "train/test split complete; 12 train metrics and 12 test metrics produced from real scheduled runs; modest train-test gaps for full KV and KEYDIFF, larger sink shift; caveat: retrieval_task_score still ties between full KV and KEYDIFF on the frozen retrieval logs."
+notes: "Design verified sound; no changes needed; anti-shortcut metrics (task_score_std, min_task_score, retrieval_task_score) in place; validation passes."
