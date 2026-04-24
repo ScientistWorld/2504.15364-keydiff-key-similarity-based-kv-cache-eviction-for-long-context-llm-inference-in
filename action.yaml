@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
-milestone: secondary_claims
-notes: "Re-run the full LongBench proxy reproduction on GPU using the shared Qwen checkpoint, all supported English tasks, and 8 examples/task so the baseline reflects the actual KEYDIFF method rather than the tiny split-only run."
+action: done
+gpus: 0
+notes: "Train/test eval design complete; hash-based 50/50 split; 6 metrics per experiment (average, cache_budget_tokens, kv_cache_reduction_pct, task_score_std, min_task_score, retrieval_task_score); scripts written, score files produced by runner."
