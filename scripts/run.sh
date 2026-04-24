@@ -16,4 +16,8 @@ echo "=== Test Slice ==="
 bash /home/user/scripts/evaluate_test.sh
 
 echo ""
+echo "=== Split Validation ==="
+python3 /home/user/scripts/validate_split_scores.py
+
+echo ""
 echo "Split evaluation complete."

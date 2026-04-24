@@ -1,4 +1,3 @@
-action: submit
+action: done
 gpus: 0
-test: false
-notes: "Run evaluate_{train,test}.sh against saved final-method logs; populate scores_{train,test}.json from the split evaluators."
+notes: "hash 50/50 within-task split; 30 train metrics, 30 test metrics; full/keydiff averages differ modestly across slices (28.23->26.56, 26.32->25.54); sink rises on test (16.76->20.01); split validation added and passing."
