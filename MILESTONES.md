@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: secondary_claims**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -106,5 +106,11 @@
 - Switched `scripts/run.sh` back to a GPU method run that executes the broader 8-example-per-task four-way comparison first, then refreshes both `scores.json` and the train/test split from those new method outputs.
 - Submitting that broader real-method job now to replace the seed baseline with a more defensible reproduction pass while keeping the milestone honest until the run returns.
 
+### [2026-04-24 09:45] - core_claim_plus
+- Audited the April 23-24 job history and confirmed the newest completed jobs were CPU-only split rescoring runs, not the broader GPU reproduction pass described in the prior notes.
+- Corrected the environment packaging: the committed container now declares a CUDA runtime and `environment/setup.sh` installs the Python inference stack instead of relying on an old overlay.
+- Kept the measured evidence at the honest level: the workspace still supports the core KEYDIFF quality-versus-cache claim on the local Qwen proxy and its seven-task/all-task expansions, but not a defensible `secondary_claims` milestone for the paper itself until a stronger broader run completes.
+- Preparing a fresh GPU submission for the missing broader 8-example-per-task four-way reproduction run.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Work remains: the broader GPU reproduction run is still pending after the split-only CPU jobs.

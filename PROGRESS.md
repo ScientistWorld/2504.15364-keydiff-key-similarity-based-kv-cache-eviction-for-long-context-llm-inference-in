@@ -15,7 +15,13 @@
 - **Pre-submit validation**: `python3.12 validate.py --compare` passes with the two reproduced local proxy experiments mirrored in `scoring/reference.json` and `scoring/scores.json`.
 - **Model**: Qwen2.5-1.5B-Instruct is exposed to the environment at `data/downloads/Qwen2.5-1.5B-Instruct`; on this machine that path is a symlink to the shared cache, and `scripts/download.sh` repopulates it on a fresh clone.
 - **Downloads**: public fetched assets are repopulated by `scripts/download.sh` under `data/downloads/`; LongBench uses `data/downloads/longbench/data/` and the Qwen checkpoint uses `data/downloads/Qwen2.5-1.5B-Instruct/`.
-- **Container**: `environment/container.def` with CUDA 12.1 runtime, Python 3.12, correct PYTHONPATH for pre-installed packages.
+- **Container**: `environment/container.def` now declares a CUDA 12.1 runtime base, and `environment/setup.sh` installs the Python inference dependencies needed by fresh builds.
+
+## Audit Correction
+
+- The April 23-24 scheduled jobs did **not** execute the broader 8-example-per-task GPU reproduction pass. They were CPU-only train/test rescoring jobs over the existing April 15 method outputs.
+- The strongest completed method evidence is still the earlier local Qwen proxy reproduction: the focused 4-task run, the 7-task expansion, and the all-task 2-example expansion.
+- Because of that, the honest current milestone is `core_claim_plus`, not `secondary_claims`.
 
 ## Paper Table 1 Results (Reference)
 
@@ -156,7 +162,7 @@ KEYDIFF 8K ≥ Sink 8K on **6/7 tasks** ✓
 
 ## Core Claim Status
 
-Current milestone is `secondary_claims`. The all-supported-English-task Qwen proxy run reproduced the central trade-off with honest scores: KEYDIFF remains near full KV while meeting the fixed cache constraint and outperforming Sink at the same budget. The run also covers a tighter 6K cache budget.
+Current milestone is `core_claim_plus`. The completed Qwen proxy runs reproduce the central trade-off with honest scores: KEYDIFF remains near full KV while meeting the fixed cache constraint and outperforming Sink at the same budget, and this holds on settings beyond the minimum focused run. The broader April 24 eight-example pass is still pending and is the next scheduled step before claiming stronger coverage.
 
 ## Remaining
 

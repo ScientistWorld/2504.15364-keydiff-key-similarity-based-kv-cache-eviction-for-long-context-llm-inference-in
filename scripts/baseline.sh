@@ -8,7 +8,6 @@ set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
@@ -36,7 +35,7 @@ echo "=========================================="
 # Full KV baseline (32K budget = no eviction for our 8K inputs)
 echo ""
 echo "=== Full KV (no eviction) ==="
-python3.12 /home/user/method/runner.py \
+python3 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget 32768 \
     --block_size "$BLOCK_SIZE" \
@@ -52,7 +51,7 @@ python3.12 /home/user/method/runner.py \
 # Sink baseline
 echo ""
 echo "=== Sink Attention Baseline ==="
-python3.12 /home/user/method/runner.py \
+python3 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget "$BUDGET" \
     --block_size "$BLOCK_SIZE" \

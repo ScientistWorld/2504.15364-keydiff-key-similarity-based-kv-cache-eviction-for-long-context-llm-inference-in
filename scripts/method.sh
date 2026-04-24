@@ -10,7 +10,6 @@ set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user/lib/python3.12/site-packages:${PYTHONPATH}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
@@ -42,7 +41,7 @@ if [ "$BUDGET" = "6144" ]; then
     OUTPUT_PREFIX="keydiff_6k"
 fi
 
-python3.12 /home/user/method/runner.py \
+python3 /home/user/method/runner.py \
     --model "$MODEL" \
     --budget "$BUDGET" \
     --block_size "$BLOCK_SIZE" \

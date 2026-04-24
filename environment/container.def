@@ -1,29 +1,32 @@
-# Apptainer definition file for this environment.
+# Apptainer definition file for KEYDIFF reproduction.
 #
-# Build:  apptainer build container.sif container.def
+# Build: apptainer build container.sif container.def
 #
-# The container packages everything a scientist agent needs to work on
-# this paper's task. The agent's workspace is bind-mounted at /home/user
-# at runtime — it is NOT baked into the container.
-#
-# Uses a minimal portable Ubuntu 22.04 base for CPU-only scoring jobs. This
-# evaluation pass only rescales existing JSON result files, so the container
-# needs stock Python but no additional runtime packages.
+# The workspace is bind-mounted at /home/user at runtime. This image provides
+# the CUDA/Python OS runtime only; Python packages are installed by
+# environment/setup.sh so dependency changes do not require full image rebuilds.
 
 Bootstrap: docker
-From: ubuntu:22.04
+From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
 
 %post
     set -x
     export DEBIAN_FRONTEND=noninteractive
 
     apt-get update && apt-get install -y --no-install-recommends \
-        curl ca-certificates python3 python3-pip python3-dev && \
+        bash \
+        ca-certificates \
+        curl \
+        git \
+        python3 \
+        python3-dev \
+        python3-pip \
+        unzip && \
     rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export PATH="/usr/bin:$PATH"
+    export PATH="/usr/bin:/usr/local/bin:$PATH"
     export HF_DATASETS_CACHE=/dev/shm/hf_datasets
     export HF_HOME=/dev/shm/hf_home
