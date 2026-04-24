@@ -18,12 +18,22 @@ export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/dev/shm/hf_datasets}"
 export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
 export CUDA_MODULE_LOADING=LAZY
 
-MODEL="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
-DATA_DIR="/home/user/data/downloads/longbench/data"
+if [ -f /home/user/shared/models/Qwen2.5-1.5B-Instruct/config.json ]; then
+    MODEL="${MODEL:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+else
+    MODEL="${MODEL:-/home/user/data/downloads/Qwen2.5-1.5B-Instruct}"
+fi
+
+if [ -d /home/user/data/downloads/longbench/data ]; then
+    DATA_DIR="${DATA_DIR:-/home/user/data/downloads/longbench/data}"
+else
+    DATA_DIR="${DATA_DIR:-/home/user/data/longbench_raw/data}"
+fi
+
 TASKS="${TASKS:-narrativeqa,qasper,multifieldqa_en,hotpotqa,2wikimqa,musique,gov_report,qmsum,multi_news,trec,triviaqa,samsum,passage_count,passage_retrieval_en,lcc,repobench_py}"
-MAX_EXAMPLES="${MAX_EXAMPLES:-2}"
-MAX_NEW_TOKENS=512
-BLOCK_SIZE=128
+MAX_EXAMPLES="${MAX_EXAMPLES:-8}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-512}"
+BLOCK_SIZE="${BLOCK_SIZE:-128}"
 
 mkdir -p /home/user/logs /home/user/scoring
 rm -f /home/user/logs/task_full_*_results.json \

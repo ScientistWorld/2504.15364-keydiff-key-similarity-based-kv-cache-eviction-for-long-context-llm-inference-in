@@ -96,5 +96,10 @@
 - Train and test are differentiated without collapse: full KV scored 28.23 train versus 26.56 test, KEYDIFF 8K scored 26.32 train versus 25.54 test, KEYDIFF 6K scored 26.65 train versus 25.31 test, and Sink 8K scored 16.76 train versus 20.01 test.
 - Kept the milestone at `secondary_claims`: the workspace now has a usable anti-shortcut split over the reproduced local proxy, but still does not reach the paper's full benchmark scale.
 
+### [2026-04-24 02:35] - secondary_claims
+- The split work finalized correctly, but its underlying method run still came from the tiny 2-example-per-task proxy that was only meant to seed evaluation.
+- Rewired the reusable scripts to prefer the shared Qwen checkpoint, fall back cleanly between downloaded and tracked LongBench data paths, and run a broader 8-example-per-task reproduction with the paper-aligned four-way comparison: full KV, KEYDIFF 8K, KEYDIFF 6K, and Sink 8K.
+- Submitting a new GPU job so the checked-in baseline is backed by a stronger real reproduction pass rather than just the post-hoc split scorer.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

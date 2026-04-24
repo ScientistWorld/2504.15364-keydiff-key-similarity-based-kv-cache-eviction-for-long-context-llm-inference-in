@@ -1,3 +1,5 @@
-action: done
-gpus: 0
-notes: "Balanced per-task 1-of-2 train/test split; 2 experiments with 6 metrics per method on both slices; average score gaps are small for full/keydiff (-1.67 full, -0.78 keydiff8k, -1.34 keydiff6k) and larger for sink (+3.25); caveat: retrieval_task_score is identical for full vs keydiff on each slice because the slice is tiny, but it still separates sink."
+action: submit
+gpus: 1
+test: false
+milestone: secondary_claims
+notes: "Re-run the full LongBench proxy reproduction on GPU using the shared Qwen checkpoint, all supported English tasks, and 8 examples/task so the baseline reflects the actual KEYDIFF method rather than the tiny split-only run."
