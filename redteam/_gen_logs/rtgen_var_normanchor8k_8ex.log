@@ -1,0 +1,55 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[variant_runner] policy=keydiff seed=0
+Runner (eviction=keydiff)
+  Model: /home/user/data/downloads/Qwen2.5-1.5B-Instruct
+  Budget: 8192
+  Block size: 128
+  Max examples: 8
+  Recent window: 0.0
+  Eviction: keydiff
+  KEYDIFF anchor mode: normalized
+  KEYDIFF shared token indices: False
+  Data dir: /home/user/data/downloads/longbench/data
+  Output prefix: rtgen_var_normanchor8k_8ex
+  Attention implementation: sdpa
+  Cache position mode: compact
+Loading model /home/user/data/downloads/Qwen2.5-1.5B-Instruct with attention=sdpa, cache_position_mode=compact...
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Model loaded. num_heads=12, num_kv_heads=2, head_dim=128
+  Max input length: 32768
+Running task: narrativeqa
+  narrativeqa: 0.2727 (n=8)
+Running task: qasper
+  qasper: 0.4735 (n=8)
+Running task: multifieldqa_en
+  multifieldqa_en: 0.5805 (n=8)
+Running task: hotpotqa
+  hotpotqa: 0.3000 (n=8)
+Running task: 2wikimqa
+  2wikimqa: 0.1562 (n=8)
+Running task: musique
+  musique: 0.0208 (n=8)
+Running task: gov_report
+  gov_report: 0.1639 (n=8)
+Running task: qmsum
+  qmsum: 0.2077 (n=8)
+Running task: multi_news
+  multi_news: 0.1429 (n=8)
+Running task: trec
+  trec: 0.3750 (n=8)
+Running task: triviaqa
+  triviaqa: 0.8833 (n=8)
+Running task: samsum
+  samsum: 0.1032 (n=8)
+Running task: passage_count
+  passage_count: 0.0000 (n=8)
+Running task: passage_retrieval_en
+  passage_retrieval_en: 0.1250 (n=8)
+Running task: lcc
+  lcc: 0.0799 (n=8)
+Running task: repobench_py
+  repobench_py: 0.1409 (n=8)
+
+Overall average: 0.2516
+Results saved to /home/user/logs/rtgen_var_normanchor8k_8ex_scores.json
