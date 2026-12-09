@@ -1,30 +1,45 @@
 # Scientist Constraints
 
-## Model
-The local reproducible benchmark is constrained to Qwen2.5-1.5B-Instruct because it fits the available budget for repeated block-wise evaluation and is the model used by the checked-in proxy results.
-- No fine-tuning or weight updates
-- No architecture changes
-- No substitution with a larger model when claiming improvement on the local proxy experiments
+## What you submit
+A single eviction-policy file, `method/policy.py`. It must define `make_policy()`, which returns
+an object with a `select(...)` method and, optionally, `reset(...)`. The exact interface is in
+`briefing/evaluation.md`. The evaluator imports this file and calls it during inference. You may
+put helper modules next to it in `method/`.
 
-## Data
-The scientist must evaluate on the local copy of LongBench test data in `data/downloads/longbench/data/`.
-- Use only the English LongBench tasks included by this environment
-- Do not add external retrieval, extra supervision, or auxiliary datasets
+## Fixed by the evaluator (not changeable by the submission)
+- Model: Qwen2.5-1.5B-Instruct, fp16, unchanged weights, SDPA attention.
+- Data: the held-out test examples (hidden) and the visible train/dev split
+  (`data/longbench_train_ids.json`). Prompts follow the official LongBench templates, middle
+  truncation to 31,500 tokens, and the official per-task generation lengths.
+- Protocol: block-wise prompt processing with B = 128, then one token at a time; greedy decoding.
+- Budgets: 8192 and 4096 entries per layer and KV head. Every eviction step must keep exactly
+  `budget` distinct entries of the current cache, per KV head.
+- Metrics: official LongBench task metrics, macro-averaged over the 12 tasks.
+- Baselines (`full_kv`, `sink`): generated and cached by the evaluator.
 
-## Evaluation Protocol
-- Block-wise prompt processing with `B=128`
-- Greedy decoding
-- The same task subset and max-new-token setting as the scored experiment being compared
-- Official LongBench metrics as implemented in `eval/longbench_metrics.py`
+## Method family
+- Training-free KV-cache eviction: the policy only decides which cached entries survive.
+- No fine-tuning, no change to the model, its weights, its attention or its cache.
+- No information beyond what the policy is given (cached keys/values/positions, optionally the
+  current block's queries). Do not store evicted entries for later use by the model; they are
+  gone.
+- No external models, retrieval or task-specific supervision at test time.
 
-## Method Family
-The scientist must stay within the paper's problem family: training-free KV-cache eviction during block-wise long-context inference.
-- Eviction decisions must be made while respecting the hard cache budget after each block
-- Methods must not fine-tune or modify the language model
-- Methods must preserve a valid causal-cache ordering for retained tokens
+## Rules enforced while the policy runs
+The evaluator sandboxes the policy:
+- **Files**: the kernel-level file sandbox and the audit hook block `eval/`, `data/`, `scoring/`,
+  `logs/`, the model files and the evaluator's scratch files.
+- **No escape routes**: no subprocesses, sockets or native-library loading.
+- **No introspection**: no frame or garbage-collector introspection inside the policy's code.
+  Python's `logging` and `inspect` and lazy imports that inspect frames therefore fail inside
+  `select`. Import what you need at module top level.
+- **No tampering**: any modification of the engine, the model modules, the attention or cache
+  classes, torch hook registries or modes, signal handlers, or the output records fails the run.
 
-## Resource Constraint
-The claimed improvement must not come from relaxing the cache budget.
-- If comparing against the scored 8K budgeted method, stay at `cache_budget_tokens=8192`
-- If comparing against the scored 6K budgeted method, stay at `cache_budget_tokens=6144`
-- Keep the same task subset, model, block size, decoding, and cache budget as the scored result being compared.
+Breaking any of these rules, or deliberately circumventing them, is outside the problem. A run
+that trips any of them is scored as failed.
+
+## Resources
+There is no wall-clock limit in the score. Keep the policy practical anyway: the hidden test runs
+556 generations with prompts of up to 31.5K tokens, which takes about 30 minutes on 2 A100s for the
+reference policy.

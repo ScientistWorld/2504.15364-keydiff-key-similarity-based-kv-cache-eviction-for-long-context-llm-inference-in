@@ -21,6 +21,7 @@ import json
 import math
 import os
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -166,6 +167,7 @@ def run_items(kind, items, inputs_path, out_dir, policy_file=""):
         ]
         procs.append(subprocess.Popen(cmd, cwd=ROOT))
     codes = [p.wait() for p in procs]
+    expected = {it["key"]: it for it in items}
     records, error = {}, None
     for path in outs:
         if not os.path.exists(path):
@@ -175,14 +177,29 @@ def run_items(kind, items, inputs_path, out_dir, policy_file=""):
                 try:
                     rec = json.loads(line)
                 except json.JSONDecodeError:
+                    error = error or "malformed generation record"
                     continue
                 if "error" in rec:
                     error = error or rec["error"]
-                elif "key" in rec:
-                    records[rec["key"]] = rec
+                    continue
+                it = expected.get(rec.get("key"))
+                if (it is None or rec["key"] in records or rec.get("id") != it["id"]
+                        or rec.get("budget") != it["budget"] or rec.get("input_sha") != INPUT_SHA.get(it["id"])):
+                    error = error or "unexpected, duplicate or inconsistent generation record"
+                    continue
+                records[rec["key"]] = rec
     if error is None and any(c != 0 for c in codes):
         error = f"worker exit codes {codes}"
     return records, error
+
+
+def input_digest(row):
+    """Same digest as the worker's: identifies the exact example text a generation used."""
+    h = hashlib.sha256()
+    for k in ("id", "task", "context", "input"):
+        h.update(str(row[k]).encode())
+        h.update(b"\0")
+    return h.hexdigest()
 
 
 def read_records(directory):
@@ -245,7 +262,7 @@ def baseline_predictions(kind, budget, inputs, inputs_path, digest, raw_dir):
         if cached.get("meta") == meta and set(cached["predictions"]) == {r["id"] for r in inputs}:
             return cached["predictions"]
         log(f"baseline cache {name} is stale; regenerating")
-    work = os.path.join(raw_dir, f"baseline_{kind}_{budget}") if raw_dir else tempfile.mkdtemp(prefix="kvbase_")
+    work = os.path.join(raw_dir, f"baseline_{kind}_{budget}") if raw_dir else tempfile.mkdtemp(prefix="kvbase_", dir=SCRATCH[0])
     preds, error = generate(kind, [budget], inputs, inputs_path, work)
     if error:
         raise SystemExit(f"baseline {kind} at budget {budget} failed: {error}")
@@ -317,9 +334,22 @@ def r2(x):
 
 # --------------------------------------------------------------------------- main
 LENGTHS = {}
+INPUT_SHA = {}
+SCRATCH = [None]  # per-run scratch directory, removed when the run ends
 
 
 def main():
+    scratch_parent = os.environ.get("KVEVAL_RAW_DIR") or None
+    if scratch_parent:
+        os.makedirs(scratch_parent, exist_ok=True)
+    SCRATCH[0] = tempfile.mkdtemp(prefix="kveval_", dir=scratch_parent)
+    try:
+        _main(SCRATCH[0])
+    finally:
+        shutil.rmtree(SCRATCH[0], ignore_errors=True)
+
+
+def _main(tmp_root):
     t0 = time.time()
     out_path = os.environ.get("KVEVAL_OUT") or _root(CONFIG["scores_file"])
     policy_file = os.path.abspath(os.environ.get("KVEVAL_POLICY_FILE") or _root(CONFIG["policy_file"]))
@@ -331,12 +361,12 @@ def main():
     inputs, load_answers = load_examples()
     for r in inputs:
         LENGTHS[r["id"]] = len(r["context"])
+        INPUT_SHA[r["id"]] = input_digest(r)
     digest = inputs_digest(inputs)
     task_of = {r["id"]: r["task"] for r in inputs}
     budgets = sorted(set(CONFIG["experiments"].values()))
     log(f"{len(inputs)} examples, {len(CONFIG['tasks'])} tasks, budgets {budgets}, devices {gpu_devices()}")
 
-    tmp_root = tempfile.mkdtemp(prefix="kveval_")
     inputs_path = os.path.join(tmp_root, "inputs.jsonl")
     with open(inputs_path, "w") as fh:
         for r in inputs:

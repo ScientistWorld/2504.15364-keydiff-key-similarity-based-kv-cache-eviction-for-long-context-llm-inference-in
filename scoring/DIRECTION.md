@@ -1,23 +1,31 @@
 # Research Direction
 
 ## Research Problem
-This paper addresses the problem of KV cache eviction for long-context LLM inference in resource-constrained environments. When running LLMs on long documents, the KV cache grows linearly with input length and can exceed available memory. The question is: which tokens should be kept in the cache, and which evicted, to maximize task accuracy?
+Long-context LLM inference on memory-constrained devices cannot keep the key-value (KV) cache of
+every processed token. The prompt is processed in blocks, and after every block (and every
+generated token) the cache must be cut back to a fixed budget. The question is which cached
+entries to keep, so that the model answers as well as it would with the full cache.
 
 ## Direction
-Future work in this gym should improve training-free cache-management decisions for block-wise long-context inference while keeping the same model, data, decoding settings, and cache budgets. The goal is to retain enough useful context to preserve task quality without relaxing the memory constraint.
+Improve the eviction decision under the fixed protocol (same model, data, block size, greedy
+decoding, per-layer/per-KV-head budgets of 8K and 4K). The goal is a higher task score at the same
+memory, especially at the tight 4K budget, where the gap to the full cache is largest.
 
 ## Approach Scope
-The scientist should focus on improving KV cache eviction decisions. They may:
-- Design new training-free token-retention criteria
-- Change how retention scores are aggregated across cache entries, heads, or layers
-- Combine cache-content signals with position-based or recency-based constraints
-- Adapt the allocation of cache budget across prompt and generation phases
-- Optimize runtime or memory overhead without changing the evaluation protocol
+The policy decides, for one layer at a time, which `budget` entries survive among the current
+cache. It may:
+- Design new training-free retention criteria from cached keys, values and positions, and,
+  optionally, the queries of the block just processed.
+- Combine content-based signals with position or recency constraints.
+- Keep state across eviction calls of the same example (e.g. running statistics per layer/head).
+- Use different rules for different layers, heads, budgets or phases (prompt vs generation).
 
 ## Out of Bounds
-- Using materialized full-prompt attention matrices that violate the block-wise memory constraint
-- Using learned eviction policies that require training or task-specific supervision
-- Using models other than Qwen2.5-1.5B-Instruct class (1.5B parameter range)
-- Fine-tuning or modifying model weights
-- Evaluating on datasets other than LongBench
-- Changing the block-wise processing paradigm (block size B=128 is the evaluation standard)
+- Keeping more than `budget` entries, or storing evicted keys/values so the model can use them
+  later. The budget is a memory constraint, not a selection count.
+- Modifying the model, its weights, attention, positional encoding or cache handling, or the
+  evaluator's engine, data, prompts, decoding or metrics.
+- Learned policies trained on the evaluation tasks or on task-specific supervision.
+- Reading anything outside the policy's own directory while it runs, or tampering with the
+  evaluator process (see `CONSTRAINTS.md`).
+- Reallocating budget across layers or heads: the budget is fixed per layer and KV head.

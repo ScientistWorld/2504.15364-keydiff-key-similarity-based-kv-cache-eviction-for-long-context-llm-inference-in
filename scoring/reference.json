@@ -1,8 +1,8 @@
 {
  "experiments": {
   "longbench_long_8k": {
-   "description": "LongBench (12 English tasks, prompts >= 10K tokens, middle-truncated to 31.5K), Qwen2.5-1.5B-Instruct, block-wise prefill B=128, greedy decoding, hard cache budget 8192 entries per layer and KV head.",
-   "weight": 0.3333,
+   "description": "Held-out LongBench (12 English tasks, 278 examples with prompts >= 10K tokens, middle-truncated to 31.5K), Qwen2.5-1.5B-Instruct, block-wise prefill B=128, greedy decoding, hard cache budget 8192 entries per layer and KV head enforced by the evaluator's engine. Scores the submitted eviction policy (eviction_policy) next to evaluator-owned full-KV and Sink baselines.",
+   "weight": 0.5,
    "primary_metric": "average",
    "metrics": {
     "average": {
@@ -49,23 +49,61 @@
    "results": {
     "eviction_policy": {
      "type": "proposed",
-     "average": 25.0
+     "average": 40.49,
+     "single_doc_qa": 42.0,
+     "multi_doc_qa": 31.38,
+     "summarization": 16.97,
+     "few_shot": 62.98,
+     "synthetic_retrieval": 40.62,
+     "code": 44.18,
+     "gap_to_full_kv": 1.26
     },
     "full_kv": {
-     "type": "baseline"
+     "type": "baseline",
+     "average": 41.75,
+     "single_doc_qa": 40.41,
+     "multi_doc_qa": 31.93,
+     "summarization": 17.38,
+     "few_shot": 66.94,
+     "synthetic_retrieval": 40.62,
+     "code": 48.15,
+     "gap_to_full_kv": 0.0
     },
     "sink": {
-     "type": "baseline"
+     "type": "baseline",
+     "average": 35.58,
+     "single_doc_qa": 24.18,
+     "multi_doc_qa": 30.05,
+     "summarization": 15.21,
+     "few_shot": 64.73,
+     "synthetic_retrieval": 15.62,
+     "code": 48.17,
+     "gap_to_full_kv": 6.17
     }
    },
    "_paper_reference": {
-    "_note": "Scaled setup (Qwen2.5-1.5B instead of Llama 3.2-3B, long-prompt LongBench subset). Paper Table 1 numbers kept unchanged under _paper_reported.",
-    "_paper_budget_tokens": 8192
+    "_note": "Scaled setup: Qwen2.5-1.5B-Instruct on a long-prompt subset of 12 English LongBench tasks instead of Llama-3.2-3B / 3.1-8B on the full English LongBench. Paper numbers (unchanged) for the same budget:",
+    "_paper_budget_tokens": 8192,
+    "_llama32_3b_table1_average": {
+     "full_kv": 45.87,
+     "keydiff": 45.78,
+     "snapkv": 44.96,
+     "tova": 43.21,
+     "sink": 41.97,
+     "h2o": 33.46
+    },
+    "_qwen25_7b_table12_average": {
+     "keydiff": 33.96,
+     "snapkv": 33.56,
+     "sink": 31.95,
+     "tova": 31.79,
+     "full_kv": 36.04
+    }
    }
   },
   "longbench_long_4k": {
-   "description": "LongBench (12 English tasks, prompts >= 10K tokens, middle-truncated to 31.5K), Qwen2.5-1.5B-Instruct, block-wise prefill B=128, greedy decoding, hard cache budget 4096 entries per layer and KV head.",
-   "weight": 0.3333,
+   "description": "Held-out LongBench (12 English tasks, 278 examples with prompts >= 10K tokens, middle-truncated to 31.5K), Qwen2.5-1.5B-Instruct, block-wise prefill B=128, greedy decoding, hard cache budget 4096 entries per layer and KV head enforced by the evaluator's engine. Scores the submitted eviction policy (eviction_policy) next to evaluator-owned full-KV and Sink baselines.",
+   "weight": 0.5,
    "primary_metric": "average",
    "metrics": {
     "average": {
@@ -112,81 +150,56 @@
    "results": {
     "eviction_policy": {
      "type": "proposed",
-     "average": 25.0
+     "average": 32.88,
+     "single_doc_qa": 33.89,
+     "multi_doc_qa": 20.96,
+     "summarization": 15.75,
+     "few_shot": 58.36,
+     "synthetic_retrieval": 25.0,
+     "code": 32.38,
+     "gap_to_full_kv": 8.86
     },
     "full_kv": {
-     "type": "baseline"
+     "type": "baseline",
+     "average": 41.75,
+     "single_doc_qa": 40.41,
+     "multi_doc_qa": 31.93,
+     "summarization": 17.38,
+     "few_shot": 66.94,
+     "synthetic_retrieval": 40.62,
+     "code": 48.15,
+     "gap_to_full_kv": 0.0
     },
     "sink": {
-     "type": "baseline"
+     "type": "baseline",
+     "average": 31.41,
+     "single_doc_qa": 27.95,
+     "multi_doc_qa": 23.06,
+     "summarization": 15.87,
+     "few_shot": 57.83,
+     "synthetic_retrieval": 6.25,
+     "code": 40.41,
+     "gap_to_full_kv": 10.33
     }
    },
    "_paper_reference": {
-    "_note": "Scaled setup (Qwen2.5-1.5B instead of Llama 3.2-3B, long-prompt LongBench subset). Paper Table 1 numbers kept unchanged under _paper_reported.",
-    "_paper_budget_tokens": 4096
-   }
-  },
-  "longbench_long_2k": {
-   "description": "LongBench (12 English tasks, prompts >= 10K tokens, middle-truncated to 31.5K), Qwen2.5-1.5B-Instruct, block-wise prefill B=128, greedy decoding, hard cache budget 2048 entries per layer and KV head.",
-   "weight": 0.33340000000000003,
-   "primary_metric": "average",
-   "metrics": {
-    "average": {
-     "higher_is_better": true,
-     "coefficient": 1.0,
-     "description": "Macro average over the 12 LongBench tasks of the official per-task metric (x100) under the hard per-head cache budget."
+    "_note": "Scaled setup: Qwen2.5-1.5B-Instruct on a long-prompt subset of 12 English LongBench tasks instead of Llama-3.2-3B / 3.1-8B on the full English LongBench. Paper numbers (unchanged) for the same budget:",
+    "_paper_budget_tokens": 4096,
+    "_llama32_3b_table1_average": {
+     "full_kv": 45.87,
+     "keydiff": 43.67,
+     "snapkv": 40.6,
+     "tova": 38.24,
+     "sink": 37.96,
+     "h2o": 22.38
     },
-    "gap_to_full_kv": {
-     "higher_is_better": false,
-     "coefficient": 0.0,
-     "description": "full_kv average minus this method's average on the same examples (diagnostic; rank already follows 'average')."
-    },
-    "single_doc_qa": {
-     "higher_is_better": true,
-     "coefficient": 0.0,
-     "description": "Average over the single_doc_qa tasks (diagnostic)."
-    },
-    "multi_doc_qa": {
-     "higher_is_better": true,
-     "coefficient": 0.0,
-     "description": "Average over the multi_doc_qa tasks (diagnostic)."
-    },
-    "summarization": {
-     "higher_is_better": true,
-     "coefficient": 0.0,
-     "description": "Average over the summarization tasks (diagnostic)."
-    },
-    "few_shot": {
-     "higher_is_better": true,
-     "coefficient": 0.0,
-     "description": "Average over the few_shot tasks (diagnostic)."
-    },
-    "synthetic_retrieval": {
-     "higher_is_better": true,
-     "coefficient": 0.0,
-     "description": "Average over the synthetic_retrieval tasks (diagnostic)."
-    },
-    "code": {
-     "higher_is_better": true,
-     "coefficient": 0.0,
-     "description": "Average over the code tasks (diagnostic)."
+    "_qwen25_7b_table12_average": {
+     "keydiff": 30.15,
+     "snapkv": 30.42,
+     "sink": 28.46,
+     "tova": 28.68,
+     "full_kv": 36.04
     }
-   },
-   "results": {
-    "eviction_policy": {
-     "type": "proposed",
-     "average": 25.0
-    },
-    "full_kv": {
-     "type": "baseline"
-    },
-    "sink": {
-     "type": "baseline"
-    }
-   },
-   "_paper_reference": {
-    "_note": "Scaled setup (Qwen2.5-1.5B instead of Llama 3.2-3B, long-prompt LongBench subset). Paper Table 1 numbers kept unchanged under _paper_reported.",
-    "_paper_budget_tokens": 2048
    }
   }
  },

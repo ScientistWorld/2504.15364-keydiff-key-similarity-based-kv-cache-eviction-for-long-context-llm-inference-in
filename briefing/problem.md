@@ -2,20 +2,28 @@
 
 ## Research Question
 
-When running large language models (LLMs) on long documents in memory-constrained environments (e.g., edge devices), the KV cache — which stores key-value states for all previously processed tokens — grows linearly with input length and can exceed available memory. How can we decide which cached tokens to evict (remove) while preserving the most important information for accurate generation?
+When a large language model reads a long document on a memory-constrained device, the key-value
+(KV) cache, which holds the keys and values of every processed token, grows linearly with the
+input and soon exceeds the memory available. The prompt can therefore only be processed in
+blocks, and after every block (and every generated token) the cache must be cut back to a fixed
+number of entries. Which cached entries should be kept, and which evicted, so that the model still
+answers as well as it would with the full cache?
 
 ## Why It Matters
 
-LLM inference on resource-constrained devices (phones, edge hardware) cannot store all KV states for long contexts. KV cache eviction policies must make hard decisions about which tokens to keep with only partial context available. A better eviction policy means more accurate responses without increasing memory usage.
+On phones and edge hardware the KV cache cannot hold long contexts. The eviction decision is
+irreversible: an evicted token is gone. It must also be made with only part of the prompt seen,
+because later blocks and the question may arrive after the evidence. A better eviction rule
+gives more accurate answers at the same memory.
 
 ## Success Criteria
 
-A successful bounded-cache inference method must:
-1. Keep the cache size bounded (e.g., at most N tokens) throughout both prompt processing and token generation
-2. Preserve tokens that are most important for the model's output accuracy
-3. Work in a block-wise processing regime where the full prompt is not available at once
-4. Outperform simple bounded-cache baselines on long-context benchmarks
-
-The evaluation should measure task accuracy (e.g., on LongBench multi-task benchmarks) under fixed cache budgets, comparing against:
-- A non-evicting baseline (full KV cache)
-- Budgeted cache-management baselines run under the same model, task set, block size, and decoding settings
+A successful method:
+1. Never keeps more than the fixed number of cache entries (per layer and KV head) after any
+   eviction step, during both prompt processing and generation.
+2. Needs no training and does not change the model.
+3. Works block-wise: decisions are made as the prompt streams in, without the full prompt.
+4. Answers long-context tasks (question answering over one or many documents, summarisation,
+   few-shot learning, retrieval, code completion) nearly as well as the unconstrained model. It
+   also clearly beats simple position-based rules at the same memory, especially under tight
+   budgets.
