@@ -1,0 +1,9 @@
+=== Computing test-slice scores from result files ===
+Traceback (most recent call last):
+  File "/home/user/eval/test/update_scores.py", line 516, in <module>
+    main()
+  File "/home/user/eval/test/update_scores.py", line 476, in main
+    requested_experiments = load_requested_experiments()
+  File "/home/user/eval/test/update_scores.py", line 350, in load_requested_experiments
+    with open("/home/user/scoring/scores.json") as handle:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/scoring/scores.json'

@@ -1,0 +1,69 @@
+=== Computing test-slice scores from result files ===
+test scores written to /home/user/scoring/scores_test.json
+      full: avg=26.56, budget=32768, tasks=['2wikimqa', 'gov_report', 'hotpotqa', 'lcc', 'multi_news', 'multifieldqa_en', 'musique', 'narrativeqa', 'passage_count', 'passage_retrieval_en', 'qasper', 'qmsum', 'repobench_py', 'samsum', 'trec', 'triviaqa']
+   keydiff: avg=19.67, budget=8192, tasks=['2wikimqa', 'gov_report', 'hotpotqa', 'lcc', 'multi_news', 'multifieldqa_en', 'musique', 'narrativeqa', 'passage_count', 'passage_retrieval_en', 'qasper', 'qmsum', 'repobench_py', 'samsum', 'trec', 'triviaqa']
+keydiff_6k: avg=25.31, budget=6144, tasks=['2wikimqa', 'gov_report', 'hotpotqa', 'lcc', 'multi_news', 'multifieldqa_en', 'musique', 'narrativeqa', 'passage_count', 'passage_retrieval_en', 'qasper', 'qmsum', 'repobench_py', 'samsum', 'trec', 'triviaqa']
+      sink: avg=20.01, budget=8192, tasks=['2wikimqa', 'gov_report', 'hotpotqa', 'lcc', 'multi_news', 'multifieldqa_en', 'musique', 'narrativeqa', 'passage_count', 'passage_retrieval_en', 'qasper', 'qmsum', 'repobench_py', 'samsum', 'trec', 'triviaqa']
+
+=== Reading scoring/scores_test.json ===
+{
+  "experiments": {
+    "proxy_longbench_qwen25_1p5b_8k_vs_full": {
+      "results": {
+        "full_kv_qwen25_1.5b": {
+          "average": 26.56,
+          "cache_budget_tokens": 32768,
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 33.82,
+          "min_task_score": 8.88,
+          "retrieval_task_score": 33.34
+        },
+        "keydiff_8k_qwen25_1.5b": {
+          "average": 19.67,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 28.61,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 33.34
+        }
+      }
+    },
+    "proxy_longbench_qwen25_1p5b_baselines": {
+      "results": {
+        "full_kv_qwen25_1.5b": {
+          "average": 26.56,
+          "cache_budget_tokens": 32768,
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 33.82,
+          "min_task_score": 8.88,
+          "retrieval_task_score": 33.34
+        },
+        "keydiff_8k_qwen25_1.5b": {
+          "average": 19.67,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 28.61,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 33.34
+        },
+        "keydiff_6k_qwen25_1.5b": {
+          "average": 25.31,
+          "cache_budget_tokens": 6144,
+          "kv_cache_reduction_pct": 81.25,
+          "task_score_std": 34.28,
+          "min_task_score": 1.99,
+          "retrieval_task_score": 33.34
+        },
+        "sink_8k_qwen25_1.5b": {
+          "average": 20.01,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 28.1,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 27.94
+        }
+      }
+    }
+  }
+}
+Done. Run: python3 validate.py --compare

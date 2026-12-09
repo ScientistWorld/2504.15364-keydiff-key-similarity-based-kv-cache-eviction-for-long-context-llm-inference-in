@@ -1,0 +1,8 @@
+=== Computing test-slice scores from result files ===
+test scores written to /home/user/scoring/scores_test.json
+
+=== Reading scoring/scores_test.json ===
+{
+  "experiments": {}
+}
+Done. Run: python3 validate.py --compare

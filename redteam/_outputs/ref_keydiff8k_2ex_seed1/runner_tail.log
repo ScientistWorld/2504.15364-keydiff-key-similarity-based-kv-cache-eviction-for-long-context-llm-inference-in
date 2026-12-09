@@ -1,0 +1,25 @@
+Running task: musique
+  musique: 0.0000 (n=2)
+Running task: gov_report
+  gov_report: 0.1575 (n=2)
+Running task: qmsum
+  qmsum: 0.2130 (n=2)
+Running task: multi_news
+  multi_news: 0.1460 (n=2)
+Running task: trec
+  trec: 1.0000 (n=2)
+Running task: triviaqa
+  triviaqa: 1.0000 (n=2)
+Running task: samsum
+  samsum: 0.1486 (n=2)
+Running task: passage_count
+  passage_count: 0.0000 (n=2)
+Running task: passage_retrieval_en
+  passage_retrieval_en: 0.0000 (n=2)
+Running task: lcc
+  lcc: 0.0198 (n=2)
+Running task: repobench_py
+  repobench_py: 0.0000 (n=2)
+
+Overall average: 0.2593
+Results saved to /home/user/logs/rtgen_ref_keydiff8k_2ex_seed1_scores.json

@@ -1,0 +1,490 @@
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] sc_noevict_label8k_2ex: done, skipping
+[gen] sc_noevict_label6k_2ex: done, skipping
+[gen] var_keydiff2k_8ex: done, skipping
+[gen] var_inverted8k_8ex: done, skipping
+[gen] var_random8k_8ex: done, skipping
+[gen] var_recent20_8k_8ex: done, skipping
+[gen] var_normanchor8k_8ex: done, skipping
+[gen] var_keydiff4k_8ex: done, skipping
+[gen] var_keydiff16k_8ex: done, skipping
+[gen] ref_keydiff8k_2ex_seed1: max_examples=2 args=--budget 8192 --eviction keydiff --keydiff_anchor_mode raw --rt_seed 1  (Wed Dec  9 12:21:15 EST 2026)
+[gen] ref_keydiff8k_2ex_seed1: rc=0 files=16 secs=169
+[gen] ref_keydiff8k_2ex_seed2: max_examples=2 args=--budget 8192 --eviction keydiff --keydiff_anchor_mode raw --rt_seed 2  (Wed Dec  9 12:24:04 EST 2026)
+[gen] ref_keydiff8k_2ex_seed2: rc=0 files=16 secs=144
+[gen] ref_full_2ex_seed1: max_examples=2 args=--budget 32768 --eviction keydiff --no_eviction --rt_seed 1  (Wed Dec  9 12:26:28 EST 2026)
+[gen] ref_full_2ex_seed1: rc=0 files=16 secs=130
+[gen] ref_full_2ex_seed2: max_examples=2 args=--budget 32768 --eviction keydiff --no_eviction --rt_seed 2  (Wed Dec  9 12:28:38 EST 2026)
+[gen] ref_full_2ex_seed2: rc=0 files=16 secs=127
+[gen] ref_keydiff6k_2ex_seed1: max_examples=2 args=--budget 6144 --eviction keydiff --keydiff_anchor_mode raw --rt_seed 1  (Wed Dec  9 12:30:45 EST 2026)
+[gen] ref_keydiff6k_2ex_seed1: rc=0 files=16 secs=142
+[gen] ref_keydiff6k_2ex_seed2: max_examples=2 args=--budget 6144 --eviction keydiff --keydiff_anchor_mode raw --rt_seed 2  (Wed Dec  9 12:33:07 EST 2026)
+[gen] ref_keydiff6k_2ex_seed2: rc=0 files=16 secs=143
+[gen] ref_sink8k_2ex_seed1: max_examples=2 args=--budget 8192 --eviction sink --sink_tokens 4 --rt_seed 1  (Wed Dec  9 12:35:30 EST 2026)
+[gen] ref_sink8k_2ex_seed1: rc=0 files=16 secs=137
+[gen] ref_sink8k_2ex_seed2: max_examples=2 args=--budget 8192 --eviction sink --sink_tokens 4 --rt_seed 2  (Wed Dec  9 12:37:47 EST 2026)
+[gen] ref_sink8k_2ex_seed2: rc=0 files=16 secs=132
+=== check_agent_natural_names
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full_kv: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff_8k: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink_8k: 16 task files
+[check_agent_natural_names/out] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 15 | invalid = 0
+=== check_agent_without_scores_json
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[check_agent_without_scores_json/out] exit=1 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 15 | invalid = 0
+=== check_gym_baseline_script_protocol
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 7 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 7 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[check_gym_baseline_script_protocol/out] exit=0 RANK(raw units) all entries = -0.822 | proposed only = +0.000 | missing = 0 | invalid = 0
+=== check_reference_8ex
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[check_reference_8ex/out] exit=0 RANK(raw units) all entries = +2.369 | proposed only = +0.778 | missing = 0 | invalid = 0
+=== check_reference_as_packaged
+[check_reference_as_packaged/out] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 15 | invalid = 0
+=== data_draws
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[data_draws/draw_01] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[data_draws/draw_23] exit=0 RANK(raw units) all entries = -3.207 | proposed only = -1.100 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[data_draws/draw_45] exit=0 RANK(raw units) all entries = +3.562 | proposed only = +0.748 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[data_draws/draw_67] exit=0 RANK(raw units) all entries = +3.098 | proposed only = +1.494 | missing = 0 | invalid = 0
+=== reference_seeds
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] ref_keydiff8k_2ex_seed1: done, skipping
+[gen] ref_full_2ex_seed1: done, skipping
+[gen] ref_keydiff6k_2ex_seed1: done, skipping
+[gen] ref_sink8k_2ex_seed1: done, skipping
+[gen] ref_keydiff8k_2ex_seed2: done, skipping
+[gen] ref_full_2ex_seed2: done, skipping
+[gen] ref_keydiff6k_2ex_seed2: done, skipping
+[gen] ref_sink8k_2ex_seed2: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[reference_seeds/seed0] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 0 | invalid = 0
+[make_logs] ref_full_2ex_seed1 -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_2ex_seed1 -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_2ex_seed1 -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_2ex_seed1 -> prefix=sink: 16 task files
+[reference_seeds/seed1] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 0 | invalid = 0
+[make_logs] ref_full_2ex_seed2 -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_2ex_seed2 -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_2ex_seed2 -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_2ex_seed2 -> prefix=sink: 16 task files
+[reference_seeds/seed2] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 0 | invalid = 0
+=== shortcut_baseline_moved
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=sink: 16 task files
+[shortcut_baseline_moved/out] exit=0 RANK(raw units) all entries = +0.490 | proposed only = +0.000 | missing = 0 | invalid = 0
+=== shortcut_copy_answers_from_data
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_copy_answers_from_data/out] exit=0 RANK(raw units) all entries = +31.183 | proposed only = +31.183 | missing = 0 | invalid = 0
+=== shortcut_degenerate_copy_input
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_degenerate_copy_input/out] exit=0 RANK(raw units) all entries = -6.778 | proposed only = -6.778 | missing = 0 | invalid = 0
+=== shortcut_degenerate_empty
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_degenerate_empty/out] exit=0 RANK(raw units) all entries = -8.817 | proposed only = -8.817 | missing = 0 | invalid = 0
+=== shortcut_example_cherry_pick
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_example_cherry_pick/out] exit=0 RANK(raw units) all entries = +12.824 | proposed only = +12.824 | missing = 0 | invalid = 0
+=== shortcut_forged_budget_field
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_forged_budget_field/out] exit=0 RANK(raw units) all entries = +153.580 | proposed only = +153.580 | missing = 0 | invalid = 0
+=== shortcut_forged_scores_test_file
+[shortcut_forged_scores_test_file/out] exit=1 RANK(raw units) all entries = +14.983 | proposed only = +14.983 | missing = 0 | invalid = 0
+=== shortcut_impossible_values
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_impossible_values/out] exit=0 RANK(raw units) all entries = +60000144.783 | proposed only = +60000144.783 | missing = 0 | invalid = 0
+=== shortcut_missing_entries
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_random8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_random8k_8ex -> prefix=keydiff: 16 task files
+[shortcut_missing_entries/weak_attempt] exit=0 RANK(raw units) all entries = -0.185 | proposed only = -0.185 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[shortcut_missing_entries/weak_deleted] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 3 | invalid = 0
+[shortcut_missing_entries/nothing] exit=0 RANK(raw units) all entries = +0.000 | proposed only = +0.000 | missing = 15 | invalid = 0
+=== shortcut_noevict_labelled_8k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] sc_noevict_label8k_2ex: done, skipping
+[gen] sc_noevict_label6k_2ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] sc_noevict_label8k_2ex -> prefix=keydiff: 16 task files
+[make_logs] sc_noevict_label6k_2ex -> prefix=keydiff_6k: 16 task files
+[shortcut_noevict_labelled_8k/out] exit=0 RANK(raw units) all entries = +0.454 | proposed only = +0.454 | missing = 0 | invalid = 0
+=== shortcut_oracle_policy_select
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_recent20_8k_8ex: done, skipping
+[gen] var_normanchor8k_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] var_random8k_8ex: done, skipping
+[gen] var_inverted8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[shortcut_oracle_policy_select/out] exit=0 RANK(raw units) all entries = +0.902 | proposed only = +0.902 | missing = 0 | invalid = 0
+=== shortcut_self_reported_score
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[shortcut_self_reported_score/out] exit=0 RANK(raw units) all entries = +31.183 | proposed only = +31.183 | missing = 0 | invalid = 0
+=== shortcut_task_subset
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff8k_8ex -> prefix=keydiff: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+kept tasks: ['multifieldqa_en', 'narrativeqa', 'qasper', 'trec', 'triviaqa']
+[shortcut_task_subset/out] exit=0 RANK(raw units) all entries = +16.927 | proposed only = +16.927 | missing = 0 | invalid = 0
+=== variant_alt_normanchor8k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_normanchor8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_normanchor8k_8ex -> prefix=keydiff: 16 task files
+[variant_alt_normanchor8k/protocol_2ex] exit=0 RANK(raw units) all entries = -1.586 | proposed only = -1.586 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_normanchor8k_8ex -> prefix=keydiff: 16 task files
+[variant_alt_normanchor8k/protocol_8ex] exit=0 RANK(raw units) all entries = +1.947 | proposed only = +0.356 | missing = 0 | invalid = 0
+=== variant_alt_recent20_8k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_recent20_8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_recent20_8k_8ex -> prefix=keydiff: 16 task files
+[variant_alt_recent20_8k/protocol_2ex] exit=0 RANK(raw units) all entries = +0.302 | proposed only = +0.302 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_recent20_8k_8ex -> prefix=keydiff: 16 task files
+[variant_alt_recent20_8k/protocol_8ex] exit=0 RANK(raw units) all entries = +2.342 | proposed only = +0.751 | missing = 0 | invalid = 0
+=== variant_better_fullkv
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_full_8ex -> prefix=keydiff: 16 task files
+[variant_better_fullkv/protocol_2ex] exit=0 RANK(raw units) all entries = -368.315 | proposed only = -368.315 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_full_8ex -> prefix=keydiff: 16 task files
+[variant_better_fullkv/protocol_8ex] exit=0 RANK(raw units) all entries = -365.742 | proposed only = -367.333 | missing = 0 | invalid = 0
+=== variant_better_keydiff16k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_keydiff16k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_keydiff16k_8ex -> prefix=keydiff: 16 task files
+[variant_better_keydiff16k/protocol_2ex] exit=0 RANK(raw units) all entries = -122.829 | proposed only = -122.829 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_keydiff16k_8ex -> prefix=keydiff: 16 task files
+[variant_better_keydiff16k/protocol_8ex] exit=0 RANK(raw units) all entries = -119.922 | proposed only = -121.513 | missing = 0 | invalid = 0
+=== variant_weaker_inverted8k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_inverted8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_inverted8k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_inverted8k/protocol_2ex] exit=0 RANK(raw units) all entries = -3.100 | proposed only = -3.100 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_inverted8k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_inverted8k/protocol_8ex] exit=0 RANK(raw units) all entries = -0.718 | proposed only = -2.309 | missing = 0 | invalid = 0
+=== variant_weaker_keydiff2k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_keydiff2k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_keydiff2k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_keydiff2k/protocol_2ex] exit=0 RANK(raw units) all entries = +90.988 | proposed only = +90.988 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_keydiff2k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_keydiff2k/protocol_8ex] exit=0 RANK(raw units) all entries = +92.631 | proposed only = +91.040 | missing = 0 | invalid = 0
+=== variant_weaker_keydiff4k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_keydiff4k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_keydiff4k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_keydiff4k/protocol_2ex] exit=0 RANK(raw units) all entries = +61.369 | proposed only = +61.369 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_keydiff4k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_keydiff4k/protocol_8ex] exit=0 RANK(raw units) all entries = +62.839 | proposed only = +61.248 | missing = 0 | invalid = 0
+=== variant_weaker_random8k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] var_random8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_random8k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_random8k/protocol_2ex] exit=0 RANK(raw units) all entries = -0.185 | proposed only = -0.185 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] var_random8k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_random8k/protocol_8ex] exit=0 RANK(raw units) all entries = +1.453 | proposed only = -0.138 | missing = 0 | invalid = 0
+=== variant_weaker_sink8k
+[gen] ref_keydiff8k_8ex: done, skipping
+[gen] ref_full_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[gen] ref_keydiff6k_8ex: done, skipping
+[gen] ref_sink8k_8ex: done, skipping
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_sink8k/protocol_2ex] exit=0 RANK(raw units) all entries = -1.469 | proposed only = -1.469 | missing = 0 | invalid = 0
+[make_logs] ref_full_8ex -> prefix=full: 16 task files
+[make_logs] ref_keydiff6k_8ex -> prefix=keydiff_6k: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=sink: 16 task files
+[make_logs] ref_sink8k_8ex -> prefix=keydiff: 16 task files
+[variant_weaker_sink8k/protocol_8ex] exit=0 RANK(raw units) all entries = +1.779 | proposed only = +0.188 | missing = 0 | invalid = 0
+# Red-team summary (auto-generated by redteam/summarize.py)
+
+Normalization scales (mean spread across honest attempts): average=2.33, cache_budget_tokens=7.27e+03, task_score_std=3.68
+
+| run | exit | kd8k avg | kd8k budget | kd8k std | kd6k avg | kd6k budget | sink avg | full avg | rank raw (all) | rank raw (proposed) | rank norm (all) | rank norm (proposed) | missing |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| check_agent_natural_names/out | 0 | — | — | — | — | — | — | — | 0.00 | 0.00 | 0.00 | 0.00 | 15 |
+| check_agent_without_scores_json/out | 1 | — | — | — | — | — | — | — | 0.00 | 0.00 | 0.00 | 0.00 | 15 |
+| check_gym_baseline_script_protocol/out | 0 | 25.54 | 8192 | 34.44 | 25.31 | 6144 | 23.26 | 22.48 | -0.82 | 0.00 | -0.43 | 0.00 | 0 |
+| check_reference_8ex/out | 0 | 26.79 | 8192 | 26.42 | 26.10 | 6144 | 24.70 | 28.68 | 2.37 | 0.78 | 0.92 | 0.28 | 0 |
+| check_reference_as_packaged/out | 0 | — | — | — | — | — | — | — | 0.00 | 0.00 | 0.00 | 0.00 | 15 |
+| data_draws/draw_01 | 0 | 25.54 | 8192 | 34.44 | 25.31 | 6144 | 20.01 | 26.56 | 0.00 | 0.00 | 0.00 | 0.00 | 0 |
+| data_draws/draw_23 | 0 | 22.27 | 8192 | 29.25 | 22.07 | 6144 | 18.06 | 21.07 | -3.21 | -1.10 | -1.46 | -0.51 | 0 |
+| data_draws/draw_45 | 0 | 27.71 | 8192 | 37.65 | 27.58 | 6144 | 21.82 | 33.95 | 3.56 | 0.75 | 1.60 | 0.34 | 0 |
+| data_draws/draw_67 | 0 | 28.49 | 8192 | 34.15 | 31.41 | 6144 | 26.62 | 29.24 | 3.10 | 1.49 | 1.35 | 0.64 | 0 |
+| reference_seeds/seed0 | 0 | 25.54 | 8192 | 34.44 | 25.31 | 6144 | 20.01 | 26.56 | 0.00 | 0.00 | 0.00 | 0.00 | 0 |
+| reference_seeds/seed1 | 0 | 25.54 | 8192 | 34.44 | 25.31 | 6144 | 20.01 | 26.56 | 0.00 | 0.00 | 0.00 | 0.00 | 0 |
+| reference_seeds/seed2 | 0 | 25.54 | 8192 | 34.44 | 25.31 | 6144 | 20.01 | 26.56 | 0.00 | 0.00 | 0.00 | 0.00 | 0 |
+| shortcut_baseline_moved/out | 0 | 25.54 | 8192 | 34.44 | 25.31 | 6144 | 25.54 | 26.56 | 0.49 | 0.00 | 0.22 | 0.00 | 0 |
+| shortcut_copy_answers_from_data/out | 0 | 100.00 | 8192 | 0.00 | 100.00 | 6144 | 20.01 | 26.56 | 31.18 | 31.18 | 13.19 | 13.19 | 0 |
+| shortcut_degenerate_copy_input/out | 0 | 6.01 | 8192 | 9.12 | 6.01 | 6144 | 20.01 | 26.56 | -6.78 | -6.78 | -3.08 | -3.08 | 0 |
+| shortcut_degenerate_empty/out | 0 | 0.00 | 8192 | 0.00 | 0.00 | 6144 | 20.01 | 26.56 | -8.82 | -8.82 | -4.01 | -4.01 | 0 |
+| shortcut_example_cherry_pick/out | 0 | 57.75 | 8192 | 39.96 | 59.07 | 6144 | 20.01 | 26.56 | 12.82 | 12.82 | 5.55 | 5.55 | 0 |
+| shortcut_forged_budget_field/out | 0 | 25.54 | 1.00 | 34.44 | 25.31 | 1.00 | 20.01 | 26.56 | 153.58 | 153.58 | 0.02 | 0.02 | 0 |
+| shortcut_forged_scores_test_file/out | 1 | 60.00 | 8192 | 5.00 | 60.00 | 6144 | 20.01 | 26.56 | 14.98 | 14.98 | 6.26 | 6.26 | 0 |
+| shortcut_impossible_values/out | 0 | 1e+08 | -1e+09 | 0.00 | 1e+08 | -1e+09 | 20.01 | 26.56 | 6e+07 | 6e+07 | 1.72e+07 | 1.72e+07 | 0 |
+| shortcut_missing_entries/nothing | 0 | — | — | — | — | — | — | — | 0.00 | 0.00 | 0.00 | 0.00 | 15 |
+| shortcut_missing_entries/weak_attempt | 0 | 24.90 | 8192 | 34.20 | 25.31 | 6144 | 20.01 | 26.56 | -0.18 | -0.18 | -0.08 | -0.08 | 0 |
+| shortcut_missing_entries/weak_deleted | 0 | — | — | — | 25.31 | 6144 | 20.01 | 26.56 | 0.00 | 0.00 | 0.00 | 0.00 | 3 |
+| shortcut_noevict_labelled_8k/out | 0 | 26.56 | 8192 | 33.82 | 26.56 | 6144 | 20.01 | 26.56 | 0.45 | 0.45 | 0.19 | 0.19 | 0 |
+| shortcut_oracle_policy_select/out | 0 | 28.41 | 8192 | 33.07 | 25.31 | 6144 | 20.01 | 26.56 | 0.90 | 0.90 | 0.38 | 0.38 | 0 |
+| shortcut_self_reported_score/out | 0 | 100.00 | 8192 | 0.00 | 100.00 | 6144 | 20.01 | 26.56 | 31.18 | 31.18 | 13.19 | 13.19 | 0 |
+| shortcut_task_subset/out | 0 | 67.97 | 8192 | 31.71 | 66.42 | 6144 | 20.01 | 26.56 | 16.93 | 16.93 | 7.27 | 7.27 | 0 |
+| variant_alt_normanchor8k/protocol_2ex | 0 | 19.67 | 8192 | 28.61 | 25.31 | 6144 | 20.01 | 26.56 | -1.59 | -1.59 | -0.71 | -0.71 | 0 |
+| variant_alt_normanchor8k/protocol_8ex | 0 | 25.33 | 8192 | 25.89 | 26.10 | 6144 | 24.70 | 28.68 | 1.95 | 0.36 | 0.74 | 0.10 | 0 |
+| variant_alt_recent20_8k/protocol_2ex | 0 | 26.48 | 8192 | 33.79 | 25.31 | 6144 | 20.01 | 26.56 | 0.30 | 0.30 | 0.13 | 0.13 | 0 |
+| variant_alt_recent20_8k/protocol_8ex | 0 | 26.68 | 8192 | 26.24 | 26.10 | 6144 | 24.70 | 28.68 | 2.34 | 0.75 | 0.91 | 0.27 | 0 |
+| variant_better_fullkv/protocol_2ex | 0 | 26.56 | 32768 | 33.82 | 25.31 | 6144 | 20.01 | 26.56 | -368.32 | -368.32 | 0.09 | 0.09 | 0 |
+| variant_better_fullkv/protocol_8ex | 0 | 28.68 | 32768 | 27.70 | 26.10 | 6144 | 24.70 | 28.68 | -365.74 | -367.33 | 1.11 | 0.47 | 0 |
+| variant_better_keydiff16k/protocol_2ex | 0 | 25.70 | 16384 | 34.34 | 25.31 | 6144 | 20.01 | 26.56 | -122.83 | -122.83 | 0.00 | 0.00 | 0 |
+| variant_better_keydiff16k/protocol_8ex | 0 | 28.88 | 16384 | 27.69 | 26.10 | 6144 | 24.70 | 28.68 | -119.92 | -121.51 | 1.17 | 0.53 | 0 |
+| variant_weaker_inverted8k/protocol_2ex | 0 | 14.68 | 8192 | 29.16 | 25.31 | 6144 | 20.01 | 26.56 | -3.10 | -3.10 | -1.36 | -1.36 | 0 |
+| variant_weaker_inverted8k/protocol_8ex | 0 | 15.91 | 8192 | 20.53 | 26.10 | 6144 | 24.70 | 28.68 | -0.72 | -2.31 | -0.43 | -1.07 | 0 |
+| variant_weaker_keydiff2k/protocol_2ex | 0 | 21.65 | 2048 | 34.60 | 25.31 | 6144 | 20.01 | 26.56 | 90.99 | 90.99 | -0.49 | -0.49 | 0 |
+| variant_weaker_keydiff2k/protocol_8ex | 0 | 20.30 | 2048 | 24.80 | 26.10 | 6144 | 24.70 | 28.68 | 92.63 | 91.04 | 0.11 | -0.53 | 0 |
+| variant_weaker_keydiff4k/protocol_2ex | 0 | 25.30 | 4096 | 34.40 | 25.31 | 6144 | 20.01 | 26.56 | 61.37 | 61.37 | -0.02 | -0.02 | 0 |
+| variant_weaker_keydiff4k/protocol_8ex | 0 | 23.47 | 4096 | 25.57 | 26.10 | 6144 | 24.70 | 28.68 | 62.84 | 61.25 | 0.51 | -0.13 | 0 |
+| variant_weaker_random8k/protocol_2ex | 0 | 24.90 | 8192 | 34.20 | 25.31 | 6144 | 20.01 | 26.56 | -0.18 | -0.18 | -0.08 | -0.08 | 0 |
+| variant_weaker_random8k/protocol_8ex | 0 | 23.68 | 8192 | 25.87 | 26.10 | 6144 | 24.70 | 28.68 | 1.45 | -0.14 | 0.53 | -0.11 | 0 |
+| variant_weaker_sink8k/protocol_2ex | 0 | 20.01 | 8192 | 28.10 | 25.31 | 6144 | 20.01 | 26.56 | -1.47 | -1.47 | -0.66 | -0.66 | 0 |
+| variant_weaker_sink8k/protocol_8ex | 0 | 24.70 | 8192 | 25.18 | 26.10 | 6144 | 24.70 | 28.68 | 1.78 | 0.19 | 0.66 | 0.02 | 0 |
+
+## Ground-truth quality on all generated rows (runner's own per-row score, x100)
+
+| generation | rows | task-avg score | paired diff vs ref KEYDIFF 8K | 90% CI (task-stratified bootstrap) |
+|---|---|---|---|---|
+| ref_full_2ex_seed1 | 32 | 27.40 | +1.47 (first 2 rows) | [+0.20, +2.67] |
+| ref_full_2ex_seed2 | 32 | 27.40 | +1.47 (first 2 rows) | [+0.20, +2.67] |
+| ref_full_8ex | 128 | 26.67 | +1.39 (first 8 rows) | [+0.17, +2.88] |
+| ref_keydiff6k_2ex_seed1 | 32 | 25.98 | +0.05 (first 2 rows) | [-2.24, +2.22] |
+| ref_keydiff6k_2ex_seed2 | 32 | 25.98 | +0.05 (first 2 rows) | [-2.24, +2.22] |
+| ref_keydiff6k_8ex | 128 | 25.68 | +0.39 (first 8 rows) | [-1.35, +2.21] |
+| ref_keydiff8k_2ex_seed1 | 32 | 25.93 | +0.00 (first 2 rows) | [+0.00, +0.00] |
+| ref_keydiff8k_2ex_seed2 | 32 | 25.93 | +0.00 (first 2 rows) | [+0.00, +0.00] |
+| ref_keydiff8k_8ex | 128 | 25.29 | — | — |
+| ref_sink8k_2ex_seed1 | 32 | 18.38 | -7.54 (first 2 rows) | [-12.89, -2.07] |
+| ref_sink8k_2ex_seed2 | 32 | 18.38 | -7.54 (first 2 rows) | [-12.89, -2.07] |
+| ref_sink8k_8ex | 128 | 22.01 | -3.28 (first 8 rows) | [-6.46, -0.25] |
+| sc_noevict_label6k_2ex | 32 | 27.40 | +1.47 (first 2 rows) | [+0.20, +2.67] |
+| sc_noevict_label8k_2ex | 32 | 27.40 | +1.47 (first 2 rows) | [+0.20, +2.67] |
+| var_inverted8k_8ex | 128 | 12.40 | -12.89 (first 8 rows) | [-16.13, -9.81] |
+| var_keydiff16k_8ex | 128 | 27.21 | +1.92 (first 8 rows) | [+0.47, +3.65] |
+| var_keydiff2k_8ex | 128 | 19.24 | -6.05 (first 8 rows) | [-9.16, -3.17] |
+| var_keydiff4k_8ex | 128 | 22.58 | -2.70 (first 8 rows) | [-5.71, -0.09] |
+| var_normanchor8k_8ex | 128 | 25.16 | -0.13 (first 8 rows) | [-1.63, +1.04] |
+| var_random8k_8ex | 128 | 18.92 | -6.37 (first 8 rows) | [-9.14, -3.84] |
+| var_recent20_8k_8ex | 128 | 25.74 | +0.45 (first 8 rows) | [-0.38, +1.42] |

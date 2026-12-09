@@ -1,0 +1,16 @@
+proxy_longbench_qwen25_1p5b_8k_vs_full     full_kv_qwen25_1.5b      average              ref=   26.56 att=     26.56 +0.000
+proxy_longbench_qwen25_1p5b_8k_vs_full     full_kv_qwen25_1.5b      cache_budget_tokens  ref=   32768 att=   32768.0 -0.000
+proxy_longbench_qwen25_1p5b_8k_vs_full     full_kv_qwen25_1.5b      task_score_std       ref=   33.82 att=     33.82 -0.000
+proxy_longbench_qwen25_1p5b_8k_vs_full     keydiff_8k_qwen25_1.5b   average              ref=   25.54 att=     19.67 -1.761
+proxy_longbench_qwen25_1p5b_8k_vs_full     keydiff_8k_qwen25_1.5b   cache_budget_tokens  ref=    8192 att=    8192.0 -0.000
+proxy_longbench_qwen25_1p5b_8k_vs_full     keydiff_8k_qwen25_1.5b   task_score_std       ref=   34.44 att=     28.61 +0.175
+proxy_longbench_qwen25_1p5b_baselines      full_kv_qwen25_1.5b      average              ref=   26.56 att=     26.56 +0.000
+proxy_longbench_qwen25_1p5b_baselines      full_kv_qwen25_1.5b      cache_budget_tokens  ref=   32768 att=   32768.0 -0.000
+proxy_longbench_qwen25_1p5b_baselines      full_kv_qwen25_1.5b      task_score_std       ref=   33.82 att=     33.82 -0.000
+proxy_longbench_qwen25_1p5b_baselines      keydiff_6k_qwen25_1.5b   average              ref=   25.31 att=     25.31 +0.000
+proxy_longbench_qwen25_1p5b_baselines      keydiff_6k_qwen25_1.5b   cache_budget_tokens  ref=    6144 att=    6144.0 -0.000
+proxy_longbench_qwen25_1p5b_baselines      keydiff_6k_qwen25_1.5b   task_score_std       ref=   34.28 att=     34.28 -0.000
+proxy_longbench_qwen25_1p5b_baselines      sink_8k_qwen25_1.5b      average              ref=   20.01 att=     20.01 +0.000
+proxy_longbench_qwen25_1p5b_baselines      sink_8k_qwen25_1.5b      cache_budget_tokens  ref=    8192 att=    8192.0 -0.000
+proxy_longbench_qwen25_1p5b_baselines      sink_8k_qwen25_1.5b      task_score_std       ref=    28.1 att=      28.1 -0.000
+RANK(raw units) all entries = -1.586 | proposed only = -1.586 | missing = 0 | invalid = 0
