@@ -1,25 +1,16 @@
 #!/bin/bash
-# Evaluation script for the held-out test slice.
+# Hidden-test evaluation. Runs with no arguments.
 #
-# Mirrors scripts/evaluate.sh: reads pre-generated task results from
-# logs/task_<name>_results.json and writes scoring/scores_test.json.
-
-set -e
-
+# Runs the eviction policy in method/policy.py through the evaluator-owned block-wise
+# engine (eval/test/engine.py) on the held-out long-prompt LongBench examples in
+# eval/test/data/, at every cache budget of eval/test/config.json, scores the outputs
+# against answers it loads only after generation, and writes scoring/scores_test.json
+# (submission + evaluator-owned full-KV and Sink baselines). Needs a GPU; uses every
+# visible GPU.
+set -euo pipefail
 cd /home/user
-
-mkdir -p scoring
-
-echo "=== Computing test-slice scores from result files ==="
-python3 /home/user/eval/test/update_scores.py
-
+export HF_HOME="${HF_HOME:-/dev/shm/hf_home}"
+export CUDA_MODULE_LOADING=LAZY
+python3 /home/user/eval/test/evaluate.py
 echo ""
-echo "=== Reading scoring/scores_test.json ==="
-if [ -f /home/user/scoring/scores_test.json ]; then
-    cat /home/user/scoring/scores_test.json
-else
-    echo "WARNING: scoring/scores_test.json not found"
-fi
-
-echo ""
-echo "Done. Run: python3 validate.py --compare"
+cat /home/user/scoring/scores_test.json

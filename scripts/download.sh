@@ -1,71 +1,47 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# Estimated total download size: ~3.4 GB
-#   - LongBench data.zip: ~114 MB
-#   - Qwen2.5-1.5B-Instruct model: ~2.9 GB
-
+# Run on a node with internet access BEFORE building the container or submitting jobs.
+#   - LongBench data.zip (~114 MB, public, zai-org/LongBench on the HF Hub). Only the
+#     train/dev examples listed in data/longbench_train_ids.json are kept, under
+#     data/downloads/longbench/data/. The full archive is deleted afterwards: the held-out
+#     test examples are not part of the visible workspace.
+#   - Qwen2.5-1.5B-Instruct (~3.1 GB, public, Qwen/Qwen2.5-1.5B-Instruct).
 set -euo pipefail
 cd /home/user
 
 if ! command -v huggingface-cli >/dev/null 2>&1; then
-    echo "ERROR: huggingface-cli is required. Run environment/setup.sh before scripts/download.sh." >&2
+    echo "ERROR: huggingface-cli is required. Run environment/setup.sh first." >&2
     exit 1
 fi
+export HF_HOME="${HF_HOME:-/home/user/data/hf_cache}"
 
-# Download LongBench dataset (data.zip). Public fetched data lives under
-# data/downloads/ so a fresh clone can be repopulated by this script.
-LONGDATA_DIR="/home/user/data/downloads/longbench"
-if [ ! -f "$LONGDATA_DIR/data.zip" ]; then
-    echo "Downloading LongBench data..."
-    mkdir -p "$LONGDATA_DIR"
-    HF_HOME="${HF_HOME:-/home/user/data/hf_cache}" \
-        huggingface-cli download zai-org/LongBench data.zip \
-        --repo-type dataset \
-        --local-dir "$LONGDATA_DIR" \
-        --local-dir-use-symlinks False
-    echo "Extracting LongBench data..."
-    cd "$LONGDATA_DIR"
-    unzip -o data.zip -d .
-    cd /home/user
+LONG_OUT=/home/user/data/downloads/longbench/data
+if [ "$(ls "$LONG_OUT"/*.jsonl 2>/dev/null | wc -l)" -ne 12 ]; then
+    echo "Downloading LongBench data.zip ..."
+    TMP=$(mktemp -d /home/user/data/downloads/tmp_longbench.XXXXXX)
+    trap 'rm -rf "$TMP"' EXIT
+    mkdir -p "$TMP/zip" "$TMP/extracted"
+    huggingface-cli download zai-org/LongBench data.zip --repo-type dataset --local-dir "$TMP/zip"
+    unzip -q -o "$TMP/zip/data.zip" -d "$TMP/extracted"
+    SRC=$(dirname "$(find "$TMP/extracted" -name hotpotqa.jsonl | head -1)")
+    python3 -I /home/user/data/prepare_longbench.py "$SRC" "$LONG_OUT"
+    rm -rf "$TMP"
+    trap - EXIT
 else
-    echo "LongBench data already exists at $LONGDATA_DIR"
-    if [ ! -d "$LONGDATA_DIR/data" ]; then
-        echo "Extracting LongBench data..."
-        cd "$LONGDATA_DIR"
-        unzip -o data.zip -d .
-        cd /home/user
-    fi
+    echo "LongBench train/dev split already present at $LONG_OUT"
 fi
 
-# Download the open-weight instruction model used by the reproduction.
-MODEL_DIR="/home/user/data/downloads/Qwen2.5-1.5B-Instruct"
+MODEL_DIR=/home/user/data/downloads/Qwen2.5-1.5B-Instruct
 if [ ! -f "$MODEL_DIR/config.json" ] || ! ls "$MODEL_DIR"/*.safetensors >/dev/null 2>&1; then
-    echo "Downloading Qwen2.5-1.5B-Instruct model..."
+    echo "Downloading Qwen2.5-1.5B-Instruct ..."
     mkdir -p "$MODEL_DIR"
-    HF_HOME="${HF_HOME:-/home/user/data/hf_cache}" \
-        huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
-        --local-dir "$MODEL_DIR" \
-        --local-dir-use-symlinks False
+    huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct --local-dir "$MODEL_DIR"
 else
-    echo "Qwen2.5-1.5B-Instruct model already exists at $MODEL_DIR"
+    echo "Qwen2.5-1.5B-Instruct already present at $MODEL_DIR"
 fi
 
-# Verify
 echo ""
-echo "=== Verification ==="
-echo "LongBench tasks: $(ls /home/user/data/downloads/longbench/data/*.jsonl 2>/dev/null | wc -l) task files"
-echo "Sample: narrativeqa has $(wc -l < /home/user/data/downloads/longbench/data/narrativeqa.jsonl) examples"
-echo "Model files: $(ls "$MODEL_DIR" | wc -l) files in $MODEL_DIR"
-
-echo ""
-echo "Download complete!"
-echo ""
-echo "Available data:"
-ls -lh /home/user/data/downloads/longbench/data/ | head -20
-echo ""
-echo "Available model files:"
-ls -lh "$MODEL_DIR" | head -20
+echo "LongBench train/dev files: $(ls "$LONG_OUT"/*.jsonl | wc -l) (expected 12)"
+echo "Model files: $(ls "$MODEL_DIR" | wc -l) in $MODEL_DIR"
+echo "Held-out test inputs/answers ship with the hidden evaluator, not with this download."

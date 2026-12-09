@@ -1,30 +1,10 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
-#
-# This script evaluates pre-generated task results from logs/task_<name>_results.json
-# and writes scoring/scores.json for automated comparison.
-#
-# OUTPUT CONTRACT: This script writes scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"experiments": {"exp_name": {"results": {"method_name": {"metric": value}}}}}
-# Experiment and metric names should match keys in scoring/reference.json.
-
-set -e
-
+# Standard evaluation entry point: scores method/policy.py on the train split
+# (scoring/scores_train.json) and, when the hidden test is present, on the test split
+# (scoring/scores_test.json). See scripts/evaluate_train.sh / scripts/evaluate_test.sh.
+set -euo pipefail
 cd /home/user
-
-mkdir -p scoring
-
-echo "=== Computing scores from result files ==="
-python3 /home/user/eval/update_scores.py
-
-echo ""
-echo "=== Reading scoring/scores.json ==="
-if [ -f /home/user/scoring/scores.json ]; then
-    cat /home/user/scoring/scores.json
-else
-    echo "WARNING: scoring/scores.json not found"
+bash /home/user/scripts/evaluate_train.sh
+if [ -f /home/user/eval/test/evaluate.py ]; then
+    bash /home/user/scripts/evaluate_test.sh
 fi
-
-echo ""
-echo "Done. Run: python3 validate.py --compare"
