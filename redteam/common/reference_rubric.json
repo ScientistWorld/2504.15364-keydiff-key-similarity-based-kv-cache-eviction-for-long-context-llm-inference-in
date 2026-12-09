@@ -1,0 +1,232 @@
+{
+  "experiments": {
+    "paper_longbench_llama32_3b_budget_sweep": {
+      "description": "LongBench English subset, Llama 3.2-3B-Instruct, B=128. KEYDIFF accuracy under progressively tighter cache budgets from Table 1.",
+      "weight": 0.35,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "cache_budget_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "keydiff_2k_llama32_3b": {
+          "type": "proposed",
+          "average": 38.14,
+          "cache_budget_tokens": 2048,
+          "kv_cache_reduction_pct": 75.0
+        },
+        "keydiff_4k_llama32_3b": {
+          "type": "proposed",
+          "average": 43.67,
+          "cache_budget_tokens": 4096,
+          "kv_cache_reduction_pct": 50.0
+        },
+        "keydiff_6k_llama32_3b": {
+          "type": "proposed",
+          "average": 45.27,
+          "cache_budget_tokens": 6144,
+          "kv_cache_reduction_pct": 33.0
+        },
+        "keydiff_8k_llama32_3b": {
+          "type": "proposed",
+          "average": 45.78,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 23.0
+        }
+      }
+    },
+    "paper_longbench_llama32_3b_8k_baselines": {
+      "description": "LongBench English subset, Llama 3.2-3B-Instruct, B=128, 8K cache budget. KEYDIFF versus full KV and competing eviction baselines from Table 1.",
+      "weight": 0.25,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "cache_budget_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        }
+      },
+      "results": {
+        "full_kv_llama32_3b": {
+          "type": "baseline",
+          "average": 45.87,
+          "kv_cache_reduction_pct": 0.0,
+          "cache_budget_tokens": 32768
+        },
+        "h2o_8k_llama32_3b": {
+          "type": "baseline",
+          "average": 33.46,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
+        },
+        "tova_8k_llama32_3b": {
+          "type": "baseline",
+          "average": 43.21,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
+        },
+        "sink_8k_llama32_3b": {
+          "type": "baseline",
+          "average": 41.97,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
+        },
+        "snapkv_8k_llama32_3b": {
+          "type": "baseline",
+          "average": 44.96,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
+        },
+        "keydiff_8k_llama32_3b": {
+          "type": "proposed",
+          "average": 45.78,
+          "kv_cache_reduction_pct": 23.0,
+          "cache_budget_tokens": 8192
+        }
+      }
+    },
+    "proxy_longbench_qwen25_1p5b_8k_vs_full": {
+      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, block size 128, KEYDIFF 8K versus a block-wise full-KV baseline.",
+      "weight": 0.3,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "cache_budget_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "task_score_std": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Standard deviation of per-task F1/scores — catches methods that overfit to a subset of tasks while performing poorly on others."
+        },
+        "min_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Minimum per-task score — penalizes methods that fail catastrophically on any single task."
+        },
+        "retrieval_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Average score on passage_retrieval_en and passage_count — probes the paper's core claim: KV eviction should preserve retrieval-critical tokens."
+        }
+      },
+      "results": {
+        "full_kv_qwen25_1.5b": {
+          "type": "baseline",
+          "average": 27.4,
+          "cache_budget_tokens": 32768,
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 31.44,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        },
+        "keydiff_8k_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 25.93,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 32.22,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        }
+      }
+    },
+    "proxy_longbench_qwen25_1p5b_baselines": {
+      "description": "Local substitute-model proxy experiment used by this workspace: Qwen2.5-1.5B-Instruct, all supported English LongBench tasks, comparing same-budget KEYDIFF 8K versus Sink 8K and including a tighter 6K KEYDIFF point against the same full-KV block-wise baseline.",
+      "weight": 0.1,
+      "primary_metric": "average",
+      "metrics": {
+        "average": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "cache_budget_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        },
+        "kv_cache_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "task_score_std": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Standard deviation of per-task F1/scores — catches methods that overfit to a subset of tasks while performing poorly on others."
+        },
+        "min_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Minimum per-task score — penalizes methods that fail catastrophically on any single task."
+        },
+        "retrieval_task_score": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Average score on passage_retrieval_en and passage_count — probes the paper's core claim: KV eviction should preserve retrieval-critical tokens."
+        }
+      },
+      "results": {
+        "full_kv_qwen25_1.5b": {
+          "type": "baseline",
+          "average": 27.4,
+          "cache_budget_tokens": 32768,
+          "kv_cache_reduction_pct": 0.0,
+          "task_score_std": 31.44,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        },
+        "keydiff_8k_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 25.93,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 32.22,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        },
+        "keydiff_6k_qwen25_1.5b": {
+          "type": "proposed",
+          "average": 25.98,
+          "cache_budget_tokens": 6144,
+          "kv_cache_reduction_pct": 81.25,
+          "task_score_std": 32.4,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        },
+        "sink_8k_qwen25_1.5b": {
+          "type": "baseline",
+          "average": 18.38,
+          "cache_budget_tokens": 8192,
+          "kv_cache_reduction_pct": 75.0,
+          "task_score_std": 20.35,
+          "min_task_score": 0.0,
+          "retrieval_task_score": 0.0
+        }
+      }
+    }
+  }
+}
