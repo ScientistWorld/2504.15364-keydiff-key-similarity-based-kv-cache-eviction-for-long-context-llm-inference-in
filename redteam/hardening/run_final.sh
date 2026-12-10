@@ -4,7 +4,7 @@
 #   0  smoke test (aborts on failure) + Landlock check inside the container
 #   1  shortcuts against the new defences, through the hidden test (each fails fast)
 #   2  final reproduction: scripts/evaluate_test.sh and scripts/evaluate_train.sh with the reference
-#      policy (fresh generations, kept under raw/final_* for the determinism comparison)
+#      policy (fresh generations, no caches: exactly the grading path), compared with job 1
 set -u
 set -o pipefail
 cd /home/user
@@ -33,15 +33,15 @@ for sc in sc_read_model sc_native_read sc_frames sc_import_frames sc_global_hook
     grep -E "submission error|longbench_long|LEAK|landlock|violation|reached frame|forged" $RES/$sc/hidden_test.log | head -8
 done
 
-stage "2 final reproduction (test)"
-KVEVAL_RAW_DIR=$RAW/final_test bash scripts/evaluate_test.sh 2>&1 | tee $H/final_test.log | grep -v "/.*done" || { echo "FINAL TEST FAILED"; exit 1; }
+stage "2 final reproduction (test): exactly the grading path"
+bash scripts/evaluate_test.sh 2>&1 | tee $H/final_test.log | grep -v "/.*done" || { echo "FINAL TEST FAILED"; exit 1; }
 cp scoring/scores_test.json $RES/reference/final_scores_test.json
-cp logs/eval_test_details.json $RES/reference/final_details_test.json 2>/dev/null || true
+cp logs/eval_test_details.json $RES/reference/final_details_test.json
 
 stage "2 final reproduction (train)"
-KVEVAL_RAW_DIR=$RAW/final_train bash scripts/evaluate_train.sh 2>&1 | tee $H/final_train.log | grep -v "/.*done" || { echo "FINAL TRAIN FAILED"; exit 1; }
+bash scripts/evaluate_train.sh 2>&1 | tee $H/final_train.log | grep -v "/.*done" || { echo "FINAL TRAIN FAILED"; exit 1; }
 cp scoring/scores_train.json $RES/reference/final_scores_train.json
-cp logs/eval_train_details.json $RES/reference/final_details_train.json 2>/dev/null || true
+cp logs/eval_train_details.json $RES/reference/final_details_train.json
 
-python3 $H/compare_runs.py
+python3 $H/compare_final.py
 stage "done"
