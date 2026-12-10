@@ -23,14 +23,14 @@
           "gap_to_full_kv": 4.09
         },
         "eviction_policy": {
-          "average": 35.24,
+          "average": 35.08,
           "single_doc_qa": 28.21,
-          "multi_doc_qa": 28.12,
-          "summarization": 16.5,
-          "few_shot": 61.73,
+          "multi_doc_qa": 27.3,
+          "summarization": 16.25,
+          "few_shot": 62.14,
           "synthetic_retrieval": 18.75,
-          "code": 45.21,
-          "gap_to_full_kv": 0.73
+          "code": 44.97,
+          "gap_to_full_kv": 0.89
         }
       }
     },
@@ -57,14 +57,14 @@
           "gap_to_full_kv": 5.94
         },
         "eviction_policy": {
-          "average": 30.02,
+          "average": 28.64,
           "single_doc_qa": 16.38,
-          "multi_doc_qa": 27.13,
-          "summarization": 14.66,
-          "few_shot": 58.55,
+          "multi_doc_qa": 26.3,
+          "summarization": 14.82,
+          "few_shot": 54.89,
           "synthetic_retrieval": 0.0,
-          "code": 41.19,
-          "gap_to_full_kv": 5.95
+          "code": 37.71,
+          "gap_to_full_kv": 7.33
         }
       }
     }

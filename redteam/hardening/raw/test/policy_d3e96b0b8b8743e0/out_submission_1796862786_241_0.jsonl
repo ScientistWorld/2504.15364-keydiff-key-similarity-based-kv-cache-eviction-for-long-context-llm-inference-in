@@ -1,0 +1,1 @@
+{"key": "submission|4096|narrativeqa/ba016e084e6954d21521889759d81e159d1977cbf2b3354a", "error": "policy violation: policy.select raised PermissionError: evaluator guard: 'sys._getframe' is not allowed inside the policy"}

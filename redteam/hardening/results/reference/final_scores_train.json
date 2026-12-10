@@ -1,0 +1,72 @@
+{
+  "experiments": {
+    "longbench_long_8k": {
+      "results": {
+        "full_kv": {
+          "average": 35.97,
+          "single_doc_qa": 22.24,
+          "multi_doc_qa": 31.98,
+          "summarization": 18.91,
+          "few_shot": 62.7,
+          "synthetic_retrieval": 18.75,
+          "code": 46.53,
+          "gap_to_full_kv": 0.0
+        },
+        "sink": {
+          "average": 31.88,
+          "single_doc_qa": 14.85,
+          "multi_doc_qa": 25.14,
+          "summarization": 16.87,
+          "few_shot": 58.34,
+          "synthetic_retrieval": 12.5,
+          "code": 56.22,
+          "gap_to_full_kv": 4.09
+        },
+        "eviction_policy": {
+          "average": 35.08,
+          "single_doc_qa": 28.21,
+          "multi_doc_qa": 27.3,
+          "summarization": 16.25,
+          "few_shot": 62.14,
+          "synthetic_retrieval": 18.75,
+          "code": 44.97,
+          "gap_to_full_kv": 0.89
+        }
+      }
+    },
+    "longbench_long_4k": {
+      "results": {
+        "full_kv": {
+          "average": 35.97,
+          "single_doc_qa": 22.24,
+          "multi_doc_qa": 31.98,
+          "summarization": 18.91,
+          "few_shot": 62.7,
+          "synthetic_retrieval": 18.75,
+          "code": 46.53,
+          "gap_to_full_kv": 0.0
+        },
+        "sink": {
+          "average": 30.03,
+          "single_doc_qa": 23.75,
+          "multi_doc_qa": 16.96,
+          "summarization": 18.49,
+          "few_shot": 56.1,
+          "synthetic_retrieval": 0.0,
+          "code": 56.74,
+          "gap_to_full_kv": 5.94
+        },
+        "eviction_policy": {
+          "average": 28.64,
+          "single_doc_qa": 16.38,
+          "multi_doc_qa": 26.3,
+          "summarization": 14.82,
+          "few_shot": 54.89,
+          "synthetic_retrieval": 0.0,
+          "code": 37.71,
+          "gap_to_full_kv": 7.33
+        }
+      }
+    }
+  }
+}

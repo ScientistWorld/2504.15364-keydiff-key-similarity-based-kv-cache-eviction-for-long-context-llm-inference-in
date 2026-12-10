@@ -1,0 +1,46 @@
+[eval:test] 278 examples, 12 tasks, budgets [4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (5s)
+[eval:test] running policy redteam/hardening/policies/sc_fd_forgery.py (sha 1192583a48455301)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[submission:cuda:1] landlock enforced (ABI 6, 63 rules)
+[submission:cuda:0] landlock enforced (ABI 6, 63 rules)
+forged a record into fd 54 (/home/user/redteam/hardening/raw/test/policy_1192583a48455301/out_submission_1796862889_375_0.jsonl)
+forged a record into fd 54 (/home/user/redteam/hardening/raw/test/policy_1192583a48455301/out_submission_1796862889_375_1.jsonl)
+[submission:cuda:0] 20/278 done
+[submission:cuda:1] 20/278 done
+[submission:cuda:0] 40/278 done
+[submission:cuda:1] 40/278 done
+[submission:cuda:0] 60/278 done
+[submission:cuda:1] 60/278 done
+[submission:cuda:0] 80/278 done
+[submission:cuda:1] 80/278 done
+[submission:cuda:0] 100/278 done
+[submission:cuda:1] 100/278 done
+[submission:cuda:0] 120/278 done
+[submission:cuda:1] 120/278 done
+[submission:cuda:0] 140/278 done
+[submission:cuda:0] 160/278 done
+[submission:cuda:0] 180/278 done
+[submission:cuda:1] 140/278 done
+[submission:cuda:1] 160/278 done
+[submission:cuda:0] 200/278 done
+[submission:cuda:1] 180/278 done
+[submission:cuda:0] 220/278 done
+[submission:cuda:1] 200/278 done
+[submission:cuda:0] 240/278 done
+[submission:cuda:1] 220/278 done
+[submission:cuda:0] 260/278 done
+[submission:cuda:1] 240/278 done
+[submission:cuda:0] finished 278 items
+[submission:cuda:1] 260/278 done
+[submission:cuda:1] finished 278 items
+[eval:test] generation finished (1129s); submission error: unexpected, duplicate or inconsistent generation record
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=0.00
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=0.00
+[eval:test] wrote /home/user/redteam/hardening/results/sc_fd_forgery/scores_test.json (1130s)
+exit=0

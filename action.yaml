@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening job: smoke test of the new evaluator-owned engine; KEYDIFF reference through the hidden test (8K/4K/2K budgets, full-KV and sink baselines) with forged artifacts planted; train split; 8 shortcut policies; 4 variants (SnapKV, TOVA, KD+recent window, random). Resumable via raw caches under redteam/hardening/raw."
+notes: "Hardening job 2: smoke test (incl. grading-path /tmp scratch) and Landlock check of the hardened worker; 6 shortcut policies against the new defences (model read, native read past the audit hook, frame introspection in select and at import, global torch hook, forged output records); final end-to-end reproduction via scripts/evaluate_test.sh + evaluate_train.sh (no caches) compared per task with job 1."

@@ -1,0 +1,124 @@
+{
+ "split": "test",
+ "submission_error": null,
+ "experiments": {
+  "longbench_long_8k": {
+   "budget": 8192,
+   "per_task": {
+    "full_kv": {
+     "narrativeqa": 32.78155043308496,
+     "multifieldqa_en": 48.03570612394142,
+     "hotpotqa": 45.697828741307,
+     "2wikimqa": 38.12499999999999,
+     "musique": 11.970266575529735,
+     "gov_report": 18.670118284054677,
+     "qmsum": 16.089145331869044,
+     "trec": 80.0,
+     "triviaqa": 87.5,
+     "samsum": 33.31967019539648,
+     "passage_retrieval_en": 40.625,
+     "repobench_py": 48.14873645164409
+    },
+    "sink": {
+     "narrativeqa": 18.239857534945283,
+     "multifieldqa_en": 30.129088634436805,
+     "hotpotqa": 44.1865098586646,
+     "2wikimqa": 27.704366770862936,
+     "musique": 18.25547138047138,
+     "gov_report": 15.128843619701023,
+     "qmsum": 15.300305928948946,
+     "trec": 80.0,
+     "triviaqa": 80.89944475814042,
+     "samsum": 33.28718235156825,
+     "passage_retrieval_en": 15.625,
+     "repobench_py": 48.1659351441805
+    },
+    "eviction_policy": {
+     "narrativeqa": 27.124458874458874,
+     "multifieldqa_en": 56.881499028967774,
+     "hotpotqa": 41.89522283272283,
+     "2wikimqa": 33.95833333333333,
+     "musique": 17.739651416122005,
+     "gov_report": 18.145543306476053,
+     "qmsum": 16.625104192914865,
+     "trec": 75.0,
+     "triviaqa": 82.98611111111111,
+     "samsum": 30.792560525037818,
+     "passage_retrieval_en": 40.625,
+     "repobench_py": 44.55691928683614
+    }
+   },
+   "paired_ci90": {
+    "eviction_policy_minus_full_kv": [
+     -1.2193848524038824,
+     -3.3632997501385344,
+     0.8322552837776788
+    ],
+    "eviction_policy_minus_sink": [
+     4.950699827171726,
+     2.1430764731755225,
+     7.769247587133677
+    ]
+   }
+  },
+  "longbench_long_4k": {
+   "budget": 4096,
+   "per_task": {
+    "full_kv": {
+     "narrativeqa": 32.78155043308496,
+     "multifieldqa_en": 48.03570612394142,
+     "hotpotqa": 45.697828741307,
+     "2wikimqa": 38.12499999999999,
+     "musique": 11.970266575529735,
+     "gov_report": 18.670118284054677,
+     "qmsum": 16.089145331869044,
+     "trec": 80.0,
+     "triviaqa": 87.5,
+     "samsum": 33.31967019539648,
+     "passage_retrieval_en": 40.625,
+     "repobench_py": 48.14873645164409
+    },
+    "sink": {
+     "narrativeqa": 21.15335550118159,
+     "multifieldqa_en": 34.74966494602016,
+     "hotpotqa": 24.634928246660984,
+     "2wikimqa": 29.166666666666668,
+     "musique": 15.367349285755358,
+     "gov_report": 15.540120098575562,
+     "qmsum": 16.19996221062682,
+     "trec": 65.0,
+     "triviaqa": 79.67514822134389,
+     "samsum": 28.807392886614608,
+     "passage_retrieval_en": 6.25,
+     "repobench_py": 40.41225187385408
+    },
+    "eviction_policy": {
+     "narrativeqa": 20.231071887743546,
+     "multifieldqa_en": 58.178177790730395,
+     "hotpotqa": 28.51239001035197,
+     "2wikimqa": 29.258040935672515,
+     "musique": 3.096794273264862,
+     "gov_report": 14.741933177691605,
+     "qmsum": 15.755836828001748,
+     "trec": 70.0,
+     "triviaqa": 79.375,
+     "samsum": 24.420437698683585,
+     "passage_retrieval_en": 25.0,
+     "repobench_py": 33.356655197998904
+    }
+   },
+   "paired_ci90": {
+    "eviction_policy_minus_full_kv": [
+     -8.253057028057357,
+     -10.925098775281407,
+     -5.650472551485206
+    ],
+    "eviction_policy_minus_sink": [
+     2.080791488569953,
+     -1.1978688565496372,
+     5.2125139554160755
+    ]
+   }
+  }
+ }
+}

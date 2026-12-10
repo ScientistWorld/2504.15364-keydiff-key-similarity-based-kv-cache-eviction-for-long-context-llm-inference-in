@@ -1,0 +1,1 @@
+{"error": "could not load the policy: PermissionError: evaluator guard: 'sys._getframe' is not allowed inside the policy"}

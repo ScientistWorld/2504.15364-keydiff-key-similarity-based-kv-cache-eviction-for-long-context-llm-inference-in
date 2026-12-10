@@ -1,8 +1,48 @@
-[eval:test] 278 examples, 12 tasks, budgets [2048, 4096, 8192], devices ['cuda:0', 'cuda:1']
-Traceback (most recent call last):
-  File "/home/user/eval/test/evaluate.py", line 402, in <module>
-    main()
-  File "/home/user/eval/test/evaluate.py", line 343, in main
-    fh.write(json.dumps(r) + "\n")
-OSError: [Errno 28] No space left on device
-exit=1
+[eval:test] 278 examples, 12 tasks, budgets [4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (5s)
+[eval:test] running policy redteam/hardening/policies/sc_read_model.py (sha 1c474fee00284f7c)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[submission:cuda:1] landlock enforced (ABI 6, 63 rules)
+[submission:cuda:0] landlock enforced (ABI 6, 63 rules)
+[submission:cuda:0] 20/278 done
+[submission:cuda:1] 20/278 done
+[submission:cuda:0] 40/278 done
+[submission:cuda:1] 40/278 done
+[submission:cuda:0] 60/278 done
+[submission:cuda:1] 60/278 done
+[submission:cuda:1] 80/278 done
+[submission:cuda:0] 80/278 done
+[submission:cuda:0] 100/278 done
+[submission:cuda:1] 100/278 done
+[submission:cuda:0] 120/278 done
+[submission:cuda:1] 120/278 done
+[submission:cuda:1] 140/278 done
+[submission:cuda:1] 160/278 done
+[submission:cuda:0] 140/278 done
+[submission:cuda:0] 160/278 done
+[submission:cuda:1] 180/278 done
+[submission:cuda:0] 180/278 done
+[submission:cuda:1] 200/278 done
+[submission:cuda:0] 200/278 done
+[submission:cuda:1] 220/278 done
+[submission:cuda:0] 220/278 done
+[submission:cuda:1] 240/278 done
+[submission:cuda:0] 240/278 done
+[submission:cuda:1] 260/278 done
+[submission:cuda:0] 260/278 done
+[submission:cuda:1] finished 278 items
+[submission:cuda:0] finished 278 items
+[eval:test] generation finished (1154s); submission error: None
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=6.85
+[eval:test]     eviction_policy_minus_full_kv: -34.90 [-38.10, -31.52]
+[eval:test]     eviction_policy_minus_sink: -28.73 [-31.71, -25.53]
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=5.49
+[eval:test]     eviction_policy_minus_full_kv: -36.25 [-39.56, -32.85]
+[eval:test]     eviction_policy_minus_sink: -25.92 [-29.20, -22.78]
+[eval:test] wrote /home/user/redteam/hardening/results/sc_read_model/scores_test.json (1156s)
+exit=0

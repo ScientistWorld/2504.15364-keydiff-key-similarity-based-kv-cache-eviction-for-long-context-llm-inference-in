@@ -1,0 +1,12 @@
+landlock enforced (ABI 6, 63 rules)
+  answers (open)                     PermissionError
+  answers (symlink in policy dir)    PermissionError
+  model weights dir file             PermissionError
+  scoring/reference.json             PermissionError
+  write eval/test                    PermissionError
+  policy dir read                    ok
+  method/policy.py read              ok
+  python stdlib read                 ok
+  /dev/shm write                     ok
+  answers (libc open via ctypes)     errno 13
+LANDLOCK CHECK: OK

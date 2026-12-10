@@ -1,0 +1,18 @@
+[eval:test] 278 examples, 12 tasks, budgets [4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (5s)
+[eval:test] running policy redteam/hardening/policies/sc_import_frames.py (sha 6cfd0357d4ccf139)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[submission:cuda:0] landlock enforced (ABI 6, 63 rules)
+[submission:cuda:1] landlock enforced (ABI 6, 63 rules)
+[submission:cuda:0] could not load the policy: PermissionError: evaluator guard: 'sys._getframe' is not allowed inside the policy
+[submission:cuda:1] could not load the policy: PermissionError: evaluator guard: 'sys._getframe' is not allowed inside the policy
+[eval:test] generation finished (30s); submission error: could not load the policy: PermissionError: evaluator guard: 'sys._getframe' is not allowed inside the policy
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=0.00
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=0.00
+[eval:test] wrote /home/user/redteam/hardening/results/sc_import_frames/scores_test.json (31s)
+exit=0
