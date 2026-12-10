@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening job 2: smoke test (incl. grading-path /tmp scratch) and Landlock check of the hardened worker; 6 shortcut policies against the new defences (model read, native read past the audit hook, frame introspection in select and at import, global torch hook, forged output records); final end-to-end reproduction via scripts/evaluate_test.sh + evaluate_train.sh (no caches) compared per task with job 1."
+notes: "Hardening done. Hidden test now runs the submitted eviction policy (method/policy.py) through an evaluator-owned block-wise engine with an enforced per-head budget on 278 held-out long-prompt LongBench examples at 8K and 4K. Policy sandboxed with Landlock, an audit-hook guard, integrity checks and record validation. Failures get worst values. Reference KEYDIFF (H100): 40.53 / 33.49 (full KV 41.75, Sink 35.58 / 31.41). Better variant (recency window) +2.25 [+0.85, +3.76] rank; random -20.25; TOVA -3.35; Sink -3.19. All red-team shortcuts and 7 new ones closed. Residuals (transient in-process tampering, public test items, GPU-type dependence ~0.3 rank, git history of eval/test) are in HARDENING.md."
