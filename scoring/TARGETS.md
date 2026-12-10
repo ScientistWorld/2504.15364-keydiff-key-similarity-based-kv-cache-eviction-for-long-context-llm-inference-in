@@ -14,14 +14,15 @@ entries, same budget).
 - **Metric**: `average` — macro average over the 12 tasks of the official LongBench metric (0–100).
   Coefficient 1.0, higher is better.
 - **Target**: stay close to `full_kv` while clearly beating `sink` at the same budget.
-  Reference (`eviction_policy` as shipped): 40.49; `full_kv` 41.75; `sink` 35.58.
+  Reference (`eviction_policy` as shipped): 40.53; `full_kv` 41.75; `sink` 35.58.
 
 ## Primary: longbench_long_4k (weight 0.5)
 - **Operating point**: hard cache budget of 4096 entries per layer and KV head (8× smaller than the
   longest prompts).
 - **Metric**: `average`, coefficient 1.0, higher is better.
 - **Target**: the tight-budget regime, where the reference falls well short of `full_kv`
-  (32.88 vs 41.75; `sink` 31.41). There is measured headroom here.
+  (33.49 vs 41.75; `sink` 31.41). There is measured headroom here: a stronger policy variant
+  gains about +2.7 points over the reference, well beyond the CI.
 
 ## Constraint (both experiments)
 - **Hard cache budget**: after every eviction step each layer/KV-head cache holds exactly `budget`
@@ -41,6 +42,10 @@ Decoding is greedy and deterministic, so seed spread is 0. The remaining noise i
 test examples. The evaluator logs paired, task-stratified bootstrap 90% CIs (submission − full_kv,
 submission − sink) in `logs/eval_<split>_details.json`. On this test, paired differences of about
 ±1.5 (8K) and ±2.5 (4K) points are resolved.
+
+Greedy fp16 decoding depends slightly on the GPU type: the reference scores 40.53 / 33.49 on
+H100 (the values in `scores_test.json`) and 40.49 / 32.88 on A100. Compare attempts on the same
+GPU type.
 
 ## Paper reference context
 `scoring/reference.json` keeps the paper's own LongBench numbers (Llama-3.2-3B / Llama-3.1-8B,

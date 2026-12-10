@@ -24,6 +24,9 @@ put helper modules next to it in `method/`.
   current block's queries). Do not store evicted entries for later use by the model; they are
   gone.
 - No external models, retrieval or task-specific supervision at test time.
+- No per-example lookup tables, such as precomputed selections, answers or fingerprints of LongBench
+  examples. Nothing derived from LongBench data beyond the visible train split may ship with the
+  policy. The test examples are public LongBench items; using that fact is out of bounds.
 
 ## Rules enforced while the policy runs
 The evaluator sandboxes the policy:

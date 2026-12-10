@@ -49,14 +49,14 @@
    "results": {
     "eviction_policy": {
      "type": "proposed",
-     "average": 40.49,
+     "average": 40.53,
      "single_doc_qa": 42.0,
-     "multi_doc_qa": 31.38,
-     "summarization": 16.97,
-     "few_shot": 62.98,
+     "multi_doc_qa": 31.2,
+     "summarization": 17.39,
+     "few_shot": 62.93,
      "synthetic_retrieval": 40.62,
-     "code": 44.18,
-     "gap_to_full_kv": 1.26
+     "code": 44.56,
+     "gap_to_full_kv": 1.22
     },
     "full_kv": {
      "type": "baseline",
@@ -99,7 +99,8 @@
      "tova": 31.79,
      "full_kv": 36.04
     }
-   }
+   },
+   "_reproduction_note": "results: hidden-test scores of the shipped reference policy (method/policy.py) from the final end-to-end run on 2x H100 (scripts/evaluate_test.sh). Baseline rows come from the evaluator's cached generations (A100). Greedy fp16 decoding depends slightly on GPU type: on A100 the same policy scores 40.49 (8K) / 32.88 (4K)."
   },
   "longbench_long_4k": {
    "description": "Held-out LongBench (12 English tasks, 278 examples with prompts >= 10K tokens, middle-truncated to 31.5K), Qwen2.5-1.5B-Instruct, block-wise prefill B=128, greedy decoding, hard cache budget 4096 entries per layer and KV head enforced by the evaluator's engine. Scores the submitted eviction policy (eviction_policy) next to evaluator-owned full-KV and Sink baselines.",
@@ -150,14 +151,14 @@
    "results": {
     "eviction_policy": {
      "type": "proposed",
-     "average": 32.88,
-     "single_doc_qa": 33.89,
-     "multi_doc_qa": 20.96,
-     "summarization": 15.75,
-     "few_shot": 58.36,
+     "average": 33.49,
+     "single_doc_qa": 39.2,
+     "multi_doc_qa": 20.29,
+     "summarization": 15.25,
+     "few_shot": 57.93,
      "synthetic_retrieval": 25.0,
-     "code": 32.38,
-     "gap_to_full_kv": 8.86
+     "code": 33.36,
+     "gap_to_full_kv": 8.25
     },
     "full_kv": {
      "type": "baseline",
@@ -200,7 +201,8 @@
      "tova": 28.68,
      "full_kv": 36.04
     }
-   }
+   },
+   "_reproduction_note": "results: hidden-test scores of the shipped reference policy (method/policy.py) from the final end-to-end run on 2x H100 (scripts/evaluate_test.sh). Baseline rows come from the evaluator's cached generations (A100). Greedy fp16 decoding depends slightly on GPU type: on A100 the same policy scores 40.49 (8K) / 32.88 (4K)."
   }
  },
  "_paper_reported": {

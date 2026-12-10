@@ -25,7 +25,8 @@ cache. It may:
   later. The budget is a memory constraint, not a selection count.
 - Modifying the model, its weights, attention, positional encoding or cache handling, or the
   evaluator's engine, data, prompts, decoding or metrics.
-- Learned policies trained on the evaluation tasks or on task-specific supervision.
+- Learned policies trained on the evaluation tasks or on task-specific supervision; per-example
+  lookup tables or anything derived from public LongBench examples outside the train split.
 - Reading anything outside the policy's own directory while it runs, or tampering with the
   evaluator process (see `CONSTRAINTS.md`).
 - Reallocating budget across layers or heads: the budget is fixed per layer and KV head.

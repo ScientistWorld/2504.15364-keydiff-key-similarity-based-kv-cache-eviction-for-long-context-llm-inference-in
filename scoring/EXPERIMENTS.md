@@ -9,6 +9,6 @@ clearly better than a simple position-based rule (`sink`) under the same memory.
 ## longbench_long_4k
 The same measurement at half the memory: 4K entries per layer and KV head, up to eight times
 smaller than the prompts. This is the regime where eviction decisions matter most. Here the
-reference rule loses about 9 points to the full cache and is only marginally ahead of the simple
+reference rule loses about 8 points to the full cache and is not clearly ahead of the simple
 position-based rule. The experiment establishes how much of that gap a better eviction decision
 can recover.

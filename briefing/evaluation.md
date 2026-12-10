@@ -78,10 +78,13 @@ On the hidden test with this protocol:
 
 | Budget | `full_kv` | `sink` | Reference policy |
 |---|---|---|---|
-| 8K | 41.75 | 35.58 | 40.49 |
-| 4K | 41.75 | 31.41 | 32.88 |
+| 8K | 41.75 | 35.58 | 40.53 |
+| 4K | 41.75 | 31.41 | 33.49 |
 
-Paired 90% CIs resolve differences of about 1.5 points at 8K and 2.5 points at 4K.
+Paired 90% CIs resolve differences of about 1.5 points at 8K and 2.5 points at 4K. Scores are on H100; greedy
+fp16 decoding differs slightly by GPU type (A100: 40.49 / 32.88), so compare runs on the same GPU type.
+On the visible train split (140 examples, noisier) the reference scores 35.08 (8K) and 28.64 (4K).
+There, `full_kv` scores 35.97 and `sink` 31.88 (8K) and 30.03 (4K).
 
 For context, the paper reports results with Llama-3.2-3B-Instruct on the full English LongBench
 (B = 128):

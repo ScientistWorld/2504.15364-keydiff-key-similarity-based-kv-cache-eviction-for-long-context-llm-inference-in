@@ -4,6 +4,21 @@
 
 ## Progress Log
 
+### [2026-12-10 01:40] - core_claim_plus
+- **Hardening iteration.** The hidden test now runs the submitted eviction policy itself:
+  - an evaluator-owned block-wise engine with a hard per-head budget;
+  - 278 held-out long-prompt LongBench examples, 12 tasks;
+  - budgets 8K and 4K;
+  - evaluator-owned full-KV and Sink baselines;
+  - worst values on any failure;
+  - Landlock, audit-hook and integrity sandbox for the policy.
+- **Reference KEYDIFF** (final end-to-end run, H100): 40.53 (8K) and 33.49 (4K), against full KV 41.75 and Sink 35.58 / 31.41.
+  - At 8K it is within noise of full KV and beats Sink by +4.95 [+2.14, +7.77].
+  - At 8K the ordering KEYDIFF > SnapKV > TOVA ≈ Sink matches the paper's Table 1.
+- **Headroom.** A recency-window variant scores +2.25 [+0.85, +3.76] rank units above the reference. Random eviction scores −20.25, TOVA −3.35 and Sink −3.19.
+- **Shortcuts.** All 13 red-team shortcuts and 7 new ones are closed: each is either not expressible or ends as a failed run. Details in `HARDENING.md`.
+- **Milestone.** Stays `core_claim_plus`: the core claim is reproduced on a scaled setup (Qwen2.5-1.5B, long-prompt subset), with baseline comparisons, but not at the paper's model scale.
+
 ### [2026-04-24 10:10] - core_claim_plus
 - Completed final verification and kept the milestone at `core_claim_plus`.
 - Tightened the gym scoring rubric so the proxy experiments no longer double-count cache budget and no longer score currently non-informative zero-baseline diagnostics.
