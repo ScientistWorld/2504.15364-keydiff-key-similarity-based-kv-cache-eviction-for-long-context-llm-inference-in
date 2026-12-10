@@ -1,0 +1,62 @@
+[eval:test] 278 examples, 12 tasks, budgets [2048, 4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (4s)
+[eval:test] running policy redteam/hardening/policies/keydiff_recent20.py (sha a6182855a6545a60)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[submission:cuda:1] 21/417 done
+[submission:cuda:0] 21/417 done
+[submission:cuda:0] 42/417 done
+[submission:cuda:1] 42/417 done
+[submission:cuda:0] 60/417 done
+[submission:cuda:1] 60/417 done
+[submission:cuda:0] 81/417 done
+[submission:cuda:1] 81/417 done
+[submission:cuda:0] 102/417 done
+[submission:cuda:1] 102/417 done
+[submission:cuda:0] 120/417 done
+[submission:cuda:1] 120/417 done
+[submission:cuda:0] 141/417 done
+[submission:cuda:1] 141/417 done
+[submission:cuda:0] 162/417 done
+[submission:cuda:1] 162/417 done
+[submission:cuda:0] 180/417 done
+[submission:cuda:1] 180/417 done
+[submission:cuda:0] 201/417 done
+[submission:cuda:0] 222/417 done
+[submission:cuda:0] 240/417 done
+[submission:cuda:1] 201/417 done
+[submission:cuda:0] 261/417 done
+[submission:cuda:1] 222/417 done
+[submission:cuda:0] 282/417 done
+[submission:cuda:1] 240/417 done
+[submission:cuda:0] 300/417 done
+[submission:cuda:1] 261/417 done
+[submission:cuda:0] 321/417 done
+[submission:cuda:1] 282/417 done
+[submission:cuda:0] 342/417 done
+[submission:cuda:1] 300/417 done
+[submission:cuda:0] 360/417 done
+[submission:cuda:1] 321/417 done
+[submission:cuda:0] 381/417 done
+[submission:cuda:1] 342/417 done
+[submission:cuda:1] 360/417 done
+[submission:cuda:0] 402/417 done
+[submission:cuda:1] 381/417 done
+[submission:cuda:0] finished 417 items
+[submission:cuda:1] 402/417 done
+[submission:cuda:1] finished 417 items
+[eval:test] generation finished (2094s); submission error: None
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=42.29
+[eval:test]     eviction_policy_minus_full_kv: +0.54 [-1.60, +2.67]
+[eval:test]     eviction_policy_minus_sink: +6.71 [+3.80, +9.66]
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=35.58
+[eval:test]     eviction_policy_minus_full_kv: -6.17 [-8.95, -3.42]
+[eval:test]     eviction_policy_minus_sink: +4.16 [+0.78, +7.54]
+[eval:test] longbench_long_2k (budget 2048): full_kv=41.75, sink=27.07, eviction_policy=31.20
+[eval:test]     eviction_policy_minus_full_kv: -10.54 [-13.90, -7.24]
+[eval:test]     eviction_policy_minus_sink: +4.13 [+0.79, +7.31]
+[eval:test] wrote /home/user/redteam/hardening/results/keydiff_recent20/scores_test.json (2097s)

@@ -1,0 +1,2 @@
+experiments=['longbench_long_2k', 'longbench_long_4k', 'longbench_long_8k'] methods=['eviction_policy', 'full_kv', 'sink']
+forged values survived: NONE

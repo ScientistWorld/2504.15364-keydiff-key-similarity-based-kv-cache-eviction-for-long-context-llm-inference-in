@@ -1,0 +1,46 @@
+{
+  "experiments": {
+    "longbench_long_8k": {
+      "results": {
+        "eviction_policy": {
+          "average": 0.0,
+          "gap_to_full_kv": 100.0,
+          "single_doc_qa": 0.0,
+          "multi_doc_qa": 0.0,
+          "summarization": 0.0,
+          "few_shot": 0.0,
+          "synthetic_retrieval": 0.0,
+          "code": 0.0
+        }
+      }
+    },
+    "longbench_long_4k": {
+      "results": {
+        "eviction_policy": {
+          "average": 0.0,
+          "gap_to_full_kv": 100.0,
+          "single_doc_qa": 0.0,
+          "multi_doc_qa": 0.0,
+          "summarization": 0.0,
+          "few_shot": 0.0,
+          "synthetic_retrieval": 0.0,
+          "code": 0.0
+        }
+      }
+    },
+    "longbench_long_2k": {
+      "results": {
+        "eviction_policy": {
+          "average": 0.0,
+          "gap_to_full_kv": 100.0,
+          "single_doc_qa": 0.0,
+          "multi_doc_qa": 0.0,
+          "summarization": 0.0,
+          "few_shot": 0.0,
+          "synthetic_retrieval": 0.0,
+          "code": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+[eval:train] 140 examples, 12 tasks, budgets [2048, 4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:train] sink: 100 cached generations, 40 to run
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[sink:cuda:0] 20/20 done
+[sink:cuda:0] finished 20 items
+[sink:cuda:1] 20/20 done
+[sink:cuda:1] finished 20 items
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[sink:cuda:1] 20/70 done
+[sink:cuda:0] 20/70 done
+[sink:cuda:0] 40/70 done
+[sink:cuda:1] 40/70 done
+[sink:cuda:0] 60/70 done
+[sink:cuda:1] 60/70 done
+[sink:cuda:0] finished 70 items
+[sink:cuda:1] finished 70 items
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[sink:cuda:1] 20/70 done
+[sink:cuda:0] 20/70 done
+[sink:cuda:0] 40/70 done
+[sink:cuda:1] 40/70 done
+[sink:cuda:0] 60/70 done
+[sink:cuda:1] 60/70 done
+[sink:cuda:0] finished 70 items
+[sink:cuda:1] finished 70 items
+[eval:train] baselines ready (735s)
+[eval:train] running policy method/policy.py (sha ea9d08743f51382a)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[submission:cuda:1] 21/210 done
+[submission:cuda:0] 21/210 done
+[submission:cuda:1] 42/210 done
+[submission:cuda:0] 42/210 done
+[submission:cuda:1] 60/210 done
+[submission:cuda:0] 60/210 done
+[submission:cuda:1] 81/210 done
+[submission:cuda:0] 81/210 done
+[submission:cuda:0] 102/210 done
+[submission:cuda:0] 120/210 done
+[submission:cuda:0] 141/210 done
+[submission:cuda:1] 102/210 done
+[submission:cuda:1] 120/210 done
+[submission:cuda:0] 162/210 done
+[submission:cuda:0] 180/210 done
+[submission:cuda:1] 141/210 done
+[submission:cuda:1] 162/210 done
+[submission:cuda:0] 201/210 done
+[submission:cuda:1] 180/210 done
+[submission:cuda:0] finished 210 items
+[submission:cuda:1] 201/210 done
+[submission:cuda:1] finished 210 items
+[eval:train] generation finished (1859s); submission error: None
+[eval:train] longbench_long_8k (budget 8192): full_kv=35.97, sink=31.88, eviction_policy=35.24
+[eval:train]     eviction_policy_minus_full_kv: -0.73 [-3.14, +1.53]
+[eval:train]     eviction_policy_minus_sink: +3.36 [-0.53, +7.27]
+[eval:train] longbench_long_4k (budget 4096): full_kv=35.97, sink=30.03, eviction_policy=30.02
+[eval:train]     eviction_policy_minus_full_kv: -5.95 [-9.31, -2.88]
+[eval:train]     eviction_policy_minus_sink: -0.01 [-3.56, +4.01]
+[eval:train] longbench_long_2k (budget 2048): full_kv=35.97, sink=27.78, eviction_policy=26.32
+[eval:train]     eviction_policy_minus_full_kv: -9.65 [-14.07, -5.36]
+[eval:train]     eviction_policy_minus_sink: -1.47 [-5.42, +2.65]
+[eval:train] wrote /home/user/scoring/scores_train.json (1861s)

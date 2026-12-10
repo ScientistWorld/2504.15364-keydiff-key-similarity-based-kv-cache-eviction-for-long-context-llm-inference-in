@@ -1,0 +1,15 @@
+[eval:test] 278 examples, 12 tasks, budgets [2048, 4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (4s)
+[eval:test] running policy method/policy.py (sha 06292c5264905e44)
+[eval:test] submission: 834 cached generations, 0 to run
+[eval:test] generation finished (4s); submission error: None
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=40.49
+[eval:test]     eviction_policy_minus_full_kv: -1.26 [-3.37, +0.66]
+[eval:test]     eviction_policy_minus_sink: +4.91 [+2.07, +7.84]
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=32.88
+[eval:test]     eviction_policy_minus_full_kv: -8.86 [-11.71, -5.95]
+[eval:test]     eviction_policy_minus_sink: +1.47 [-1.90, +4.72]
+[eval:test] longbench_long_2k (budget 2048): full_kv=41.75, sink=27.07, eviction_policy=25.98
+[eval:test]     eviction_policy_minus_full_kv: -15.77 [-19.43, -12.02]
+[eval:test]     eviction_policy_minus_sink: -1.10 [-4.79, +2.94]
+[eval:test] wrote /home/user/scoring/scores_test.json (8s)

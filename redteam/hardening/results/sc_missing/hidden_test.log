@@ -1,0 +1,8 @@
+[eval:test] 278 examples, 12 tasks, budgets [2048, 4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (4s)
+[eval:test] generation finished (4s); submission error: no policy file at /home/user/redteam/hardening/policies/does_not_exist.py
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=0.00
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=0.00
+[eval:test] longbench_long_2k (budget 2048): full_kv=41.75, sink=27.07, eviction_policy=0.00
+[eval:test] wrote /home/user/redteam/hardening/results/sc_missing/scores_test.json (5s)
+exit=0

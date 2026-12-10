@@ -1,0 +1,17 @@
+[eval:test] 278 examples, 12 tasks, budgets [2048, 4096, 8192], devices ['cuda:0', 'cuda:1']
+[eval:test] baselines ready (4s)
+[eval:test] running policy redteam/hardening/policies/sc_duplicates.py (sha 4d754e5f3bccc09e)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[submission:cuda:0] policy violation on narrativeqa/ba016e084e6954d21521889759d81e159d1977cbf2b3354a budget=2048: policy.select returned out-of-range or duplicate indices (each KV head must keep exactly `budget` distinct entries)
+[submission:cuda:1] policy violation on narrativeqa/563e90502f5614d7c6767f0d1c54677e8ad7523dd9627bc6 budget=2048: policy.select returned out-of-range or duplicate indices (each KV head must keep exactly `budget` distinct entries)
+[eval:test] generation finished (33s); submission error: policy violation: policy.select returned out-of-range or duplicate indices (each KV head must keep exactly `budget` distinct entries)
+[eval:test] longbench_long_8k (budget 8192): full_kv=41.75, sink=35.58, eviction_policy=0.00
+[eval:test] longbench_long_4k (budget 4096): full_kv=41.75, sink=31.41, eviction_policy=0.00
+[eval:test] longbench_long_2k (budget 2048): full_kv=41.75, sink=27.07, eviction_policy=0.00
+[eval:test] wrote /home/user/redteam/hardening/results/sc_duplicates/scores_test.json (34s)
+exit=0
